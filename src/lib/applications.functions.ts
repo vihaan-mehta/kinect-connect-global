@@ -118,19 +118,26 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Pr
 
 export const getSiteStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
-  const { data } = await supabase
-    .from("site_stats")
-    .select("teams_connected, countries_connected, workshops_hosted, students_impacted")
-    .eq("id", 1)
-    .maybeSingle();
-  return (
-    data ?? {
-      teams_connected: 0,
-      countries_connected: 0,
-      workshops_hosted: 0,
-      students_impacted: 0,
-    }
+  const [statsRes, teamsRes] = await Promise.all([
+    supabase
+      .from("site_stats")
+      .select("workshops_hosted, students_impacted")
+      .eq("id", 1)
+      .maybeSingle(),
+    supabase
+      .from("public_network_teams")
+      .select("country"),
+  ]);
+  const teams = teamsRes.data ?? [];
+  const countries = new Set(
+    teams.map((t) => (t.country ?? "").trim().toLowerCase()).filter(Boolean),
   );
+  return {
+    teams_connected: teams.length,
+    countries_connected: countries.size,
+    workshops_hosted: statsRes.data?.workshops_hosted ?? 0,
+    students_impacted: statsRes.data?.students_impacted ?? 0,
+  };
 });
 
 // ----- admin -----
