@@ -36,14 +36,30 @@ export const submitApplication = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-export const getNetwork = createServerFn({ method: "GET" }).handler(async () => {
+export type NetworkTeam = {
+  id: string;
+  team_number: string;
+  team_name: string;
+  country: string;
+  interests: string[];
+  created_at: string;
+};
+
+export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Promise<NetworkTeam[]> => {
   const supabase = publicClient();
   const { data, error } = await supabase
     .from("public_network_teams")
     .select("id, team_number, team_name, country, interests, created_at")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return (data ?? []).map((r) => ({
+    id: r.id as string,
+    team_number: r.team_number ?? "",
+    team_name: r.team_name ?? "",
+    country: r.country ?? "",
+    interests: r.interests ?? [],
+    created_at: r.created_at ?? "",
+  }));
 });
 
 export const getSiteStats = createServerFn({ method: "GET" }).handler(async () => {
