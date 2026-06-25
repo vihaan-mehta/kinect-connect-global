@@ -71,10 +71,11 @@ function MentorshipPage() {
               <div className="space-y-4">
                 {[
                   { label: "Avg. response time", value: "< 48h" },
-                  { label: "Active mentor teams", value: "24" },
-                  { label: "Sessions this season", value: "180+" },
-                  { label: "Languages supported", value: "7" },
+                  { label: "Active mentor teams", value: "0" },
+                  { label: "Sessions this season", value: "0" },
+                  { label: "Languages supported", value: "1" },
                 ].map((s) => (
+
                   <div key={s.label} className="flex items-baseline justify-between border-b border-border pb-3 last:border-0">
                     <span className="text-sm text-muted-foreground">{s.label}</span>
                     <span className="text-2xl font-bold tracking-tight text-gradient">{s.value}</span>

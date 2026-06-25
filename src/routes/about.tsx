@@ -101,7 +101,7 @@ function AboutPage() {
         <div className="rounded-3xl border border-border bg-card p-10 text-center sm:p-14">
           <h2 className="text-2xl font-bold sm:text-3xl">Want to be part of it?</h2>
           <p className="mt-3 text-muted-foreground">
-            Join the network and connect with 50+ teams across 12 countries.
+            Join the network and connect with FTC teams around the world.
           </p>
           <Button
             asChild

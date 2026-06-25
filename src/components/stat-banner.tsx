@@ -3,6 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
 import { AnimatedCounter } from "@/components/animated-counter";
 import { getSiteStats } from "@/lib/applications.functions";
+import { useNetworkRealtime } from "@/hooks/use-network-realtime";
+
 
 const labels = [
   { key: "teams_connected", label: "Teams Connected" },
@@ -12,7 +14,9 @@ const labels = [
 ] as const;
 
 export function StatBanner() {
+  useNetworkRealtime();
   const fetchStats = useServerFn(getSiteStats);
+
   const { data } = useQuery({
     queryKey: ["site-stats"],
     queryFn: () => fetchStats(),

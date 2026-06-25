@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Globe2, GraduationCap, Heart, Users2, Wrench } from "lucide-react";
+import { useMemo } from "react";
 import { AnimatedCounter } from "@/components/animated-counter";
 import { Section, SectionHeader } from "@/components/section";
-import { WorldMap } from "@/components/world-map";
+import { WorldMap, type MapPin } from "@/components/world-map";
+import { getNetwork, getSiteStats } from "@/lib/applications.functions";
+import { useNetworkRealtime } from "@/hooks/use-network-realtime";
 
 export const Route = createFileRoute("/impact")({
   head: () => ({
@@ -11,7 +16,8 @@ export const Route = createFileRoute("/impact")({
       { title: "Our Impact — Kinect" },
       {
         name: "description",
-        content: "12 countries, 50+ teams, 1000+ students reached. See the real impact of the Kinect network.",
+        content:
+          "See the live impact of the Kinect network as FTC teams join from around the world.",
       },
       { property: "og:title", content: "Our Impact — Kinect" },
       { property: "og:url", content: "/impact" },
@@ -21,46 +27,61 @@ export const Route = createFileRoute("/impact")({
   component: ImpactPage,
 });
 
-const counters = [
-  { icon: Globe2, label: "Countries Connected", value: 12, suffix: "" },
-  { icon: Users2, label: "Teams Supported", value: 50, suffix: "+" },
-  { icon: GraduationCap, label: "Students Reached", value: 1000, suffix: "+" },
-  { icon: Heart, label: "Mentorship Hours", value: 200, suffix: "+" },
-  { icon: Wrench, label: "Workshops Hosted", value: 35, suffix: "" },
-];
-
-const stories = [
-  {
-    quote:
-      "Our rookies went from no autonomous to consistently scoring 60 points after a single Kinect design review.",
-    team: "Team 14502",
-    country: "🇮🇳 India",
-  },
-  {
-    quote:
-      "The mentor team Kinect matched us with saved us weeks of guesswork. We could focus on innovation instead of starting from scratch.",
-    team: "Team 9876",
-    country: "🇷🇴 Romania",
-  },
-  {
-    quote:
-      "Kinect connected us with a mentor team three time zones away. We meet every Sunday.",
-    team: "Team 21034",
-    country: "🇧🇷 Brazil",
-  },
-];
-
 function ImpactPage() {
+  useNetworkRealtime();
+  const fetchNetwork = useServerFn(getNetwork);
+  const fetchStats = useServerFn(getSiteStats);
+
+  const { data: teams = [] } = useQuery({
+    queryKey: ["network"],
+    queryFn: () => fetchNetwork(),
+  });
+  const { data: stats } = useQuery({
+    queryKey: ["site-stats"],
+    queryFn: () => fetchStats(),
+  });
+
+  const pins: MapPin[] = useMemo(
+    () =>
+      teams
+        .filter((t) => t.latitude != null && t.longitude != null)
+        .map((t) => ({
+          id: t.id,
+          lat: t.latitude!,
+          lon: t.longitude!,
+          label: `#${t.team_number} ${t.team_name}`,
+          sub: [t.city, t.country].filter(Boolean).join(", "),
+        })),
+    [teams],
+  );
+
+  const countriesCount = useMemo(
+    () => new Set(teams.map((t) => t.country).filter(Boolean)).size,
+    [teams],
+  );
+
+  const counters = [
+    { icon: Globe2, label: "Countries Connected", value: countriesCount },
+    { icon: Users2, label: "Teams Supported", value: teams.length },
+    { icon: GraduationCap, label: "Students Reached", value: stats?.students_impacted ?? 0 },
+    { icon: Heart, label: "Mentorship Hours", value: 0 },
+    { icon: Wrench, label: "Workshops Hosted", value: stats?.workshops_hosted ?? 0 },
+  ];
+
   return (
     <>
       <Section className="border-b border-border/60">
         <SectionHeader
           eyebrow="Our Impact"
           title="A network growing across continents."
-          description="Every connection on this map is a team that learned something new this season."
+          description="Every pin on this map is a team that joined Kinect."
         />
         <div className="rounded-3xl border border-border bg-card p-4 sm:p-8">
-          <WorldMap className="w-full" />
+          <WorldMap className="w-full" pins={pins} />
+          <div className="mt-4 text-center text-xs text-muted-foreground">
+            {pins.length} team{pins.length === 1 ? "" : "s"} on the map · {countriesCount}{" "}
+            {countriesCount === 1 ? "country" : "countries"} represented
+          </div>
         </div>
       </Section>
 
@@ -77,33 +98,10 @@ function ImpactPage() {
             >
               <c.icon className="mx-auto h-7 w-7 text-primary" />
               <div className="mt-3 text-3xl font-bold tracking-tight text-gradient sm:text-4xl">
-                <AnimatedCounter to={c.value} suffix={c.suffix} />
+                <AnimatedCounter to={c.value} />
               </div>
               <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {c.label}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </Section>
-
-      <Section className="border-t border-border/60 bg-card/30">
-        <SectionHeader eyebrow="In their words" title="Outreach in action" />
-        <div className="grid gap-6 md:grid-cols-3">
-          {stories.map((s, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="flex flex-col rounded-2xl border border-border bg-background p-6"
-            >
-              <div className="text-3xl text-primary/40 leading-none">“</div>
-              <p className="mt-2 flex-1 text-sm text-foreground/90">{s.quote}</p>
-              <div className="mt-6 border-t border-border pt-4 text-sm">
-                <div className="font-semibold">{s.team}</div>
-                <div className="text-muted-foreground">{s.country}</div>
               </div>
             </motion.div>
           ))}

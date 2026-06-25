@@ -9,6 +9,8 @@ import { Section, SectionHeader } from "@/components/section";
 import { WorldMap, type MapPin as Pin } from "@/components/world-map";
 import { getNetwork } from "@/lib/applications.functions";
 import { countryToFlag } from "@/lib/country-flag";
+import { useNetworkRealtime } from "@/hooks/use-network-realtime";
+
 
 export const Route = createFileRoute("/network")({
   head: () => ({
@@ -28,7 +30,9 @@ export const Route = createFileRoute("/network")({
 });
 
 function NetworkPage() {
+  useNetworkRealtime();
   const fetchNetwork = useServerFn(getNetwork);
+
   const { data: teams = [], isLoading } = useQuery({
     queryKey: ["network"],
     queryFn: () => fetchNetwork(),
