@@ -264,6 +264,7 @@ export type Database = {
           expertise: string[] | null
           ftc_region: string | null
           id: string | null
+          interested_mentorship: boolean | null
           interests: string[] | null
           latitude: number | null
           longitude: number | null
@@ -279,6 +280,7 @@ export type Database = {
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
+          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
@@ -294,6 +296,7 @@ export type Database = {
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
+          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
