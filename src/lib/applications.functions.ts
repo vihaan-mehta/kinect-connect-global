@@ -16,17 +16,60 @@ const ApplicationSchema = z.object({
   team_number: z.string().trim().min(1).max(20),
   team_name: z.string().trim().min(1).max(100),
   country: z.string().trim().min(1).max(60),
+  city: z.string().trim().min(1).max(80),
+  ftc_region: z.string().trim().min(1).max(80),
+  contact_name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255).toLowerCase(),
-  interests: z.array(z.string().max(60)).max(20),
+  organization: z.string().trim().max(120).optional().or(z.literal("")),
+  website: z.string().trim().max(255).optional().or(z.literal("")),
+  discord: z.string().trim().max(80).optional().or(z.literal("")),
+  interests: z.array(z.string().max(60)).max(20).default([]),
+  expertise: z.array(z.string().max(60)).max(20).default([]),
+  seeking_help: z.array(z.string().max(60)).max(20).default([]),
+  interested_mentorship: z.boolean().default(false),
+  interested_workshops: z.boolean().default(false),
 });
+
+async function geocode(city: string, country: string): Promise<{ lat: number | null; lon: number | null }> {
+  try {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`;
+    const r = await fetch(url);
+    if (!r.ok) return { lat: null, lon: null };
+    const j: { results?: Array<{ latitude: number; longitude: number; country?: string }> } = await r.json();
+    const results = j.results ?? [];
+    const match = results.find((x) => x.country?.toLowerCase() === country.toLowerCase()) ?? results[0];
+    if (!match) return { lat: null, lon: null };
+    return { lat: match.latitude, lon: match.longitude };
+  } catch {
+    return { lat: null, lon: null };
+  }
+}
 
 export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => ApplicationSchema.parse(data))
   .handler(async ({ data }) => {
     const supabase = publicClient();
-    // Check duplicate by querying public view (only approved). For pending dupes
-    // we rely on the unique constraint -> 23505.
-    const { error } = await supabase.from("kinect_applications").insert(data);
+    const geo = await geocode(data.city, data.country);
+    const row = {
+      team_number: data.team_number,
+      team_name: data.team_name,
+      country: data.country,
+      city: data.city,
+      ftc_region: data.ftc_region,
+      contact_name: data.contact_name,
+      email: data.email,
+      organization: data.organization || null,
+      website: data.website || null,
+      discord: data.discord || null,
+      interests: data.interests,
+      expertise: data.expertise,
+      seeking_help: data.seeking_help,
+      interested_mentorship: data.interested_mentorship,
+      interested_workshops: data.interested_workshops,
+      latitude: geo.lat,
+      longitude: geo.lon,
+    };
+    const { error } = await supabase.from("kinect_applications").insert(row);
     if (error) {
       if ((error as { code?: string }).code === "23505") {
         return { ok: false as const, error: "An application with this email has already been submitted." };
@@ -41,7 +84,12 @@ export type NetworkTeam = {
   team_number: string;
   team_name: string;
   country: string;
+  city: string | null;
+  ftc_region: string | null;
   interests: string[];
+  expertise: string[];
+  latitude: number | null;
+  longitude: number | null;
   created_at: string;
 };
 
@@ -49,7 +97,7 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Pr
   const supabase = publicClient();
   const { data, error } = await supabase
     .from("public_network_teams")
-    .select("id, team_number, team_name, country, interests, created_at")
+    .select("id, team_number, team_name, country, city, ftc_region, interests, expertise, latitude, longitude, created_at")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({
@@ -57,7 +105,12 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Pr
     team_number: r.team_number ?? "",
     team_name: r.team_name ?? "",
     country: r.country ?? "",
+    city: r.city ?? null,
+    ftc_region: r.ftc_region ?? null,
     interests: r.interests ?? [],
+    expertise: r.expertise ?? [],
+    latitude: r.latitude ?? null,
+    longitude: r.longitude ?? null,
     created_at: r.created_at ?? "",
   }));
 });
@@ -107,8 +160,16 @@ const UpdateSchema = z.object({
     team_number: z.string().min(1).max(20).optional(),
     team_name: z.string().min(1).max(100).optional(),
     country: z.string().min(1).max(60).optional(),
+    city: z.string().max(80).nullable().optional(),
+    ftc_region: z.string().max(80).nullable().optional(),
+    contact_name: z.string().max(100).nullable().optional(),
     email: z.string().email().max(255).optional(),
+    organization: z.string().max(120).nullable().optional(),
+    website: z.string().max(255).nullable().optional(),
+    discord: z.string().max(80).nullable().optional(),
     interests: z.array(z.string()).optional(),
+    expertise: z.array(z.string()).optional(),
+    seeking_help: z.array(z.string()).optional(),
     status: z.enum(["pending", "approved", "rejected"]).optional(),
   }),
 });
