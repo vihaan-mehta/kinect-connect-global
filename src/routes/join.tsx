@@ -85,6 +85,7 @@ function JoinPage() {
       if (!res.ok) {
         setError(res.error);
       } else {
+        saveTeamEmail(form.email);
         setSubmitted(form);
         setForm(empty);
       }
