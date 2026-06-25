@@ -63,6 +63,8 @@ function ProfilePage() {
             <Row label="City" value={team.city ?? "—"} />
             <Row label="FTC Region" value={team.ftc_region ?? "—"} />
             <Row label="Organization" value={team.organization ?? "—"} />
+            <Row label="Students on Team" value={team.team_size ?? "—"} />
+
             <Row label="Website" value={team.website ? (
               <a className="text-primary hover:underline" href={team.website} target="_blank" rel="noreferrer">
                 {team.website} <ExternalLink className="ml-0.5 inline h-3 w-3" />

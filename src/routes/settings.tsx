@@ -45,7 +45,9 @@ function SettingsPage() {
     interested_mentorship: team?.interested_mentorship ?? false,
     interested_workshops: team?.interested_workshops ?? false,
     available_to_mentor: team?.available_to_mentor ?? false,
+    team_size: team?.team_size ?? null as number | null,
   }), [team]);
+
 
   const [form, setForm] = useState(initial);
   useEffect(() => { setForm(initial); }, [initial]);
@@ -104,8 +106,25 @@ function SettingsPage() {
               <Field label="Organization"><Input value={form.organization} onChange={(e) => set("organization", e.target.value)} /></Field>
               <Field label="Website"><Input value={form.website} onChange={(e) => set("website", e.target.value)} placeholder="https://" /></Field>
               <Field label="Discord"><Input value={form.discord} onChange={(e) => set("discord", e.target.value)} /></Field>
+              <Field label="Students on Team">
+                <Input
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={form.team_size ?? ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    set("team_size", v === "" ? null : Math.max(1, Math.min(500, parseInt(v, 10) || 0)));
+                  }}
+                  placeholder="e.g. 15"
+                />
+              </Field>
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Used to power the live “Students Reached” counter on the Impact page.
+            </p>
           </Group>
+
 
           <Group title="Location">
             <div className="grid gap-4 sm:grid-cols-2">
