@@ -122,6 +122,7 @@ const ProfilePatch = z.object({
   interested_mentorship: z.boolean().optional(),
   interested_workshops: z.boolean().optional(),
   available_to_mentor: z.boolean().optional(),
+  team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
 
 export const updateTeamProfile = createServerFn({ method: "POST" })
