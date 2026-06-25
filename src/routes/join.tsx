@@ -157,9 +157,14 @@ function JoinPage() {
                     <Row label="Contact" value={`${submitted.contact_name} (${submitted.email})`} />
                     {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
-                  <Button variant="outline" className="mt-6" onClick={() => setSubmitted(null)}>
-                    Submit another team
-                  </Button>
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground">
+                      <Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" /> Open Team Dashboard</Link>
+                    </Button>
+                    <Button variant="outline" onClick={() => setSubmitted(null)}>
+                      Submit another team
+                    </Button>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.form
