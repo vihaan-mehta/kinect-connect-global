@@ -225,6 +225,12 @@ function AdminDashboard() {
           <EventsAdmin />
         </TabsContent>
 
+        <TabsContent value="mentorship" className="mt-6">
+          <MentorshipAdmin apps={apps} />
+        </TabsContent>
+
+
+
         <TabsContent value="stats" className="mt-6">
           {stats && <StatsEditor initial={stats} onSave={(v) => updateStatsFn({ data: v }).then(() => qc.invalidateQueries({ queryKey: ["site-stats"] }))} />}
         </TabsContent>
