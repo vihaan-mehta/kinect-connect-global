@@ -155,6 +155,7 @@ function AdminDashboard() {
         <TabsList>
           <TabsTrigger value="apps">Submissions</TabsTrigger>
           <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="mentorship">Mentorship</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
