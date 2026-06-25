@@ -21,7 +21,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const { email, team, isLoading } = useCurrentTeam();
+  const { email, team, isLoading, hydrated } = useCurrentTeam();
   const navigate = useNavigate();
   const update = useServerFn(updateTeamProfile);
   const qc = useQueryClient();
@@ -29,8 +29,9 @@ function SettingsPage() {
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isLoading && !email) navigate({ to: "/dashboard" });
-  }, [email, isLoading, navigate]);
+    if (hydrated && !email) navigate({ to: "/dashboard" });
+  }, [email, hydrated, navigate]);
+
 
 
   const initial = useMemo(() => ({
