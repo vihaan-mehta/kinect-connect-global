@@ -13,11 +13,12 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { email, team, isLoading } = useCurrentTeam();
+  const { email, team, hydrated } = useCurrentTeam();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!isLoading && !email) navigate({ to: "/dashboard" });
-  }, [email, isLoading, navigate]);
+    if (hydrated && !email) navigate({ to: "/dashboard" });
+  }, [email, hydrated, navigate]);
+
 
 
   if (!team) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
