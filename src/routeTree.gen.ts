@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
@@ -25,6 +26,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesById {
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRouteTypes {
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/network'
     | '/profile'
+    | '/settings'
     | '/stories'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/network'
     | '/profile'
+    | '/settings'
     | '/stories'
   id:
     | '__root__'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/network'
     | '/profile'
+    | '/settings'
     | '/stories'
   fileRoutesById: FileRoutesById
 }
@@ -183,6 +195,7 @@ export interface RootRouteChildren {
   MentorshipRoute: typeof MentorshipRoute
   NetworkRoute: typeof NetworkRoute
   ProfileRoute: typeof ProfileRoute
+  SettingsRoute: typeof SettingsRoute
   StoriesRoute: typeof StoriesRoute
 }
 
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -287,6 +307,7 @@ const rootRouteChildren: RootRouteChildren = {
   MentorshipRoute: MentorshipRoute,
   NetworkRoute: NetworkRoute,
   ProfileRoute: ProfileRoute,
+  SettingsRoute: SettingsRoute,
   StoriesRoute: StoriesRoute,
 }
 export const routeTree = rootRouteImport
