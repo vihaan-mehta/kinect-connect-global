@@ -48,12 +48,6 @@ export function SiteFooter() {
             { to: "/about", label: "Mission" },
             { to: "/impact", label: "Our Impact" },
           ]} />
-          <FooterCol title="Resources" links={[
-            { to: "/resources", label: "CAD & Design" },
-            { to: "/resources", label: "Programming" },
-            { to: "/resources", label: "Outreach" },
-            { to: "/resources", label: "Team Management" },
-          ]} />
           <FooterCol title="Get Involved" links={[
             { to: "/join", label: "Join Kinect" },
             { to: "/mentorship", label: "Request a Mentor" },

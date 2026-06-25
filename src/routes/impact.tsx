@@ -38,7 +38,7 @@ const stories = [
   },
   {
     quote:
-      "The CAD library Kinect maintains saved us weeks of work this season. We could focus on innovation instead of reinventing the basics.",
+      "The mentor team Kinect matched us with saved us weeks of guesswork. We could focus on innovation instead of starting from scratch.",
     team: "Team 9876",
     country: "🇷🇴 Romania",
   },

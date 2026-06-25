@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/about", label: "About" },
   { to: "/impact", label: "Impact" },
-  { to: "/resources", label: "Resources" },
   { to: "/mentorship", label: "Mentorship" },
   { to: "/events", label: "Events" },
   { to: "/stories", label: "Stories" },
