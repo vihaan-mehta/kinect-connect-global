@@ -49,6 +49,7 @@ type Submission = {
   seeking_help: string[];
   interested_mentorship: boolean;
   interested_workshops: boolean;
+  team_size: string;
 };
 
 const empty: Submission = {
@@ -56,6 +57,7 @@ const empty: Submission = {
   contact_name: "", email: "", organization: "", website: "", discord: "",
   interests: [], expertise: [], seeking_help: [],
   interested_mentorship: false, interested_workshops: false,
+  team_size: "",
 };
 
 function JoinPage() {
