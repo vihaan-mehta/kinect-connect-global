@@ -219,6 +219,17 @@ function JoinPage() {
                         <Input maxLength={120} placeholder="School / Club"
                           value={form.organization} onChange={(e) => set("organization", e.target.value)} />
                       </Field>
+                      <Field label="Students on Team">
+                        <Input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={500}
+                          placeholder="e.g. 12"
+                          value={form.team_size}
+                          onChange={(e) => set("team_size", e.target.value.replace(/[^0-9]/g, ""))}
+                        />
+                      </Field>
                     </div>
                   </Fieldset>
 
