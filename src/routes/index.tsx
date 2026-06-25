@@ -73,7 +73,7 @@ function Hero() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/resources">Explore Resources</Link>
+              <Link to="/mentorship">Explore Mentorship</Link>
             </Button>
           </div>
         </motion.div>
