@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { Section } from "@/components/section";
 import { submitApplication } from "@/lib/applications.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
 import { COUNTRIES } from "@/lib/countries";
+import { saveTeamEmail } from "@/hooks/use-team";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
