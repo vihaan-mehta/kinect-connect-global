@@ -11,7 +11,6 @@ const nav = [
   { to: "/impact", label: "Impact" },
   { to: "/mentorship", label: "Mentorship" },
   { to: "/events", label: "Events" },
-  { to: "/stories", label: "Stories" },
 ] as const;
 
 export function SiteHeader() {

@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Calendar, Clock, MapPin, Check } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Section, SectionHeader } from "@/components/section";
+import { listEvents, registerForEvent, type KinectEvent } from "@/lib/events.functions";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -10,7 +18,7 @@ export const Route = createFileRoute("/events")({
       { title: "Events & Workshops — Kinect" },
       {
         name: "description",
-        content: "Global FTC workshops, bootcamps, networking sessions, and design reviews from the Kinect community.",
+        content: "Global FTC workshops, networking sessions, and design reviews from the Kinect community.",
       },
       { property: "og:title", content: "Events & Workshops — Kinect" },
       { property: "og:url", content: "/events" },
@@ -20,16 +28,17 @@ export const Route = createFileRoute("/events")({
   component: EventsPage,
 });
 
-const events = [
-  { tag: "Workshop", title: "Onshape CAD Bootcamp", date: "Mar 14", time: "10:00 UTC", loc: "Online", desc: "From new sketch to a working drivetrain assembly in three hours." },
-  { tag: "Bootcamp", title: "Autonomous Programming Bootcamp", date: "Mar 22", time: "16:00 UTC", loc: "Online", desc: "Path planning, odometry, and decision trees for FTC autonomous." },
-  { tag: "Networking", title: "Global Teams Networking Session", date: "Apr 02", time: "18:00 UTC", loc: "Discord", desc: "Meet 50+ teams across 12 countries in themed breakout rooms." },
-  { tag: "Design Review", title: "Mid-Season Design Reviews", date: "Apr 11", time: "Rolling", loc: "Online", desc: "Submit your robot; get structured feedback from veteran teams." },
-  { tag: "Roundtable", title: "Outreach Strategy Roundtable", date: "Apr 20", time: "17:00 UTC", loc: "Online", desc: "Sponsorship templates, judging prep, and community impact playbooks." },
-  { tag: "Workshop", title: "Vision Systems Workshop", date: "May 03", time: "15:00 UTC", loc: "Online", desc: "AprilTag detection, EasyOpenCV, and integrating vision into autonomous." },
-];
-
 function EventsPage() {
+  const fetchEvents = useServerFn(listEvents);
+  const { data: events = [], isLoading } = useQuery({
+    queryKey: ["events"],
+    queryFn: () => fetchEvents(),
+  });
+
+  const now = Date.now();
+  const upcoming = events.filter((e) => new Date(e.event_date).getTime() >= now);
+  const past = events.filter((e) => new Date(e.event_date).getTime() < now);
+
   return (
     <>
       <Section className="border-b border-border/60 bg-card/30">
@@ -49,78 +58,140 @@ function EventsPage() {
 
       <Section>
         <SectionHeader eyebrow="Upcoming" title="Save your seat." align="left" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((e, i) => (
-            <motion.div
-              key={e.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06 }}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant"
-            >
-              <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3">
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{e.tag}</span>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Calendar className="h-3.5 w-3.5" /> {e.date}
-                </div>
-              </div>
-              <div className="flex flex-1 flex-col p-6">
-                <h3 className="font-display text-lg font-semibold leading-snug">{e.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted-foreground">{e.desc}</p>
-                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {e.time}</span>
-                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {e.loc}</span>
-                </div>
-                <Button size="sm" className="mt-5 bg-[image:var(--gradient-primary)] text-primary-foreground">
-                  Register
-                </Button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {isLoading ? (
+          <p className="text-muted-foreground">Loading events…</p>
+        ) : upcoming.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
+            No upcoming events yet. Check back soon.
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {upcoming.map((e, i) => <EventCard key={e.id} event={e} idx={i} />)}
+          </div>
+        )}
       </Section>
 
-      <Section className="border-t border-border/60 bg-card/30">
-        <SectionHeader eyebrow="Calendar" title="At a glance" align="left" />
-        <MiniCalendar />
-      </Section>
+      {past.length > 0 && (
+        <Section className="border-t border-border/60 bg-card/30">
+          <SectionHeader eyebrow="Past Events" title="Recent sessions" align="left" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {past.map((e, i) => <EventCard key={e.id} event={e} idx={i} past />)}
+          </div>
+        </Section>
+      )}
     </>
   );
 }
 
-function MiniCalendar() {
-  const days = Array.from({ length: 35 }, (_, i) => i - 4); // offset for first day
-  const eventDays = [14, 22];
+function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past?: boolean }) {
+  const date = new Date(event.event_date);
+  const dateLabel = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const timeLabel = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+
   return (
-    <div className="rounded-2xl border border-border bg-background p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-lg font-semibold">March 2025</h3>
-        <span className="text-xs text-muted-foreground">{events.length} events scheduled</span>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: idx * 0.06 }}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant ${past ? "opacity-70" : ""}`}
+    >
+      <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3">
+        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{event.event_type}</span>
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Calendar className="h-3.5 w-3.5" /> {dateLabel}
+        </div>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <div key={i} className="py-2 text-muted-foreground">{d}</div>
-        ))}
-        {days.map((d) => {
-          const valid = d > 0 && d <= 31;
-          const hasEvent = eventDays.includes(d);
-          return (
-            <div
-              key={d}
-              className={`aspect-square rounded-md p-2 ${
-                hasEvent
-                  ? "bg-[image:var(--gradient-primary)] font-semibold text-primary-foreground"
-                  : valid
-                    ? "border border-border text-foreground/80"
-                    : "text-muted-foreground/30"
-              }`}
-            >
-              {valid ? d : ""}
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="font-display text-lg font-semibold leading-snug">{event.title}</h3>
+        {event.description && <p className="mt-2 flex-1 text-sm text-muted-foreground">{event.description}</p>}
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {timeLabel}</span>
+          {event.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {event.location}</span>}
+        </div>
+        {!past && event.registration_open && <RegisterDialog event={event} />}
+      </div>
+    </motion.div>
+  );
+}
+
+function RegisterDialog({ event }: { event: KinectEvent }) {
+  const register = useServerFn(registerForEvent);
+  const [open, setOpen] = useState(false);
+  const [team_number, setTN] = useState("");
+  const [team_name, setName] = useState("");
+  const [contact_name, setContact] = useState("");
+  const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null); setLoading(true);
+    try {
+      const res = await register({ data: { event_id: event.id, team_number, team_name, contact_name, email, notes } });
+      if (res.ok) {
+        setDone(true);
+      } else {
+        setError(res.error);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setDone(false); setError(null); } }}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="mt-5 bg-[image:var(--gradient-primary)] text-primary-foreground">
+          Register
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Register for {event.title}</DialogTitle>
+        </DialogHeader>
+        {done ? (
+          <div className="py-4 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check className="h-6 w-6" />
             </div>
-          );
-        })}
-      </div>
-    </div>
+            <p className="mt-3 font-medium">You're registered.</p>
+            <p className="mt-1 text-sm text-muted-foreground">We'll send event details to {email}.</p>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Team Number</Label>
+                <Input required value={team_number} onChange={(e) => setTN(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Team Name</Label>
+                <Input required value={team_name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Contact Name</Label>
+                <Input required value={contact_name} onChange={(e) => setContact(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Email</Label>
+                <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Notes (optional)</Label>
+              <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" disabled={loading} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              {loading ? "Registering…" : "Confirm registration"}
+            </Button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
