@@ -32,8 +32,44 @@ function Index() {
         <StatBanner />
       </Section>
       <AboutTeaser />
+      <JoinMovement />
       <FinalCta />
     </>
+  );
+}
+
+function JoinMovement() {
+  return (
+    <Section>
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-14">
+        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">
+            Join the Movement
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our mission</h2>
+          <p className="mt-4 text-muted-foreground sm:text-lg">
+            Kinect is a student-led initiative founded by FTC Team KinetIQ to strengthen the
+            global FIRST Tech Challenge community through collaboration, networking, mentorship,
+            and shared learning opportunities.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+            >
+              <Link to="/join">
+                Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/network">Explore the Network</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Section>
   );
 }
 

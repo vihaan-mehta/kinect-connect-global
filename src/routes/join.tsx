@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Section } from "@/components/section";
+import { submitApplication } from "@/lib/applications.functions";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -13,7 +15,7 @@ export const Route = createFileRoute("/join")({
       { title: "Join the Network — Kinect" },
       {
         name: "description",
-        content: "Add your FTC team to the Kinect global network. Mentorship and a worldwide community of teams.",
+        content: "Add your FTC team to the Kinect global network and connect with teams around the world.",
       },
       { property: "og:title", content: "Join the Network — Kinect" },
       { property: "og:url", content: "/join" },
@@ -32,16 +34,50 @@ const INTERESTS = [
   "Strategy",
 ];
 
+type Submission = {
+  team_number: string;
+  team_name: string;
+  country: string;
+  email: string;
+  interests: string[];
+};
+
 function JoinPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const submit = useServerFn(submitApplication);
+  const [submission, setSubmission] = useState<Submission | null>(null);
+  const [team_number, setTeamNumber] = useState("");
+  const [team_name, setTeamName] = useState("");
+  const [country, setCountry] = useState("");
+  const [email, setEmail] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const toggle = (i: string) =>
     setInterests((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    if (!team_number.trim() || !team_name.trim() || !country.trim() || !email.trim()) {
+      setError("Please fill out every required field.");
+      return;
+    }
+    setLoading(true);
+    const payload: Submission = { team_number, team_name, country, email, interests };
+    try {
+      const res = await submit({ data: payload });
+      if (!res.ok) {
+        setError(res.error);
+      } else {
+        setSubmission(payload);
+        setTeamNumber(""); setTeamName(""); setCountry(""); setEmail(""); setInterests([]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -56,14 +92,14 @@ function JoinPage() {
             <span className="text-gradient">connected.</span>
           </h1>
           <p className="mt-4 text-muted-foreground sm:text-lg">
-            Tell us a bit about your team and we'll match you with mentors and
-            upcoming events that fit.
+            Tell us about your team and join a global community of FTC teams
+            building together.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             {[
-              "Free for any FTC team, anywhere.",
-              "Matched mentor within 48 hours.",
-              "Invites to global workshops and events.",
+              "Connect with teams around the world",
+              "Participate in global workshops and networking events",
+              "Join a growing international FTC community",
             ].map((b) => (
               <li key={b} className="flex items-start gap-2">
                 <div className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -79,13 +115,13 @@ function JoinPage() {
           <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-10 blur-3xl" />
           <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8">
             <AnimatePresence mode="wait">
-              {submitted ? (
+              {submission ? (
                 <motion.div
                   key="success"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className="py-12 text-center"
+                  className="py-6 text-center"
                 >
                   <motion.div
                     initial={{ scale: 0 }}
@@ -97,15 +133,19 @@ function JoinPage() {
                   </motion.div>
                   <h3 className="mt-6 text-2xl font-bold">Welcome to Kinect!</h3>
                   <p className="mt-2 text-muted-foreground">
-                    We've got your details. A team coordinator will reach out within 48 hours.
+                    Your team has been added to our global network.
                   </p>
+                  <dl className="mt-6 grid gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
+                    <Row label="Team Number" value={`#${submission.team_number}`} />
+                    <Row label="Team Name" value={submission.team_name} />
+                    <Row label="Country" value={submission.country} />
+                    <Row label="Email" value={submission.email} />
+                    <Row label="Interests" value={submission.interests.length ? submission.interests.join(", ") : "—"} />
+                  </dl>
                   <Button
                     variant="outline"
                     className="mt-6"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setInterests([]);
-                    }}
+                    onClick={() => setSubmission(null)}
                   >
                     Submit another team
                   </Button>
@@ -122,20 +162,24 @@ function JoinPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="team-number">Team Number</Label>
-                      <Input id="team-number" required maxLength={20} placeholder="e.g. 14502" />
+                      <Input id="team-number" required maxLength={20} placeholder="e.g. 14502"
+                        value={team_number} onChange={(e) => setTeamNumber(e.target.value)} />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="country">Country</Label>
-                      <Input id="country" required maxLength={60} placeholder="e.g. United States" />
+                      <Input id="country" required maxLength={60} placeholder="e.g. United States"
+                        value={country} onChange={(e) => setCountry(e.target.value)} />
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="team-name">Team Name</Label>
-                    <Input id="team-name" required maxLength={100} placeholder="KinetIQ" />
+                    <Input id="team-name" required maxLength={100} placeholder="KinetIQ"
+                      value={team_name} onChange={(e) => setTeamName(e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="email">Contact Email</Label>
-                    <Input id="email" type="email" required maxLength={255} placeholder="captain@team.org" />
+                    <Input id="email" type="email" required maxLength={255} placeholder="captain@team.org"
+                      value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
                   <div className="space-y-2">
                     <Label>Areas of Interest</Label>
@@ -159,12 +203,14 @@ function JoinPage() {
                       })}
                     </div>
                   </div>
+                  {error && <p className="text-sm text-destructive">{error}</p>}
                   <Button
                     type="submit"
                     size="lg"
+                    disabled={loading}
                     className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
                   >
-                    Join Kinect
+                    {loading ? "Submitting…" : "Join Kinect"}
                   </Button>
                   <p className="text-center text-xs text-muted-foreground">
                     By submitting you agree to receive occasional Kinect updates.
@@ -176,5 +222,14 @@ function JoinPage() {
         </div>
       </div>
     </Section>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 last:border-0 last:pb-0">
+      <dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium">{value}</dd>
+    </div>
   );
 }
