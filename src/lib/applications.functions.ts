@@ -28,6 +28,7 @@ const ApplicationSchema = z.object({
   seeking_help: z.array(z.string().max(60)).max(20).default([]),
   interested_mentorship: z.boolean().default(false),
   interested_workshops: z.boolean().default(false),
+  team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
 
 type GeoResult = {
@@ -122,6 +123,7 @@ export const submitApplication = createServerFn({ method: "POST" })
       seeking_help: data.seeking_help,
       interested_mentorship: data.interested_mentorship,
       interested_workshops: data.interested_workshops,
+      team_size: data.team_size ?? null,
       latitude: geo.lat,
       longitude: geo.lon,
       status: "approved" as const,
@@ -183,17 +185,21 @@ export const getSiteStats = createServerFn({ method: "GET" }).handler(async () =
       .maybeSingle(),
     supabase
       .from("public_network_teams")
-      .select("country"),
+      .select("country, team_size"),
   ]);
   const teams = teamsRes.data ?? [];
   const countries = new Set(
     teams.map((t) => (t.country ?? "").trim().toLowerCase()).filter(Boolean),
   );
+  const studentsFromTeams = teams.reduce(
+    (sum, t) => sum + (typeof t.team_size === "number" && t.team_size > 0 ? t.team_size : 0),
+    0,
+  );
   return {
     teams_connected: teams.length,
     countries_connected: countries.size,
     workshops_hosted: statsRes.data?.workshops_hosted ?? 0,
-    students_impacted: statsRes.data?.students_impacted ?? 0,
+    students_impacted: studentsFromTeams || (statsRes.data?.students_impacted ?? 0),
   };
 });
 

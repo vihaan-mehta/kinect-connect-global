@@ -49,6 +49,7 @@ type Submission = {
   seeking_help: string[];
   interested_mentorship: boolean;
   interested_workshops: boolean;
+  team_size: string;
 };
 
 const empty: Submission = {
@@ -56,6 +57,7 @@ const empty: Submission = {
   contact_name: "", email: "", organization: "", website: "", discord: "",
   interests: [], expertise: [], seeking_help: [],
   interested_mentorship: false, interested_workshops: false,
+  team_size: "",
 };
 
 function JoinPage() {
@@ -81,7 +83,12 @@ function JoinPage() {
     }
     setLoading(true);
     try {
-      const res = await submit({ data: form });
+      const parsedSize = form.team_size.trim() ? Number.parseInt(form.team_size, 10) : null;
+      const payload = {
+        ...form,
+        team_size: parsedSize != null && Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : null,
+      };
+      const res = await submit({ data: payload });
       if (!res.ok) {
         setError(res.error);
       } else {
@@ -155,6 +162,7 @@ function JoinPage() {
                     <Row label="Location" value={`${submitted.city}, ${submitted.country}`} />
                     <Row label="FTC Region" value={submitted.ftc_region} />
                     <Row label="Contact" value={`${submitted.contact_name} (${submitted.email})`} />
+                    {submitted.team_size && <Row label="Students on Team" value={submitted.team_size} />}
                     {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -211,6 +219,17 @@ function JoinPage() {
                       <Field label="Organization (optional)">
                         <Input maxLength={120} placeholder="School / Club"
                           value={form.organization} onChange={(e) => set("organization", e.target.value)} />
+                      </Field>
+                      <Field label="Students on Team">
+                        <Input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={500}
+                          placeholder="e.g. 12"
+                          value={form.team_size}
+                          onChange={(e) => set("team_size", e.target.value.replace(/[^0-9]/g, ""))}
+                        />
                       </Field>
                     </div>
                   </Fieldset>
