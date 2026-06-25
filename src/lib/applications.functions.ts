@@ -100,7 +100,10 @@ async function geocode(
 export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => ApplicationSchema.parse(data))
   .handler(async ({ data }) => {
-    const supabase = publicClient();
+    // Use the admin client so we can auto-approve server-side. The public
+    // RLS policy on kinect_applications only permits inserts with
+    // status='pending' to prevent anonymous self-approval.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const geo = await geocode(data.city, data.country, data.ftc_region);
 
     const row = {
@@ -123,7 +126,7 @@ export const submitApplication = createServerFn({ method: "POST" })
       longitude: geo.lon,
       status: "approved" as const,
     };
-    const { error } = await supabase.from("kinect_applications").insert(row);
+    const { error } = await supabaseAdmin.from("kinect_applications").insert(row);
     if (error) {
       if ((error as { code?: string }).code === "23505") {
         return { ok: false as const, error: "An application with this email has already been submitted." };
@@ -132,6 +135,7 @@ export const submitApplication = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
+
 
 export type NetworkTeam = {
   id: string;
