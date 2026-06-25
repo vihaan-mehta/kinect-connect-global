@@ -29,8 +29,9 @@ function SettingsPage() {
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isLoading && !email) navigate({ to: "/join" });
+    if (!isLoading && !email) navigate({ to: "/dashboard" });
   }, [email, isLoading, navigate]);
+
 
   const initial = useMemo(() => ({
     contact_name: team?.contact_name ?? "",
