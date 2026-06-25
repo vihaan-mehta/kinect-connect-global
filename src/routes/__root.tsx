@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "A global network of FIRST Tech Challenge teams sharing mentorship, knowledge, and resources.",
+          "A global network of FIRST Tech Challenge teams sharing mentorship, knowledge, and support.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Kinect" },
