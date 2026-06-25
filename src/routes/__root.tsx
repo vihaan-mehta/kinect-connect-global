@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Kinect is a student-led global initiative that empowers FIRST Tech Challenge teams through mentorship, collaboration, and shared technical resources.",
+          "Kinect is a student-led global initiative that empowers FIRST Tech Challenge teams through mentorship, collaboration, and shared technical knowledge.",
       },
       { name: "author", content: "FTC Team KinetIQ" },
       { property: "og:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
