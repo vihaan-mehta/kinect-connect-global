@@ -518,3 +518,139 @@ function EventDialog({
     </Dialog>
   );
 }
+
+function RegeocodeButton() {
+  const fn = useServerFn(adminRegeocodeAll);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const qc = useQueryClient();
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-sm">
+      <span className="text-muted-foreground">Update all map locations from current city/region/country:</span>
+      <Button size="sm" variant="outline" disabled={busy} onClick={async () => {
+        setBusy(true); setMsg(null);
+        try {
+          const r = await fn();
+          setMsg(`Updated ${r.updated} teams.`);
+          qc.invalidateQueries({ queryKey: ["network"] });
+          qc.invalidateQueries({ queryKey: ["admin-apps"] });
+        } catch (e) {
+          setMsg(e instanceof Error ? e.message : "Failed");
+        }
+        setBusy(false);
+      }}>
+        {busy ? "Geocoding…" : "Re-geocode all teams"}
+      </Button>
+      {msg && <span className="text-xs text-muted-foreground">{msg}</span>}
+    </div>
+  );
+}
+
+function MentorshipAdmin({ apps }: { apps: AppRow[] }) {
+  const qc = useQueryClient();
+  const listFn = useServerFn(adminListRequests);
+  const updateFn = useServerFn(adminUpdateRequestStatus);
+  const setMentorFn = useServerFn(adminSetMentor);
+
+  const { data: requests = [] } = useQuery({ queryKey: ["admin-mentor-requests"], queryFn: () => listFn() });
+  const mentors = apps.filter((a) => a.available_to_mentor && a.status === "approved");
+  const seeking = apps.filter((a) => a.interested_mentorship && a.status === "approved");
+
+  const setStatus = async (id: string, status: "open" | "matched" | "fulfilled" | "closed") => {
+    await updateFn({ data: { id, status } });
+    qc.invalidateQueries({ queryKey: ["admin-mentor-requests"] });
+  };
+  const toggleMentor = async (id: string, available: boolean) => {
+    await setMentorFn({ data: { id, available } });
+    qc.invalidateQueries({ queryKey: ["admin-apps"] });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Active Mentors" value={mentors.length} />
+        <Stat label="Seeking Mentorship" value={seeking.length} />
+        <Stat label="Open Requests" value={requests.filter((r) => r.status === "open").length} />
+      </div>
+
+      <section>
+        <h2 className="mb-2 font-display text-lg font-semibold">Mentorship requests</h2>
+        {requests.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No requests yet.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">Team</th>
+                  <th className="px-3 py-2">Topics</th>
+                  <th className="px-3 py-2">Message</th>
+                  <th className="px-3 py-2">Status</th>
+                  <th className="px-3 py-2 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {requests.map((r) => (
+                  <tr key={r.id} className="border-t border-border">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">#{r.team_number ?? "—"} {r.team_name ?? ""}</div>
+                      <div className="text-xs text-muted-foreground">{r.email}</div>
+                    </td>
+                    <td className="px-3 py-2 text-xs">{(r.topics ?? []).join(", ") || "—"}</td>
+                    <td className="px-3 py-2 max-w-[280px] truncate text-xs text-muted-foreground" title={r.message ?? ""}>{r.message ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.status}</span>
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value as "open" | "matched" | "fulfilled" | "closed")}
+                        className="rounded border border-input bg-background px-2 py-1 text-xs">
+                        <option value="open">open</option>
+                        <option value="matched">matched</option>
+                        <option value="fulfilled">fulfilled</option>
+                        <option value="closed">closed</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 font-display text-lg font-semibold">Active mentors</h2>
+        <div className="grid gap-2">
+          {mentors.length === 0 && <p className="text-sm text-muted-foreground">No active mentor teams.</p>}
+          {mentors.map((m) => (
+            <div key={m.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-3">
+              <div>
+                <div className="font-medium">#{m.team_number} {m.team_name}</div>
+                <div className="text-xs text-muted-foreground">{m.country} · {m.ftc_region ?? ""}</div>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => toggleMentor(m.id, false)}>Remove mentor</Button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-2 font-display text-lg font-semibold">Teams seeking mentorship</h2>
+        <div className="grid gap-2">
+          {seeking.length === 0 && <p className="text-sm text-muted-foreground">No teams marked seeking.</p>}
+          {seeking.map((m) => (
+            <div key={m.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-3">
+              <div>
+                <div className="font-medium">#{m.team_number} {m.team_name}</div>
+                <div className="text-xs text-muted-foreground">{(m.seeking_help ?? []).join(", ") || "—"}</div>
+              </div>
+              {!m.available_to_mentor && (
+                <Button size="sm" variant="outline" onClick={() => toggleMentor(m.id, true)}>Mark as mentor</Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
