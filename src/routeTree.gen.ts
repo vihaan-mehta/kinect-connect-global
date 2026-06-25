@@ -10,24 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoriesRouteImport } from './routes/stories'
-import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ResourcesIndexRouteImport } from './routes/resources.index'
 import { Route as ResourcesSlugRouteImport } from './routes/resources.$slug'
 
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResourcesRoute = ResourcesRouteImport.update({
-  id: '/resources',
-  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MentorshipRoute = MentorshipRouteImport.update({
@@ -60,15 +53,10 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResourcesIndexRoute = ResourcesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ResourcesRoute,
-} as any)
 const ResourcesSlugRoute = ResourcesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ResourcesRoute,
+  id: '/resources/$slug',
+  path: '/resources/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -78,10 +66,8 @@ export interface FileRoutesByFullPath {
   '/impact': typeof ImpactRoute
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
-  '/resources': typeof ResourcesRouteWithChildren
   '/stories': typeof StoriesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
-  '/resources/': typeof ResourcesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,7 +78,6 @@ export interface FileRoutesByTo {
   '/mentorship': typeof MentorshipRoute
   '/stories': typeof StoriesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
-  '/resources': typeof ResourcesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -102,10 +87,8 @@ export interface FileRoutesById {
   '/impact': typeof ImpactRoute
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
-  '/resources': typeof ResourcesRouteWithChildren
   '/stories': typeof StoriesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
-  '/resources/': typeof ResourcesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,10 +99,8 @@ export interface FileRouteTypes {
     | '/impact'
     | '/join'
     | '/mentorship'
-    | '/resources'
     | '/stories'
     | '/resources/$slug'
-    | '/resources/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,7 +111,6 @@ export interface FileRouteTypes {
     | '/mentorship'
     | '/stories'
     | '/resources/$slug'
-    | '/resources'
   id:
     | '__root__'
     | '/'
@@ -139,10 +119,8 @@ export interface FileRouteTypes {
     | '/impact'
     | '/join'
     | '/mentorship'
-    | '/resources'
     | '/stories'
     | '/resources/$slug'
-    | '/resources/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,8 +130,8 @@ export interface RootRouteChildren {
   ImpactRoute: typeof ImpactRoute
   JoinRoute: typeof JoinRoute
   MentorshipRoute: typeof MentorshipRoute
-  ResourcesRoute: typeof ResourcesRouteWithChildren
   StoriesRoute: typeof StoriesRoute
+  ResourcesSlugRoute: typeof ResourcesSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -163,13 +141,6 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resources': {
-      id: '/resources'
-      path: '/resources'
-      fullPath: '/resources'
-      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mentorship': {
@@ -214,36 +185,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/resources/': {
-      id: '/resources/'
-      path: '/'
-      fullPath: '/resources/'
-      preLoaderRoute: typeof ResourcesIndexRouteImport
-      parentRoute: typeof ResourcesRoute
-    }
     '/resources/$slug': {
       id: '/resources/$slug'
-      path: '/$slug'
+      path: '/resources/$slug'
       fullPath: '/resources/$slug'
       preLoaderRoute: typeof ResourcesSlugRouteImport
-      parentRoute: typeof ResourcesRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface ResourcesRouteChildren {
-  ResourcesSlugRoute: typeof ResourcesSlugRoute
-  ResourcesIndexRoute: typeof ResourcesIndexRoute
-}
-
-const ResourcesRouteChildren: ResourcesRouteChildren = {
-  ResourcesSlugRoute: ResourcesSlugRoute,
-  ResourcesIndexRoute: ResourcesIndexRoute,
-}
-
-const ResourcesRouteWithChildren = ResourcesRoute._addFileChildren(
-  ResourcesRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -252,8 +202,8 @@ const rootRouteChildren: RootRouteChildren = {
   ImpactRoute: ImpactRoute,
   JoinRoute: JoinRoute,
   MentorshipRoute: MentorshipRoute,
-  ResourcesRoute: ResourcesRouteWithChildren,
   StoriesRoute: StoriesRoute,
+  ResourcesSlugRoute: ResourcesSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
