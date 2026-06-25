@@ -264,11 +264,10 @@ export type Database = {
           expertise: string[] | null
           ftc_region: string | null
           id: string | null
-          interested_mentorship: boolean | null
           interests: string[] | null
           latitude: number | null
           longitude: number | null
-          seeking_help: string[] | null
+          status: string | null
           team_name: string | null
           team_number: string | null
         }
@@ -280,11 +279,10 @@ export type Database = {
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
-          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
-          seeking_help?: string[] | null
+          status?: string | null
           team_name?: string | null
           team_number?: string | null
         }
@@ -296,11 +294,10 @@ export type Database = {
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
-          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
-          seeking_help?: string[] | null
+          status?: string | null
           team_name?: string | null
           team_number?: string | null
         }
