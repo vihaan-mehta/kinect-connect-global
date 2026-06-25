@@ -16,8 +16,9 @@ function ProfilePage() {
   const { email, team, isLoading } = useCurrentTeam();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!isLoading && !email) navigate({ to: "/join" });
+    if (!isLoading && !email) navigate({ to: "/dashboard" });
   }, [email, isLoading, navigate]);
+
 
   if (!team) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
 
