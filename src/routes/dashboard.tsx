@@ -36,7 +36,7 @@ function SignInPrompt() {
 }
 
 function DashboardPage() {
-  const { email, team, isLoading } = useCurrentTeam();
+  const { email, team, isLoading, hydrated } = useCurrentTeam();
   const regsFn = useServerFn(getTeamEventRegistrations);
   const requestsFn = useServerFn(listTeamRequests);
 
@@ -51,6 +51,7 @@ function DashboardPage() {
     enabled: !!email,
   });
 
+  if (!hydrated) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
   if (!email) return <SignInPrompt />;
   if (isLoading) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
   if (!team) {
