@@ -156,6 +156,8 @@ function AdminDashboard() {
           <LogOut className="mr-1 h-4 w-4" /> Sign out
         </Button>
       </div>
+      <RegeocodeButton />
+
 
       <Tabs defaultValue="apps" className="mt-8">
         <TabsList>
