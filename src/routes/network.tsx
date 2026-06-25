@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Search, Users, Globe2 } from "lucide-react";
+import { Search, Users, Globe2, MapPin } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Section, SectionHeader } from "@/components/section";
-import { WorldMap } from "@/components/world-map";
+import { WorldMap, type MapPin as Pin } from "@/components/world-map";
 import { getNetwork } from "@/lib/applications.functions";
 import { countryToFlag } from "@/lib/country-flag";
 
@@ -35,15 +35,18 @@ function NetworkPage() {
   });
 
   const [q, setQ] = useState("");
-  const [country, setCountry] = useState<string>("all");
-  const [interest, setInterest] = useState<string>("all");
+  const [country, setCountry] = useState("all");
+  const [region, setRegion] = useState("all");
+  const [expertise, setExpertise] = useState("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const countries = useMemo(
-    () => Array.from(new Set(teams.map((t) => t.country))).sort(),
+  const countries = useMemo(() => Array.from(new Set(teams.map((t) => t.country))).sort(), [teams]);
+  const regions = useMemo(
+    () => Array.from(new Set(teams.map((t) => t.ftc_region).filter(Boolean) as string[])).sort(),
     [teams],
   );
-  const interests = useMemo(
-    () => Array.from(new Set(teams.flatMap((t) => t.interests ?? []))).sort(),
+  const expertiseList = useMemo(
+    () => Array.from(new Set(teams.flatMap((t) => t.expertise ?? []))).sort(),
     [teams],
   );
 
@@ -51,11 +54,25 @@ function NetworkPage() {
     const matchesQ =
       !q ||
       t.team_name.toLowerCase().includes(q.toLowerCase()) ||
-      t.team_number.includes(q);
+      t.team_number.includes(q) ||
+      (t.city ?? "").toLowerCase().includes(q.toLowerCase());
     const matchesC = country === "all" || t.country === country;
-    const matchesI = interest === "all" || (t.interests ?? []).includes(interest);
-    return matchesQ && matchesC && matchesI;
+    const matchesR = region === "all" || t.ftc_region === region;
+    const matchesE = expertise === "all" || (t.expertise ?? []).includes(expertise);
+    return matchesQ && matchesC && matchesR && matchesE;
   });
+
+  const pins: Pin[] = filtered
+    .filter((t) => t.latitude != null && t.longitude != null)
+    .map((t) => ({
+      id: t.id,
+      lat: t.latitude!,
+      lon: t.longitude!,
+      label: `#${t.team_number} ${t.team_name}`,
+      sub: [t.city, t.country].filter(Boolean).join(", "),
+    }));
+
+  const selected = teams.find((t) => t.id === selectedId);
 
   return (
     <>
@@ -66,31 +83,30 @@ function NetworkPage() {
           description="Discover teams across continents, see what they're working on, and find collaborators for your next season."
         />
 
-        <div className="mb-8 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by team name or number"
+              placeholder="Search team, number, or city"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               className="pl-9"
             />
           </div>
-          <select
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
+          <select value={country} onChange={(e) => setCountry(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
             <option value="all">All countries</option>
             {countries.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <select
-            value={interest}
-            onChange={(e) => setInterest(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="all">All interests</option>
-            {interests.map((i) => <option key={i} value={i}>{i}</option>)}
+          <select value={region} onChange={(e) => setRegion(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <option value="all">All FTC regions</option>
+            {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+          <select value={expertise} onChange={(e) => setExpertise(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <option value="all">All expertise</option>
+            {expertiseList.map((i) => <option key={i} value={i}>{i}</option>)}
           </select>
         </div>
 
@@ -114,7 +130,8 @@ function NetworkPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: Math.min(i * 0.04, 0.4), duration: 0.4 }}
-                className="group rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
+                onClick={() => setSelectedId(t.id)}
+                className="group cursor-pointer rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -129,10 +146,16 @@ function NetworkPage() {
                     {countryToFlag(t.country)}
                   </div>
                 </div>
-                <div className="mt-2 text-sm text-muted-foreground">{t.country}</div>
-                {t.interests && t.interests.length > 0 && (
+                <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" />
+                  {[t.city, t.country].filter(Boolean).join(", ")}
+                </div>
+                {t.ftc_region && (
+                  <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>
+                )}
+                {t.expertise && t.expertise.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {t.interests.map((tag) => (
+                    {t.expertise.map((tag) => (
                       <span
                         key={tag}
                         className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
@@ -151,16 +174,38 @@ function NetworkPage() {
       <Section>
         <SectionHeader
           eyebrow="Global Reach"
-          title="Countries represented in Kinect"
-          description="Every dot is a country with at least one approved team in the network."
+          title="Every Kinect team on the map"
+          description="One pin per approved team. Click a pin to see the team."
         />
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6">
           <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
-          <WorldMap className="w-full" />
+          <WorldMap className="w-full" pins={pins} onPinClick={(p) => setSelectedId(p.id)} />
           <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5" />
-            {countries.length} {countries.length === 1 ? "country" : "countries"} represented
+            {pins.length} team{pins.length === 1 ? "" : "s"} on map · {countries.length} {countries.length === 1 ? "country" : "countries"} represented
           </div>
+          {selected && (
+            <div className="mt-6 rounded-2xl border border-border bg-background p-5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Team #{selected.team_number}</div>
+                  <h3 className="mt-1 font-display text-lg font-semibold">{selected.team_name}</h3>
+                  <div className="mt-1 text-sm text-muted-foreground">
+                    {[selected.city, selected.country].filter(Boolean).join(", ")}
+                    {selected.ftc_region && ` · ${selected.ftc_region}`}
+                  </div>
+                  {selected.expertise && selected.expertise.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {selected.expertise.map((tag) => (
+                        <span key={tag} className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button onClick={() => setSelectedId(null)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
+              </div>
+            </div>
+          )}
         </div>
       </Section>
     </>

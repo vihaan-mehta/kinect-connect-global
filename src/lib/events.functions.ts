@@ -1,0 +1,144 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+function publicClient() {
+  return createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+async function assertAdmin(ctx: { supabase: ReturnType<typeof publicClient>; userId: string }) {
+  const { data, error } = await ctx.supabase.rpc("has_role", {
+    _user_id: ctx.userId,
+    _role: "admin",
+  });
+  if (error || !data) throw new Error("Forbidden");
+}
+
+export type KinectEvent = {
+  id: string;
+  title: string;
+  description: string | null;
+  event_type: string;
+  location: string | null;
+  event_date: string;
+  end_date: string | null;
+  capacity: number | null;
+  registration_open: boolean;
+};
+
+export const listEvents = createServerFn({ method: "GET" }).handler(async (): Promise<KinectEvent[]> => {
+  const supabase = publicClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("id, title, description, event_type, location, event_date, end_date, capacity, registration_open")
+    .order("event_date", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as KinectEvent[];
+});
+
+const RegisterSchema = z.object({
+  event_id: z.string().uuid(),
+  team_number: z.string().trim().min(1).max(20),
+  team_name: z.string().trim().min(1).max(100),
+  contact_name: z.string().trim().min(1).max(100),
+  email: z.string().trim().email().max(255).toLowerCase(),
+  notes: z.string().trim().max(500).optional().or(z.literal("")),
+});
+
+export const registerForEvent = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => RegisterSchema.parse(d))
+  .handler(async ({ data }) => {
+    const supabase = publicClient();
+    const { error } = await supabase.from("event_registrations").insert({
+      event_id: data.event_id,
+      team_number: data.team_number,
+      team_name: data.team_name,
+      contact_name: data.contact_name,
+      email: data.email,
+      notes: data.notes || null,
+    });
+    if (error) {
+      if ((error as { code?: string }).code === "23505") {
+        return { ok: false as const, error: "This email is already registered for this event." };
+      }
+      return { ok: false as const, error: error.message };
+    }
+    return { ok: true as const };
+  });
+
+const EventSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  description: z.string().trim().max(2000).optional().or(z.literal("")),
+  event_type: z.string().trim().min(1).max(40),
+  location: z.string().trim().max(160).optional().or(z.literal("")),
+  event_date: z.string().min(1),
+  end_date: z.string().optional().or(z.literal("")),
+  capacity: z.number().int().min(0).nullable().optional(),
+  registration_open: z.boolean().default(true),
+});
+
+export const adminCreateEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => EventSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("events").insert({
+      title: data.title,
+      description: data.description || null,
+      event_type: data.event_type,
+      location: data.location || null,
+      event_date: data.event_date,
+      end_date: data.end_date || null,
+      capacity: data.capacity ?? null,
+      registration_open: data.registration_open,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminUpdateEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ id: z.string().uuid(), patch: EventSchema.partial() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const p = data.patch;
+    const patch = {
+      ...p,
+      description: p.description === "" ? null : p.description,
+      location: p.location === "" ? null : p.location,
+      end_date: p.end_date === "" ? null : p.end_date,
+    };
+    const { error } = await context.supabase.from("events").update(patch).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("events").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminListRegistrations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await context.supabase
+      .from("event_registrations")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });

@@ -6,8 +6,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/section";
 import { submitApplication } from "@/lib/applications.functions";
+import { FTC_REGIONS } from "@/lib/ftc-regions";
+import { COUNTRIES } from "@/lib/countries";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -25,53 +29,63 @@ export const Route = createFileRoute("/join")({
   component: JoinPage,
 });
 
-const INTERESTS = [
-  "CAD & Design",
-  "Programming",
-  "Outreach",
-  "Mentorship",
-  "Workshops",
-  "Strategy",
-];
+const INTERESTS = ["Networking", "Collaboration", "Outreach", "Workshops", "Mentorship", "Events"];
+const EXPERTISE = ["CAD & Design", "Programming", "Hardware", "Outreach", "Strategy", "Business", "Vision", "Autonomous"];
 
 type Submission = {
   team_number: string;
   team_name: string;
   country: string;
+  city: string;
+  ftc_region: string;
+  contact_name: string;
   email: string;
+  organization: string;
+  website: string;
+  discord: string;
   interests: string[];
+  expertise: string[];
+  seeking_help: string[];
+  interested_mentorship: boolean;
+  interested_workshops: boolean;
+};
+
+const empty: Submission = {
+  team_number: "", team_name: "", country: "", city: "", ftc_region: "",
+  contact_name: "", email: "", organization: "", website: "", discord: "",
+  interests: [], expertise: [], seeking_help: [],
+  interested_mentorship: false, interested_workshops: false,
 };
 
 function JoinPage() {
   const submit = useServerFn(submitApplication);
-  const [submission, setSubmission] = useState<Submission | null>(null);
-  const [team_number, setTeamNumber] = useState("");
-  const [team_name, setTeamName] = useState("");
-  const [country, setCountry] = useState("");
-  const [email, setEmail] = useState("");
-  const [interests, setInterests] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState<Submission | null>(null);
+  const [form, setForm] = useState<Submission>(empty);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const toggle = (i: string) =>
-    setInterests((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+  const set = <K extends keyof Submission>(k: K, v: Submission[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const toggleArr = (k: "interests" | "expertise" | "seeking_help", v: string) =>
+    setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }));
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!team_number.trim() || !team_name.trim() || !country.trim() || !email.trim()) {
-      setError("Please fill out every required field.");
-      return;
+    const required = ["team_number", "team_name", "country", "city", "ftc_region", "contact_name", "email"] as const;
+    for (const r of required) {
+      if (!String(form[r]).trim()) {
+        setError("Please fill out every required field.");
+        return;
+      }
     }
     setLoading(true);
-    const payload: Submission = { team_number, team_name, country, email, interests };
     try {
-      const res = await submit({ data: payload });
+      const res = await submit({ data: form });
       if (!res.ok) {
         setError(res.error);
       } else {
-        setSubmission(payload);
-        setTeamNumber(""); setTeamName(""); setCountry(""); setEmail(""); setInterests([]);
+        setSubmitted(form);
+        setForm(empty);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -82,8 +96,8 @@ function JoinPage() {
 
   return (
     <Section>
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-        <div>
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+        <div className="lg:sticky lg:top-24">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">
             Join the Network
           </div>
@@ -92,8 +106,7 @@ function JoinPage() {
             <span className="text-gradient">connected.</span>
           </h1>
           <p className="mt-4 text-muted-foreground sm:text-lg">
-            Tell us about your team and join a global community of FTC teams
-            building together.
+            Tell us about your team and join a global community of FTC teams building together.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             {[
@@ -115,7 +128,7 @@ function JoinPage() {
           <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-10 blur-3xl" />
           <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8">
             <AnimatePresence mode="wait">
-              {submission ? (
+              {submitted ? (
                 <motion.div
                   key="success"
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -135,18 +148,14 @@ function JoinPage() {
                   <p className="mt-2 text-muted-foreground">
                     Your team has been added to our global network.
                   </p>
-                  <dl className="mt-6 grid gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
-                    <Row label="Team Number" value={`#${submission.team_number}`} />
-                    <Row label="Team Name" value={submission.team_name} />
-                    <Row label="Country" value={submission.country} />
-                    <Row label="Email" value={submission.email} />
-                    <Row label="Interests" value={submission.interests.length ? submission.interests.join(", ") : "—"} />
+                  <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
+                    <Row label="Team" value={`#${submitted.team_number} ${submitted.team_name}`} />
+                    <Row label="Location" value={`${submitted.city}, ${submitted.country}`} />
+                    <Row label="FTC Region" value={submitted.ftc_region} />
+                    <Row label="Contact" value={`${submitted.contact_name} (${submitted.email})`} />
+                    {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
-                  <Button
-                    variant="outline"
-                    className="mt-6"
-                    onClick={() => setSubmission(null)}
-                  >
+                  <Button variant="outline" className="mt-6" onClick={() => setSubmitted(null)}>
                     Submit another team
                   </Button>
                 </motion.div>
@@ -159,50 +168,95 @@ function JoinPage() {
                   onSubmit={onSubmit}
                   className="space-y-5"
                 >
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="team-number">Team Number</Label>
-                      <Input id="team-number" required maxLength={20} placeholder="e.g. 14502"
-                        value={team_number} onChange={(e) => setTeamNumber(e.target.value)} />
+                  <Fieldset legend="Team">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Team Number" required>
+                        <Input required maxLength={20} placeholder="e.g. 14502"
+                          value={form.team_number} onChange={(e) => set("team_number", e.target.value)} />
+                      </Field>
+                      <Field label="Team Name" required>
+                        <Input required maxLength={100} placeholder="KinetIQ"
+                          value={form.team_name} onChange={(e) => set("team_name", e.target.value)} />
+                      </Field>
+                      <Field label="Country" required>
+                        <SelectNative value={form.country} onChange={(v) => set("country", v)} required
+                          options={["", ...COUNTRIES].map((c) => ({ value: c, label: c || "Select…" }))} />
+                      </Field>
+                      <Field label="City / Town" required>
+                        <Input required maxLength={80} placeholder="Boston"
+                          value={form.city} onChange={(e) => set("city", e.target.value)} />
+                      </Field>
+                      <Field label="FTC Region" required>
+                        <select
+                          required
+                          value={form.ftc_region}
+                          onChange={(e) => set("ftc_region", e.target.value)}
+                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                          <option value="">Select…</option>
+                          {FTC_REGIONS.map((g) => (
+                            <optgroup key={g.group} label={g.group}>
+                              {g.regions.map((r) => <option key={r} value={r}>{r}</option>)}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label="Organization (optional)">
+                        <Input maxLength={120} placeholder="School / Club"
+                          value={form.organization} onChange={(e) => set("organization", e.target.value)} />
+                      </Field>
                     </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="country">Country</Label>
-                      <Input id="country" required maxLength={60} placeholder="e.g. United States"
-                        value={country} onChange={(e) => setCountry(e.target.value)} />
+                  </Fieldset>
+
+                  <Fieldset legend="Contact">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Contact Name" required>
+                        <Input required maxLength={100} placeholder="Captain or lead mentor"
+                          value={form.contact_name} onChange={(e) => set("contact_name", e.target.value)} />
+                      </Field>
+                      <Field label="Email" required>
+                        <Input type="email" required maxLength={255} placeholder="captain@team.org"
+                          value={form.email} onChange={(e) => set("email", e.target.value)} />
+                      </Field>
+                      <Field label="Website (optional)">
+                        <Input maxLength={255} placeholder="https://team.org"
+                          value={form.website} onChange={(e) => set("website", e.target.value)} />
+                      </Field>
+                      <Field label="Discord (optional)">
+                        <Input maxLength={80} placeholder="username#0000"
+                          value={form.discord} onChange={(e) => set("discord", e.target.value)} />
+                      </Field>
                     </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="team-name">Team Name</Label>
-                    <Input id="team-name" required maxLength={100} placeholder="KinetIQ"
-                      value={team_name} onChange={(e) => setTeamName(e.target.value)} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email">Contact Email</Label>
-                    <Input id="email" type="email" required maxLength={255} placeholder="captain@team.org"
-                      value={email} onChange={(e) => setEmail(e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Areas of Interest</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {INTERESTS.map((i) => {
-                        const active = interests.includes(i);
-                        return (
-                          <button
-                            type="button"
-                            key={i}
-                            onClick={() => toggle(i)}
-                            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                              active
-                                ? "border-primary bg-[image:var(--gradient-primary)] text-primary-foreground"
-                                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                            }`}
-                          >
-                            {i}
-                          </button>
-                        );
-                      })}
+                  </Fieldset>
+
+                  <Fieldset legend="What your team offers">
+                    <ChipGroup options={EXPERTISE} value={form.expertise} onToggle={(v) => toggleArr("expertise", v)} />
+                  </Fieldset>
+
+                  <Fieldset legend="What your team is seeking help with">
+                    <ChipGroup options={EXPERTISE} value={form.seeking_help} onToggle={(v) => toggleArr("seeking_help", v)} />
+                  </Fieldset>
+
+                  <Fieldset legend="Interests">
+                    <ChipGroup options={INTERESTS} value={form.interests} onToggle={(v) => toggleArr("interests", v)} />
+                    <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-6">
+                      <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={form.interested_mentorship}
+                          onCheckedChange={(c) => set("interested_mentorship", c === true)}
+                        />
+                        Interested in Mentorship
+                      </label>
+                      <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={form.interested_workshops}
+                          onCheckedChange={(c) => set("interested_workshops", c === true)}
+                        />
+                        Interested in Workshops
+                      </label>
                     </div>
-                  </div>
+                  </Fieldset>
+
                   {error && <p className="text-sm text-destructive">{error}</p>}
                   <Button
                     type="submit"
@@ -225,6 +279,65 @@ function JoinPage() {
   );
 }
 
+function Fieldset({ legend, children }: { legend: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{legend}</div>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}{required && <span className="text-destructive"> *</span>}</Label>
+      {children}
+    </div>
+  );
+}
+
+function SelectNative({
+  value, onChange, options, required,
+}: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; required?: boolean }) {
+  return (
+    <select
+      required={required}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+    >
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  );
+}
+
+function ChipGroup({
+  options, value, onToggle,
+}: { options: string[]; value: string[]; onToggle: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((i) => {
+        const active = value.includes(i);
+        return (
+          <button
+            type="button"
+            key={i}
+            onClick={() => onToggle(i)}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
+              active
+                ? "border-primary bg-[image:var(--gradient-primary)] text-primary-foreground"
+                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            }`}
+          >
+            {i}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 last:border-0 last:pb-0">
@@ -233,3 +346,6 @@ function Row({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+// Unused helper kept for textarea import resolution; in case future fields need it.
+export const _t = Textarea;

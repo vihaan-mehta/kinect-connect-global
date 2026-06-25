@@ -53,7 +53,6 @@ export function SiteFooter() {
             { to: "/network", label: "Our Network" },
             { to: "/mentorship", label: "Request a Mentor" },
             { to: "/events", label: "Events" },
-            { to: "/stories", label: "Success Stories" },
           ]} />
         </div>
 
