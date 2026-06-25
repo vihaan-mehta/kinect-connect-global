@@ -14,36 +14,155 @@ export type Database = {
   }
   public: {
     Tables: {
-      kinect_applications: {
+      event_registrations: {
         Row: {
-          country: string
+          contact_name: string
           created_at: string
           email: string
+          event_id: string
           id: string
-          interests: string[]
-          status: string
+          notes: string | null
           team_name: string
           team_number: string
         }
         Insert: {
-          country: string
+          contact_name: string
           created_at?: string
           email: string
+          event_id: string
           id?: string
-          interests?: string[]
-          status?: string
+          notes?: string | null
           team_name: string
           team_number: string
         }
         Update: {
-          country?: string
+          contact_name?: string
           created_at?: string
           email?: string
+          event_id?: string
           id?: string
+          notes?: string | null
+          team_name?: string
+          team_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          capacity: number | null
+          created_at: string
+          description: string | null
+          end_date: string | null
+          event_date: string
+          event_type: string
+          id: string
+          location: string | null
+          registration_open: boolean
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          event_date: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          registration_open?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          event_date?: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          registration_open?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kinect_applications: {
+        Row: {
+          city: string | null
+          contact_name: string | null
+          country: string
+          created_at: string
+          discord: string | null
+          email: string
+          expertise: string[]
+          ftc_region: string | null
+          id: string
+          interested_mentorship: boolean
+          interested_workshops: boolean
+          interests: string[]
+          latitude: number | null
+          longitude: number | null
+          organization: string | null
+          seeking_help: string[]
+          status: string
+          team_name: string
+          team_number: string
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          contact_name?: string | null
+          country: string
+          created_at?: string
+          discord?: string | null
+          email: string
+          expertise?: string[]
+          ftc_region?: string | null
+          id?: string
+          interested_mentorship?: boolean
+          interested_workshops?: boolean
           interests?: string[]
+          latitude?: number | null
+          longitude?: number | null
+          organization?: string | null
+          seeking_help?: string[]
+          status?: string
+          team_name: string
+          team_number: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          contact_name?: string | null
+          country?: string
+          created_at?: string
+          discord?: string | null
+          email?: string
+          expertise?: string[]
+          ftc_region?: string | null
+          id?: string
+          interested_mentorship?: boolean
+          interested_workshops?: boolean
+          interests?: string[]
+          latitude?: number | null
+          longitude?: number | null
+          organization?: string | null
+          seeking_help?: string[]
           status?: string
           team_name?: string
           team_number?: string
+          website?: string | null
         }
         Relationships: []
       }
@@ -99,26 +218,41 @@ export type Database = {
     Views: {
       public_network_teams: {
         Row: {
+          city: string | null
           country: string | null
           created_at: string | null
+          expertise: string[] | null
+          ftc_region: string | null
           id: string | null
           interests: string[] | null
+          latitude: number | null
+          longitude: number | null
           team_name: string | null
           team_number: string | null
         }
         Insert: {
+          city?: string | null
           country?: string | null
           created_at?: string | null
+          expertise?: string[] | null
+          ftc_region?: string | null
           id?: string | null
           interests?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           team_name?: string | null
           team_number?: string | null
         }
         Update: {
+          city?: string | null
           country?: string | null
           created_at?: string | null
+          expertise?: string[] | null
+          ftc_region?: string | null
           id?: string | null
           interests?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           team_name?: string | null
           team_number?: string | null
         }
