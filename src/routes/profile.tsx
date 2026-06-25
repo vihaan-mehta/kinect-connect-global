@@ -13,15 +13,31 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { email, team, hydrated } = useCurrentTeam();
+  const { email, team, hydrated, isLoading } = useCurrentTeam();
   const navigate = useNavigate();
   useEffect(() => {
-    if (hydrated && !email) navigate({ to: "/dashboard" });
+    if (hydrated && !email) navigate({ to: "/signin", search: { redirect: "/profile" } });
   }, [email, hydrated, navigate]);
 
-
-
-  if (!team) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
+  if (!hydrated || isLoading) {
+    return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
+  }
+  if (!email) return null;
+  if (!team) {
+    return (
+      <Section>
+        <div className="mx-auto max-w-md text-center">
+          <h1 className="text-2xl font-bold">Team profile not found</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            We couldn't load an approved team for <span className="font-medium">{email}</span>.
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            <button onClick={() => navigate({ to: "/signin" })} className="rounded-md border border-border px-3 py-2 text-sm">Sign in with a different email</button>
+          </div>
+        </div>
+      </Section>
+    );
+  }
 
   return (
     <Section>
