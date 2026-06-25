@@ -83,7 +83,12 @@ function JoinPage() {
     }
     setLoading(true);
     try {
-      const res = await submit({ data: form });
+      const parsedSize = form.team_size.trim() ? Number.parseInt(form.team_size, 10) : null;
+      const payload = {
+        ...form,
+        team_size: parsedSize != null && Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : null,
+      };
+      const res = await submit({ data: payload });
       if (!res.ok) {
         setError(res.error);
       } else {
