@@ -162,6 +162,7 @@ function JoinPage() {
                     <Row label="Location" value={`${submitted.city}, ${submitted.country}`} />
                     <Row label="FTC Region" value={submitted.ftc_region} />
                     <Row label="Contact" value={`${submitted.contact_name} (${submitted.email})`} />
+                    {submitted.team_size && <Row label="Students on Team" value={submitted.team_size} />}
                     {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
