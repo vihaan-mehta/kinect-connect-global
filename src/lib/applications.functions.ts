@@ -30,16 +30,68 @@ const ApplicationSchema = z.object({
   interested_workshops: z.boolean().default(false),
 });
 
-async function geocode(city: string, country: string): Promise<{ lat: number | null; lon: number | null }> {
+type GeoResult = {
+  latitude: number;
+  longitude: number;
+  country?: string;
+  country_code?: string;
+  admin1?: string;
+  admin2?: string;
+};
+
+function normalize(s: string | undefined | null): string {
+  return (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+// Strip common prefixes like "FTC ", "USA - ", state qualifiers, etc., and
+// pull tokens we can match against admin1/admin2 names returned by the geocoder.
+function regionTokens(region: string): string[] {
+  const cleaned = region
+    .replace(/\bftc\b/gi, "")
+    .replace(/\b(region|district|league|division|chapter)\b/gi, "")
+    .replace(/\b(usa|u\.s\.a\.|us|united states|canada)\b/gi, "")
+    .replace(/[\-–—/,()]+/g, " ");
+  return cleaned
+    .split(/\s+/)
+    .map((t) => normalize(t))
+    .filter((t) => t.length >= 3);
+}
+
+function scoreResult(r: GeoResult, country: string, region: string): number {
+  let score = 0;
+  const nc = normalize(country);
+  if (normalize(r.country) === nc) score += 10;
+  const admin1 = normalize(r.admin1);
+  const admin2 = normalize(r.admin2);
+  const nRegion = normalize(region);
+  if (admin1 && nRegion && (admin1 === nRegion || admin1.includes(nRegion) || nRegion.includes(admin1))) {
+    score += 8;
+  } else {
+    for (const tok of regionTokens(region)) {
+      if (admin1 && admin1.includes(tok)) { score += 5; break; }
+      if (admin2 && admin2.includes(tok)) { score += 3; break; }
+    }
+  }
+  return score;
+}
+
+async function geocode(
+  city: string,
+  country: string,
+  region: string,
+): Promise<{ lat: number | null; lon: number | null }> {
   try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`;
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
     const r = await fetch(url);
     if (!r.ok) return { lat: null, lon: null };
-    const j: { results?: Array<{ latitude: number; longitude: number; country?: string }> } = await r.json();
+    const j: { results?: GeoResult[] } = await r.json();
     const results = j.results ?? [];
-    const match = results.find((x) => x.country?.toLowerCase() === country.toLowerCase()) ?? results[0];
-    if (!match) return { lat: null, lon: null };
-    return { lat: match.latitude, lon: match.longitude };
+    if (!results.length) return { lat: null, lon: null };
+    const inCountry = results.filter((x) => normalize(x.country) === normalize(country));
+    const pool = inCountry.length ? inCountry : results;
+    const ranked = [...pool].sort((a, b) => scoreResult(b, country, region) - scoreResult(a, country, region));
+    const best = ranked[0];
+    return { lat: best.latitude, lon: best.longitude };
   } catch {
     return { lat: null, lon: null };
   }
@@ -49,7 +101,8 @@ export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => ApplicationSchema.parse(data))
   .handler(async ({ data }) => {
     const supabase = publicClient();
-    const geo = await geocode(data.city, data.country);
+    const geo = await geocode(data.city, data.country, data.ftc_region);
+
     const row = {
       team_number: data.team_number,
       team_name: data.team_name,
