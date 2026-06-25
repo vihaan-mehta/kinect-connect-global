@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
 import { Route as JoinRouteImport } from './routes/join'
@@ -24,6 +25,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NetworkRoute = NetworkRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
+  '/profile': typeof ProfileRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
+  '/profile': typeof ProfileRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesById {
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
+  '/profile': typeof ProfileRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/mentorship'
     | '/network'
+    | '/profile'
     | '/stories'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/mentorship'
     | '/network'
+    | '/profile'
     | '/stories'
   id:
     | '__root__'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/mentorship'
     | '/network'
+    | '/profile'
     | '/stories'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   MentorshipRoute: typeof MentorshipRoute
   NetworkRoute: typeof NetworkRoute
+  ProfileRoute: typeof ProfileRoute
   StoriesRoute: typeof StoriesRoute
 }
 
@@ -180,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/network': {
@@ -266,6 +286,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   MentorshipRoute: MentorshipRoute,
   NetworkRoute: NetworkRoute,
+  ProfileRoute: ProfileRoute,
   StoriesRoute: StoriesRoute,
 }
 export const routeTree = rootRouteImport
