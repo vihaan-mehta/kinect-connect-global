@@ -28,6 +28,7 @@ const ApplicationSchema = z.object({
   seeking_help: z.array(z.string().max(60)).max(20).default([]),
   interested_mentorship: z.boolean().default(false),
   interested_workshops: z.boolean().default(false),
+  team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
 
 type GeoResult = {
