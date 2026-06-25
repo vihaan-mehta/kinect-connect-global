@@ -31,6 +31,12 @@ import {
   adminListRegistrations,
   type KinectEvent,
 } from "@/lib/events.functions";
+import { adminRegeocodeAll } from "@/lib/team.functions";
+import {
+  adminListRequests,
+  adminUpdateRequestStatus,
+  adminSetMentor,
+} from "@/lib/mentorship.functions";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Kinect" }] }),
