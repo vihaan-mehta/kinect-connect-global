@@ -268,7 +268,7 @@ export type Database = {
           interests: string[] | null
           latitude: number | null
           longitude: number | null
-          seeking_help: string[] | null
+          status: string | null
           team_name: string | null
           team_number: string | null
         }
@@ -284,7 +284,7 @@ export type Database = {
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
-          seeking_help?: string[] | null
+          status?: string | null
           team_name?: string | null
           team_number?: string | null
         }
@@ -300,7 +300,7 @@ export type Database = {
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
-          seeking_help?: string[] | null
+          status?: string | null
           team_name?: string | null
           team_number?: string | null
         }
