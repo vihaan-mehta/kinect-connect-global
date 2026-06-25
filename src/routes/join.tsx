@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { Section } from "@/components/section";
 import { submitApplication } from "@/lib/applications.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
 import { COUNTRIES } from "@/lib/countries";
+import { saveTeamEmail } from "@/hooks/use-team";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -84,6 +85,7 @@ function JoinPage() {
       if (!res.ok) {
         setError(res.error);
       } else {
+        saveTeamEmail(form.email);
         setSubmitted(form);
         setForm(empty);
       }
@@ -155,9 +157,14 @@ function JoinPage() {
                     <Row label="Contact" value={`${submitted.contact_name} (${submitted.email})`} />
                     {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
-                  <Button variant="outline" className="mt-6" onClick={() => setSubmitted(null)}>
-                    Submit another team
-                  </Button>
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground">
+                      <Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" /> Open Team Dashboard</Link>
+                    </Button>
+                    <Button variant="outline" onClick={() => setSubmitted(null)}>
+                      Submit another team
+                    </Button>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.form

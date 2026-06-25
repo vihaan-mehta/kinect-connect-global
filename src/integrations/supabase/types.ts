@@ -99,6 +99,7 @@ export type Database = {
       }
       kinect_applications: {
         Row: {
+          available_to_mentor: boolean
           city: string | null
           contact_name: string | null
           country: string
@@ -121,6 +122,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          available_to_mentor?: boolean
           city?: string | null
           contact_name?: string | null
           country: string
@@ -143,6 +145,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          available_to_mentor?: boolean
           city?: string | null
           contact_name?: string | null
           country?: string
@@ -163,6 +166,42 @@ export type Database = {
           team_name?: string
           team_number?: string
           website?: string | null
+        }
+        Relationships: []
+      }
+      mentorship_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string | null
+          status: string
+          team_name: string | null
+          team_number: string | null
+          topics: string[]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message?: string | null
+          status?: string
+          team_name?: string | null
+          team_number?: string | null
+          topics?: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string | null
+          status?: string
+          team_name?: string | null
+          team_number?: string | null
+          topics?: string[]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -218,41 +257,50 @@ export type Database = {
     Views: {
       public_network_teams: {
         Row: {
+          available_to_mentor: boolean | null
           city: string | null
           country: string | null
           created_at: string | null
           expertise: string[] | null
           ftc_region: string | null
           id: string | null
+          interested_mentorship: boolean | null
           interests: string[] | null
           latitude: number | null
           longitude: number | null
+          seeking_help: string[] | null
           team_name: string | null
           team_number: string | null
         }
         Insert: {
+          available_to_mentor?: boolean | null
           city?: string | null
           country?: string | null
           created_at?: string | null
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
+          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
+          seeking_help?: string[] | null
           team_name?: string | null
           team_number?: string | null
         }
         Update: {
+          available_to_mentor?: boolean | null
           city?: string | null
           country?: string | null
           created_at?: string | null
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
+          interested_mentorship?: boolean | null
           interests?: string[] | null
           latitude?: number | null
           longitude?: number | null
+          seeking_help?: string[] | null
           team_name?: string | null
           team_number?: string | null
         }

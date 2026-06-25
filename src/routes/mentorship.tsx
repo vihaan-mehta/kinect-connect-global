@@ -1,27 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Code2,
-  Compass,
-  HandHeart,
-  Megaphone,
-  PencilRuler,
-  Users,
+  Code2, Compass, HandHeart, Megaphone, PencilRuler, Users, Search, Send, ToggleLeft, ToggleRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Section, SectionHeader } from "@/components/section";
+import { useCurrentTeam } from "@/hooks/use-team";
+import {
+  getMentorshipStats,
+  listMentors,
+  listTeamRequests,
+  submitMentorshipRequest,
+} from "@/lib/mentorship.functions";
+import { updateTeamProfile } from "@/lib/team.functions";
+import { useNetworkRealtime } from "@/hooks/use-network-realtime";
+import { countryToFlag } from "@/lib/country-flag";
 
 export const Route = createFileRoute("/mentorship")({
   head: () => ({
     meta: [
       { title: "Mentorship Network — Kinect" },
-      {
-        name: "description",
-        content:
-          "Connect with experienced FTC teams and mentors for guidance in programming, CAD, outreach, and competition strategy.",
-      },
-      { property: "og:title", content: "Mentorship Network — Kinect" },
-      { property: "og:url", content: "/mentorship" },
+      { name: "description", content: "Connect with experienced FTC teams and mentors." },
     ],
     links: [{ rel: "canonical", href: "/mentorship" }],
   }),
@@ -38,6 +42,14 @@ const features = [
 ];
 
 function MentorshipPage() {
+  useNetworkRealtime();
+  const { email, team } = useCurrentTeam();
+  const statsFn = useServerFn(getMentorshipStats);
+  const mentorsFn = useServerFn(listMentors);
+
+  const { data: stats } = useQuery({ queryKey: ["mentor-stats"], queryFn: () => statsFn({}) });
+  const { data: mentors = [] } = useQuery({ queryKey: ["mentors"], queryFn: () => mentorsFn({}) });
+
   return (
     <>
       <Section className="border-b border-border/60">
@@ -47,35 +59,28 @@ function MentorshipPage() {
               Kinect Mentorship Network
             </div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-              Learn from teams who've{" "}
-              <span className="text-gradient">been there.</span>
+              Learn from teams who've <span className="text-gradient">been there.</span>
             </h1>
             <p className="mt-6 text-muted-foreground sm:text-lg">
-              Connect with experienced teams and mentors for guidance in programming,
-              CAD, outreach, design, and competition strategy. Free, student-led, and
-              available across time zones.
+              Connect with experienced teams and mentors for guidance in programming, CAD, outreach,
+              design, and competition strategy. Free, student-led, and available across time zones.
             </p>
-            <Button
-              asChild
-              size="lg"
-              className="mt-8 bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant"
-            >
-              <Link to="/join">
-                <HandHeart className="mr-2 h-4 w-4" /> Request a Mentor
-              </Link>
-            </Button>
+            {!email && (
+              <Button asChild size="lg" className="mt-8 bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant">
+                <Link to="/join"><HandHeart className="mr-2 h-4 w-4" /> Join Kinect to request a mentor</Link>
+              </Button>
+            )}
           </div>
           <div className="relative">
             <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-15 blur-3xl" />
             <div className="rounded-3xl border border-border bg-card p-8">
               <div className="space-y-4">
                 {[
-                  { label: "Avg. response time", value: "< 48h" },
-                  { label: "Active mentor teams", value: "0" },
-                  { label: "Sessions this season", value: "0" },
-                  { label: "Languages supported", value: "1" },
+                  { label: "Teams seeking mentorship", value: String(stats?.seeking ?? 0) },
+                  { label: "Active mentor teams", value: String(stats?.mentors ?? 0) },
+                  { label: "Mentorship requests", value: String(stats?.requests ?? 0) },
+                  { label: "Requests fulfilled", value: String(stats?.fulfilled ?? 0) },
                 ].map((s) => (
-
                   <div key={s.label} className="flex items-baseline justify-between border-b border-border pb-3 last:border-0">
                     <span className="text-sm text-muted-foreground">{s.label}</span>
                     <span className="text-2xl font-bold tracking-tight text-gradient">{s.value}</span>
@@ -87,18 +92,20 @@ function MentorshipPage() {
         </div>
       </Section>
 
+      {team && <RequestMentorBlock email={email!} team={team} />}
+
+      <Section>
+        <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
+        <MentorDirectory mentors={mentors} />
+      </Section>
+
       <Section>
         <SectionHeader eyebrow="What you get" title="Six ways to grow your team." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
-            <motion.div
-              key={f.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06 }}
-              className="rounded-2xl border border-border bg-card p-6"
-            >
+            <motion.div key={f.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.06 }}
+              className="rounded-2xl border border-border bg-card p-6">
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
                 <f.icon className="h-5 w-5" />
               </div>
@@ -109,5 +116,170 @@ function MentorshipPage() {
         </div>
       </Section>
     </>
+  );
+}
+
+function RequestMentorBlock({ email, team }: { email: string; team: NonNullable<ReturnType<typeof useCurrentTeam>["team"]> }) {
+  const submit = useServerFn(submitMentorshipRequest);
+  const update = useServerFn(updateTeamProfile);
+  const listFn = useServerFn(listTeamRequests);
+  const qc = useQueryClient();
+  const [topicsText, setTopicsText] = useState(team.seeking_help.join(", "));
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const { data: requests = [] } = useQuery({
+    queryKey: ["team-requests", email],
+    queryFn: () => listFn({ data: { email } }),
+  });
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setStatus(null);
+    const topics = topicsText.split(",").map((t) => t.trim()).filter(Boolean);
+    // Persist seeking_help update if changed.
+    if (topics.join("|") !== team.seeking_help.join("|")) {
+      await update({ data: { email, patch: { seeking_help: topics } } });
+      qc.invalidateQueries({ queryKey: ["team"] });
+    }
+    const res = await submit({ data: { email, topics, message } });
+    setBusy(false);
+    if (!res.ok) setStatus(res.error);
+    else {
+      setStatus("Request submitted.");
+      setMessage("");
+      qc.invalidateQueries({ queryKey: ["team-requests", email] });
+      qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+    }
+  }
+
+  async function toggleMentor() {
+    await update({ data: { email, patch: { available_to_mentor: !team.available_to_mentor } } });
+    qc.invalidateQueries({ queryKey: ["team"] });
+    qc.invalidateQueries({ queryKey: ["mentors"] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+  }
+
+  return (
+    <Section className="border-y border-border/60 bg-muted/20">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="text-xs font-semibold uppercase tracking-wider text-primary">Request a Mentor</div>
+          <h2 className="mt-1 font-display text-2xl font-semibold">Tell us what you need</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Signed in as #{team.team_number} {team.team_name}. Your areas seeking help are pre-filled from your profile.
+          </p>
+          <form onSubmit={onSubmit} className="mt-4 space-y-3">
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Topics (comma-separated)
+            </label>
+            <Input value={topicsText} onChange={(e) => setTopicsText(e.target.value)} placeholder="Programming, Autonomous" />
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Message (optional)
+            </label>
+            <Textarea rows={4} value={message} onChange={(e) => setMessage(e.target.value)}
+              placeholder="What are you working on? Time zone, urgency, etc." />
+            {status && <p className="text-sm text-muted-foreground">{status}</p>}
+            <Button type="submit" disabled={busy} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <Send className="mr-1 h-4 w-4" /> {busy ? "Sending…" : "Submit request"}
+            </Button>
+          </form>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="text-xs font-semibold uppercase tracking-wider text-primary">Become a Mentor</div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Toggle this to appear in the public Mentor Directory. We'll surface your team to teams seeking help in your areas of expertise.
+            </p>
+            <button onClick={toggleMentor}
+              className="mt-4 flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-3 text-sm hover:bg-accent">
+              <span className="font-medium">Available to mentor other teams</span>
+              {team.available_to_mentor ? <ToggleRight className="h-6 w-6 text-primary" /> : <ToggleLeft className="h-6 w-6 text-muted-foreground" />}
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display text-lg font-semibold">Your requests</h3>
+            {requests.length === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">No requests yet.</p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {requests.map((r) => (
+                  <li key={r.id} className="rounded-md border border-border bg-background p-3 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="font-medium">{r.topics.join(", ") || "General"}</div>
+                        {r.message && <div className="mt-1 text-xs text-muted-foreground">{r.message}</div>}
+                      </div>
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.status}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function MentorDirectory({ mentors }: { mentors: { id: string; team_number: string; team_name: string; country: string; ftc_region: string | null; expertise: string[] }[] }) {
+  const [q, setQ] = useState("");
+  const [expertise, setExpertise] = useState("");
+
+  const allExpertise = useMemo(() => Array.from(new Set(mentors.flatMap((m) => m.expertise))).sort(), [mentors]);
+  const filtered = useMemo(() => {
+    const term = q.toLowerCase();
+    return mentors.filter((m) => {
+      if (expertise && !m.expertise.includes(expertise)) return false;
+      if (!term) return true;
+      return (
+        m.team_name.toLowerCase().includes(term) ||
+        m.team_number.toLowerCase().includes(term) ||
+        m.country.toLowerCase().includes(term) ||
+        (m.ftc_region ?? "").toLowerCase().includes(term)
+      );
+    });
+  }, [mentors, q, expertise]);
+
+  useEffect(() => { /* re-evaluate filter when data changes */ }, [mentors.length]);
+
+  if (mentors.length === 0) {
+    return <p className="text-center text-sm text-muted-foreground">No mentor teams yet. Be the first — enable "Available to mentor" on your team profile.</p>;
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-9" placeholder="Search mentors…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <select value={expertise} onChange={(e) => setExpertise(e.target.value)}
+          className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <option value="">All expertise</option>
+          {allExpertise.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((m) => (
+          <div key={m.id} className="rounded-2xl border border-border bg-card p-5">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>{countryToFlag(m.country)} {m.country}</span>
+              {m.ftc_region && <span>· {m.ftc_region}</span>}
+            </div>
+            <div className="mt-1 font-display text-lg font-semibold">#{m.team_number} {m.team_name}</div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {m.expertise.map((e) => (
+                <span key={e} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{e}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
