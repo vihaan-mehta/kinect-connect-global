@@ -123,6 +123,7 @@ export const submitApplication = createServerFn({ method: "POST" })
       seeking_help: data.seeking_help,
       interested_mentorship: data.interested_mentorship,
       interested_workshops: data.interested_workshops,
+      team_size: data.team_size ?? null,
       latitude: geo.lat,
       longitude: geo.lon,
       status: "approved" as const,
