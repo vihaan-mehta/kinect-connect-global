@@ -109,10 +109,13 @@ export const adminUpdateEvent = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const patch: Record<string, unknown> = { ...data.patch };
-    if (patch.description === "") patch.description = null;
-    if (patch.location === "") patch.location = null;
-    if (patch.end_date === "") patch.end_date = null;
+    const p = data.patch;
+    const patch = {
+      ...p,
+      description: p.description === "" ? null : p.description,
+      location: p.location === "" ? null : p.location,
+      end_date: p.end_date === "" ? null : p.end_date,
+    };
     const { error } = await context.supabase.from("events").update(patch).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
