@@ -50,6 +50,7 @@ export function SiteFooter() {
           ]} />
           <FooterCol title="Get Involved" links={[
             { to: "/join", label: "Join Kinect" },
+            { to: "/network", label: "Our Network" },
             { to: "/mentorship", label: "Request a Mentor" },
             { to: "/events", label: "Events" },
             { to: "/stories", label: "Success Stories" },
