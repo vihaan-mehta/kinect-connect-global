@@ -154,7 +154,7 @@ export const updateTeamProfile = createServerFn({ method: "POST" })
 
     const { error } = await supabaseAdmin
       .from("kinect_applications")
-      .update(patch)
+      .update(patch as never)
       .eq("email", data.email);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
