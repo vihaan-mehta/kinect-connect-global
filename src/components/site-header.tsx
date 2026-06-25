@@ -1,9 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, X, Zap, LogOut, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
+import { useCurrentTeam } from "@/hooks/use-team";
 
 const nav = [
   { to: "/about", label: "About" },
@@ -15,6 +16,14 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { email, team, signOut } = useCurrentTeam();
+  const navigate = useNavigate();
+  const signedIn = !!email;
+
+  const handleSignOut = () => {
+    signOut();
+    navigate({ to: "/" });
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -41,9 +50,23 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
-          <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90 shadow-elegant">
-            <Link to="/join">Join Kinect</Link>
-          </Button>
+          {signedIn ? (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/dashboard">
+                  <LayoutDashboard className="mr-1 h-4 w-4" />
+                  {team?.team_name ?? "Dashboard"}
+                </Link>
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleSignOut}>
+                <LogOut className="mr-1 h-4 w-4" /> Sign out
+              </Button>
+            </>
+          ) : (
+            <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90 shadow-elegant">
+              <Link to="/join">Join Kinect</Link>
+            </Button>
+          )}
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
@@ -72,9 +95,24 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Button asChild className="mt-2 w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
-            <Link to="/join" onClick={() => setOpen(false)}>Join Kinect</Link>
-          </Button>
+          {signedIn ? (
+            <>
+              <Link
+                to="/dashboard"
+                onClick={() => setOpen(false)}
+                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                Dashboard
+              </Link>
+              <Button variant="outline" className="mt-2 w-full" onClick={() => { handleSignOut(); setOpen(false); }}>
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <Button asChild className="mt-2 w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <Link to="/join" onClick={() => setOpen(false)}>Join Kinect</Link>
+            </Button>
+          )}
         </div>
       </div>
     </header>
