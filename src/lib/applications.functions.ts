@@ -68,6 +68,7 @@ export const submitApplication = createServerFn({ method: "POST" })
       interested_workshops: data.interested_workshops,
       latitude: geo.lat,
       longitude: geo.lon,
+      status: "approved" as const,
     };
     const { error } = await supabase.from("kinect_applications").insert(row);
     if (error) {
