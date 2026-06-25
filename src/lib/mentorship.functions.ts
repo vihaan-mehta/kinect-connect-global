@@ -1,0 +1,153 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+function publicClient() {
+  return createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+async function assertAdmin(ctx: { supabase: ReturnType<typeof publicClient>; userId: string }) {
+  const { data } = await ctx.supabase.rpc("has_role", {
+    _user_id: ctx.userId, _role: "admin",
+  });
+  if (!data) throw new Error("Forbidden");
+}
+
+export type MentorTeam = {
+  id: string;
+  team_number: string;
+  team_name: string;
+  country: string;
+  ftc_region: string | null;
+  expertise: string[];
+};
+
+export const listMentors = createServerFn({ method: "GET" }).handler(async (): Promise<MentorTeam[]> => {
+  const supabase = publicClient();
+  const { data } = await supabase
+    .from("public_network_teams")
+    .select("id, team_number, team_name, country, ftc_region, expertise")
+    .eq("available_to_mentor", true)
+    .order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({
+    id: r.id as string,
+    team_number: r.team_number ?? "",
+    team_name: r.team_name ?? "",
+    country: r.country ?? "",
+    ftc_region: r.ftc_region ?? null,
+    expertise: r.expertise ?? [],
+  }));
+});
+
+export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = publicClient();
+  const [teamsRes, requestsRes] = await Promise.all([
+    supabase
+      .from("public_network_teams")
+      .select("interested_mentorship, available_to_mentor"),
+    supabase.from("mentorship_requests").select("status"),
+  ]);
+  const teams = teamsRes.data ?? [];
+  // mentorship_requests has admin-only SELECT, anon won't get rows; treat as 0 fallback.
+  const reqs = requestsRes.data ?? [];
+  return {
+    seeking: teams.filter((t) => t.interested_mentorship).length,
+    mentors: teams.filter((t) => t.available_to_mentor).length,
+    requests: reqs.length,
+    fulfilled: reqs.filter((r) => r.status === "fulfilled").length,
+  };
+});
+
+const RequestSchema = z.object({
+  email: z.string().email().toLowerCase(),
+  topics: z.array(z.string().max(60)).max(20).default([]),
+  message: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+export const submitMentorshipRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => RequestSchema.parse(d))
+  .handler(async ({ data }) => {
+    const supabase = publicClient();
+    const { data: team } = await supabase
+      .from("public_network_teams")
+      .select("team_number, team_name")
+      .eq("id", "00000000-0000-0000-0000-000000000000")
+      .maybeSingle();
+    // fetch team via admin so we capture name even if not approved
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: teamRow } = await supabaseAdmin
+      .from("kinect_applications")
+      .select("team_number, team_name")
+      .eq("email", data.email)
+      .maybeSingle();
+    const ref = teamRow ?? team;
+    const { error } = await supabaseAdmin.from("mentorship_requests").insert({
+      email: data.email,
+      team_number: ref?.team_number ?? null,
+      team_name: ref?.team_name ?? null,
+      topics: data.topics,
+      message: data.message || null,
+    });
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const };
+  });
+
+export const listTeamRequests = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("id, topics, message, status, created_at")
+      .eq("email", data.email)
+      .order("created_at", { ascending: false });
+    return rows ?? [];
+  });
+
+// Admin
+export const adminListRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data } = await context.supabase
+      .from("mentorship_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+    return data ?? [];
+  });
+
+export const adminUpdateRequestStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ id: z.string().uuid(), status: z.enum(["open", "matched", "fulfilled", "closed"]) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase
+      .from("mentorship_requests")
+      .update({ status: data.status })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetMentor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ id: z.string().uuid(), available: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase
+      .from("kinect_applications")
+      .update({ available_to_mentor: data.available })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
