@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NetworkRouteImport } from './routes/network'
@@ -26,6 +27,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/network': typeof NetworkRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/network'
     | '/profile'
     | '/settings'
+    | '/signin'
     | '/stories'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/network'
     | '/profile'
     | '/settings'
+    | '/signin'
     | '/stories'
   id:
     | '__root__'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/network'
     | '/profile'
     | '/settings'
+    | '/signin'
     | '/stories'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   NetworkRoute: typeof NetworkRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
+  SigninRoute: typeof SigninRoute
   StoriesRoute: typeof StoriesRoute
 }
 
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   NetworkRoute: NetworkRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
+  SigninRoute: SigninRoute,
   StoriesRoute: StoriesRoute,
 }
 export const routeTree = rootRouteImport

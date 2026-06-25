@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -63,9 +63,14 @@ export function SiteHeader() {
               </Button>
             </>
           ) : (
-            <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90 shadow-elegant">
-              <Link to="/join">Join Kinect</Link>
-            </Button>
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/signin"><LogIn className="mr-1 h-4 w-4" /> Sign in</Link>
+              </Button>
+              <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90 shadow-elegant">
+                <Link to="/join">Join Kinect</Link>
+              </Button>
+            </>
           )}
         </div>
 
@@ -109,9 +114,14 @@ export function SiteHeader() {
               </Button>
             </>
           ) : (
-            <Button asChild className="mt-2 w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
-              <Link to="/join" onClick={() => setOpen(false)}>Join Kinect</Link>
-            </Button>
+            <div className="mt-2 grid gap-2">
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/signin" onClick={() => setOpen(false)}>Sign in</Link>
+              </Button>
+              <Button asChild className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+                <Link to="/join" onClick={() => setOpen(false)}>Join Kinect</Link>
+              </Button>
+            </div>
           )}
         </div>
       </div>
