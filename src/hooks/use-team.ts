@@ -22,10 +22,12 @@ export function clearTeamEmail() {
   window.dispatchEvent(new Event("kinect:team"));
 }
 
-export function useTeamEmail(): string | null {
+export function useTeamEmail(): { email: string | null; hydrated: boolean } {
   const [email, setEmail] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setEmail(readEmail());
+    setHydrated(true);
     const sync = () => setEmail(readEmail());
     window.addEventListener("kinect:team", sync);
     window.addEventListener("storage", sync);
@@ -34,11 +36,11 @@ export function useTeamEmail(): string | null {
       window.removeEventListener("storage", sync);
     };
   }, []);
-  return email;
+  return { email, hydrated };
 }
 
 export function useCurrentTeam() {
-  const email = useTeamEmail();
+  const { email, hydrated } = useTeamEmail();
   const fetchTeam = useServerFn(getTeamByEmail);
   const qc = useQueryClient();
   const query = useQuery({
@@ -50,5 +52,12 @@ export function useCurrentTeam() {
     clearTeamEmail();
     qc.removeQueries({ queryKey: ["team"] });
   }, [qc]);
-  return { email, team: query.data ?? null, isLoading: query.isLoading, signOut };
+  return {
+    email,
+    hydrated,
+    team: query.data ?? null,
+    isLoading: !hydrated || (!!email && query.isLoading),
+    signOut,
+  };
 }
+
