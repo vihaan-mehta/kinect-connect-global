@@ -1,12 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useState } from "react";
 import { Calendar, HandHeart, MapPin, Settings, UserCircle, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Section } from "@/components/section";
-import { useCurrentTeam } from "@/hooks/use-team";
-import { getTeamEventRegistrations } from "@/lib/team.functions";
+import { useCurrentTeam, saveTeamEmail } from "@/hooks/use-team";
+import { getTeamByEmail, getTeamEventRegistrations } from "@/lib/team.functions";
 import { listTeamRequests } from "@/lib/mentorship.functions";
 import { countryToFlag } from "@/lib/country-flag";
 
@@ -15,15 +16,62 @@ export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
 });
 
+function SignInPrompt() {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lookup = useServerFn(getTeamByEmail);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const team = await lookup({ data: { email: value.trim().toLowerCase() } });
+      if (!team) {
+        setError("No approved team found for that email.");
+        return;
+      }
+      saveTeamEmail(value.trim().toLowerCase());
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section>
+      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+        <h1 className="font-display text-2xl font-bold">Sign in to your team</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Enter the email you used when registering with Kinect to access your dashboard.
+        </p>
+        <form onSubmit={submit} className="mt-4 space-y-3 text-left">
+          <Input
+            type="email"
+            required
+            placeholder="team@example.com"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <Button type="submit" className="w-full" disabled={busy || !value}>
+            {busy ? "Checking…" : "Continue"}
+          </Button>
+        </form>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Not registered yet? <Link to="/join" className="text-primary underline">Join Kinect</Link>
+        </p>
+      </div>
+    </Section>
+  );
+}
+
 function DashboardPage() {
   const { email, team, isLoading } = useCurrentTeam();
-  const navigate = useNavigate();
   const regsFn = useServerFn(getTeamEventRegistrations);
   const requestsFn = useServerFn(listTeamRequests);
-
-  useEffect(() => {
-    if (!isLoading && !email) navigate({ to: "/join" });
-  }, [email, isLoading, navigate]);
 
   const { data: regs = [] } = useQuery({
     queryKey: ["team-regs", email],
@@ -36,7 +84,7 @@ function DashboardPage() {
     enabled: !!email,
   });
 
-  if (!email) return <Section><p className="text-center text-muted-foreground">Redirecting…</p></Section>;
+  if (!email) return <SignInPrompt />;
   if (isLoading) return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
   if (!team) {
     return (
@@ -46,11 +94,14 @@ function DashboardPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             We couldn't find an approved profile for <span className="font-medium">{email}</span>.
           </p>
-          <Button asChild className="mt-4"><Link to="/join">Register a team</Link></Button>
+          <div className="mt-4 flex justify-center gap-2">
+            <Button asChild variant="outline"><Link to="/join">Register a team</Link></Button>
+          </div>
         </div>
       </Section>
     );
   }
+
 
   return (
     <Section>
