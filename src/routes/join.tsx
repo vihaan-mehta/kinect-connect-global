@@ -13,7 +13,7 @@ export const Route = createFileRoute("/join")({
       { title: "Join the Network — Kinect" },
       {
         name: "description",
-        content: "Add your FTC team to the Kinect global network. Mentorship, resources, and a worldwide community of teams.",
+        content: "Add your FTC team to the Kinect global network. Mentorship and a worldwide community of teams.",
       },
       { property: "og:title", content: "Join the Network — Kinect" },
       { property: "og:url", content: "/join" },
@@ -56,14 +56,13 @@ function JoinPage() {
             <span className="text-gradient">connected.</span>
           </h1>
           <p className="mt-4 text-muted-foreground sm:text-lg">
-            Tell us a bit about your team and we'll match you with mentors, resources,
-            and upcoming events that fit.
+            Tell us a bit about your team and we'll match you with mentors and
+            upcoming events that fit.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             {[
               "Free for any FTC team, anywhere.",
               "Matched mentor within 48 hours.",
-              "Access to the full resource library.",
               "Invites to global workshops and events.",
             ].map((b) => (
               <li key={b} className="flex items-start gap-2">

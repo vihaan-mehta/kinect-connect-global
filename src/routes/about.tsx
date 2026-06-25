@@ -18,7 +18,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Kinect was founded by FTC Team KinetIQ to strengthen the global robotics community through mentorship, collaboration, and shared resources.",
+          "Kinect was founded by FTC Team KinetIQ to strengthen the global robotics community through mentorship, collaboration, and shared knowledge.",
       },
       { property: "og:title", content: "About — Kinect" },
       { property: "og:description", content: "Our story, mission, and the people building Kinect." },

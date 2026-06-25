@@ -1,16 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  BookOpen,
-  Code2,
-  Lightbulb,
-  Megaphone,
-  Sparkles,
-  Users,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Lightbulb, Megaphone, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "@/components/section";
 import { StatBanner } from "@/components/stat-banner";
@@ -23,7 +14,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared resources.",
+          "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
       },
       { property: "og:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
       { property: "og:url", content: "/" },
@@ -41,7 +32,6 @@ function Index() {
         <StatBanner />
       </Section>
       <AboutTeaser />
-      <ResourceTeaser />
       <FinalCta />
     </>
   );
@@ -69,7 +59,7 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
             Kinect is a student-led initiative that empowers FIRST Tech Challenge
-            teams through mentorship, collaboration, technical resources, and global
+            teams through mentorship, collaboration, technical knowledge, and global
             partnerships.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -83,7 +73,7 @@ function Hero() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/resources">Explore Resources</Link>
+              <Link to="/mentorship">Explore Mentorship</Link>
             </Button>
           </div>
         </motion.div>
@@ -139,52 +129,6 @@ function AboutTeaser() {
   );
 }
 
-const previewCats = [
-  { icon: Wrench, title: "CAD & Design", count: "12 guides" },
-  { icon: Code2, title: "Programming", count: "18 tutorials" },
-  { icon: Megaphone, title: "Outreach", count: "9 templates" },
-  { icon: Users, title: "Team Management", count: "7 playbooks" },
-];
-
-function ResourceTeaser() {
-  return (
-    <Section className="border-y border-border/60 bg-card/30">
-      <SectionHeader
-        eyebrow="Resource Hub"
-        title="Everything your team needs."
-        description="Curated guides, tutorials, and templates from teams that have been there."
-      />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {previewCats.map((c, i) => (
-          <motion.div
-            key={c.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08, duration: 0.4 }}
-          >
-            <Link
-              to="/resources"
-              className="group block h-full rounded-2xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant"
-            >
-              <c.icon className="h-7 w-7 text-primary" />
-              <h3 className="mt-4 font-display text-lg font-semibold">{c.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{c.count}</p>
-              <div className="mt-4 flex items-center text-sm font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
-                Browse <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </div>
-            </Link>
-          </motion.div>
-        ))}
-      </div>
-      <div className="mt-10 text-center">
-        <Button asChild variant="outline" size="lg">
-          <Link to="/resources">See all resources</Link>
-        </Button>
-      </div>
-    </Section>
-  );
-}
 
 function FinalCta() {
   return (

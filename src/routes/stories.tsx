@@ -9,7 +9,7 @@ export const Route = createFileRoute("/stories")({
       { title: "Success Stories — Kinect" },
       {
         name: "description",
-        content: "FTC teams from around the world share what Kinect mentorship and resources unlocked for them.",
+        content: "FTC teams from around the world share what Kinect mentorship unlocked for them.",
       },
       { property: "og:title", content: "Success Stories — Kinect" },
       { property: "og:url", content: "/stories" },
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/stories")({
 
 const stories = [
   { quote: "Thanks to Kinect mentorship, our team successfully implemented AprilTag localization and improved our autonomous performance.", team: "Team 14502", country: "🇮🇳 India" },
-  { quote: "The CAD library Kinect maintains saved us weeks of work. We could focus on innovation instead of reinventing the basics.", team: "Team 9876", country: "🇷🇴 Romania" },
+  { quote: "The mentor team Kinect matched us with saved us weeks of guesswork. We could focus on innovation instead of starting from scratch.", team: "Team 9876", country: "🇷🇴 Romania" },
   { quote: "Kinect connected us with a mentor team three time zones away. We meet every Sunday.", team: "Team 21034", country: "🇧🇷 Brazil" },
   { quote: "We went from no sponsors to fully funded thanks to the outreach templates and sponsorship coaching.", team: "Team 7812", country: "🇲🇽 Mexico" },
   { quote: "Our rookies' confidence at judging went through the roof after the Kinect prep workshops.", team: "Team 4421", country: "🇹🇷 Turkey" },
