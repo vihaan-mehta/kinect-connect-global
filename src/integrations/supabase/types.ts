@@ -119,6 +119,7 @@ export type Database = {
           status: string
           team_name: string
           team_number: string
+          team_size: number | null
           website: string | null
         }
         Insert: {
@@ -142,6 +143,7 @@ export type Database = {
           status?: string
           team_name: string
           team_number: string
+          team_size?: number | null
           website?: string | null
         }
         Update: {
@@ -165,6 +167,7 @@ export type Database = {
           status?: string
           team_name?: string
           team_number?: string
+          team_size?: number | null
           website?: string | null
         }
         Relationships: []
@@ -271,6 +274,7 @@ export type Database = {
           status: string | null
           team_name: string | null
           team_number: string | null
+          team_size: number | null
         }
         Insert: {
           available_to_mentor?: boolean | null
@@ -287,6 +291,7 @@ export type Database = {
           status?: string | null
           team_name?: string | null
           team_number?: string | null
+          team_size?: number | null
         }
         Update: {
           available_to_mentor?: boolean | null
@@ -303,6 +308,7 @@ export type Database = {
           status?: string | null
           team_name?: string | null
           team_number?: string | null
+          team_size?: number | null
         }
         Relationships: []
       }
