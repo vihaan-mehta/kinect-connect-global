@@ -55,13 +55,22 @@ export function SiteHeader() {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/dashboard">
                   <LayoutDashboard className="mr-1 h-4 w-4" />
-                  {team?.team_name ?? "Dashboard"}
+                  Portal
                 </Link>
               </Button>
+              {team?.team_number && (
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/teams/$teamNumber" params={{ teamNumber: team.team_number }}>
+                    <UserCircle className="mr-1 h-4 w-4" />
+                    {team.team_name ?? "Profile"}
+                  </Link>
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 <LogOut className="mr-1 h-4 w-4" /> Sign out
               </Button>
             </>
+
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
