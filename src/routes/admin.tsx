@@ -163,10 +163,12 @@ function AdminDashboard() {
         <TabsList>
           <TabsTrigger value="apps">Submissions</TabsTrigger>
           <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="pending-events">Pending Events</TabsTrigger>
           <TabsTrigger value="mentorship">Mentorship</TabsTrigger>
           <TabsTrigger value="stats">Stats</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="apps" className="mt-6">
           <div className="mb-3 flex justify-between text-sm">
