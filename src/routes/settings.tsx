@@ -6,8 +6,10 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Section } from "@/components/section";
+
 import { useCurrentTeam } from "@/hooks/use-team";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
