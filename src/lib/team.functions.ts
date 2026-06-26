@@ -116,6 +116,7 @@ const ProfilePatch = z.object({
   website: z.string().trim().max(255).optional().or(z.literal("")),
   discord: z.string().trim().max(80).optional().or(z.literal("")),
   organization: z.string().trim().max(120).optional().or(z.literal("")),
+  bio: z.string().trim().max(2000).optional().or(z.literal("")),
   city: z.string().trim().max(80).optional(),
   ftc_region: z.string().trim().max(80).optional(),
   country: z.string().trim().max(60).optional(),
@@ -125,8 +126,10 @@ const ProfilePatch = z.object({
   interested_mentorship: z.boolean().optional(),
   interested_workshops: z.boolean().optional(),
   available_to_mentor: z.boolean().optional(),
+  show_contact_publicly: z.boolean().optional(),
   team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
+
 
 export const updateTeamProfile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
