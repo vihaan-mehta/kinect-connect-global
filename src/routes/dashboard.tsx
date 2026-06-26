@@ -17,6 +17,9 @@ import { useCurrentTeam } from "@/hooks/use-team";
 import { countryToFlag } from "@/lib/country-flag";
 import { getTeamEventRegistrations } from "@/lib/team.functions";
 import {
+  BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+} from "recharts";
+import {
   uploadTeamFile,
   listMyOutreach, upsertOutreach, deleteOutreach, type OutreachEntry,
   listMyInitiatives, upsertInitiative, deleteInitiative, type Initiative,
