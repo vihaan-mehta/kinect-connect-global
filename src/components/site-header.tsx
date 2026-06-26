@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn } from "lucide-react";
+import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -55,13 +55,22 @@ export function SiteHeader() {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/dashboard">
                   <LayoutDashboard className="mr-1 h-4 w-4" />
-                  {team?.team_name ?? "Dashboard"}
+                  Portal
                 </Link>
               </Button>
+              {team?.team_number && (
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/teams/$teamNumber" params={{ teamNumber: team.team_number }}>
+                    <UserCircle className="mr-1 h-4 w-4" />
+                    {team.team_name ?? "Profile"}
+                  </Link>
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 <LogOut className="mr-1 h-4 w-4" /> Sign out
               </Button>
             </>
+
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
@@ -102,17 +111,21 @@ export function SiteHeader() {
           ))}
           {signedIn ? (
             <>
-              <Link
-                to="/dashboard"
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Dashboard
+              <Link to="/dashboard" onClick={() => setOpen(false)}
+                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                Portal
               </Link>
+              {team?.team_number && (
+                <Link to="/teams/$teamNumber" params={{ teamNumber: team.team_number }} onClick={() => setOpen(false)}
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                  Public profile
+                </Link>
+              )}
               <Button variant="outline" className="mt-2 w-full" onClick={() => { handleSignOut(); setOpen(false); }}>
                 Sign out
               </Button>
             </>
+
           ) : (
             <div className="mt-2 grid gap-2">
               <Button asChild variant="outline" className="w-full">

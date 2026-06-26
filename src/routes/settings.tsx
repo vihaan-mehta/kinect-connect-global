@@ -6,8 +6,10 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Section } from "@/components/section";
+
 import { useCurrentTeam } from "@/hooks/use-team";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
@@ -37,6 +39,7 @@ function SettingsPage() {
     website: team?.website ?? "",
     discord: team?.discord ?? "",
     organization: team?.organization ?? "",
+    bio: team?.bio ?? "",
     city: team?.city ?? "",
     ftc_region: team?.ftc_region ?? "",
     country: team?.country ?? "",
@@ -45,8 +48,10 @@ function SettingsPage() {
     interested_mentorship: team?.interested_mentorship ?? false,
     interested_workshops: team?.interested_workshops ?? false,
     available_to_mentor: team?.available_to_mentor ?? false,
+    show_contact_publicly: team?.show_contact_publicly ?? false,
     team_size: team?.team_size ?? null as number | null,
   }), [team]);
+
 
 
   const [form, setForm] = useState(initial);
@@ -124,6 +129,24 @@ function SettingsPage() {
               Used to power the live “Students Reached” counter on the Impact page.
             </p>
           </Group>
+
+          <Group title="Team Bio">
+            <Textarea rows={4} value={form.bio} onChange={(e) => set("bio", e.target.value)}
+              placeholder="Share what your team is about, your story, goals, and accomplishments." />
+            <p className="mt-2 text-xs text-muted-foreground">Shown on your public team profile.</p>
+          </Group>
+
+          <Group title="Public Profile Visibility">
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox checked={form.show_contact_publicly}
+                onCheckedChange={(c) => set("show_contact_publicly", c === true)} />
+              <span>
+                Show our website and Discord on our public profile
+                <span className="block text-xs text-muted-foreground">By default, contact info is hidden from the public view. Core team info is always visible.</span>
+              </span>
+            </label>
+          </Group>
+
 
 
           <Group title="Location">

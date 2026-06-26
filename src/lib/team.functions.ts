@@ -76,6 +76,8 @@ export type TeamProfile = {
   organization: string | null;
   website: string | null;
   discord: string | null;
+  bio: string | null;
+  show_contact_publicly: boolean;
   interests: string[];
   expertise: string[];
   seeking_help: string[];
@@ -90,7 +92,8 @@ export type TeamProfile = {
 };
 
 const PUBLIC_COLUMNS =
-  "id, team_number, team_name, country, city, ftc_region, contact_name, email, organization, website, discord, interests, expertise, seeking_help, interested_mentorship, interested_workshops, available_to_mentor, team_size, latitude, longitude, status, created_at";
+  "id, team_number, team_name, country, city, ftc_region, contact_name, email, organization, website, discord, bio, show_contact_publicly, interests, expertise, seeking_help, interested_mentorship, interested_workshops, available_to_mentor, team_size, latitude, longitude, status, created_at";
+
 
 export const getTeamByEmail = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
@@ -113,6 +116,7 @@ const ProfilePatch = z.object({
   website: z.string().trim().max(255).optional().or(z.literal("")),
   discord: z.string().trim().max(80).optional().or(z.literal("")),
   organization: z.string().trim().max(120).optional().or(z.literal("")),
+  bio: z.string().trim().max(2000).optional().or(z.literal("")),
   city: z.string().trim().max(80).optional(),
   ftc_region: z.string().trim().max(80).optional(),
   country: z.string().trim().max(60).optional(),
@@ -122,8 +126,10 @@ const ProfilePatch = z.object({
   interested_mentorship: z.boolean().optional(),
   interested_workshops: z.boolean().optional(),
   available_to_mentor: z.boolean().optional(),
+  show_contact_publicly: z.boolean().optional(),
   team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
+
 
 export const updateTeamProfile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
@@ -140,9 +146,10 @@ export const updateTeamProfile = createServerFn({ method: "POST" })
     if (!existing) return { ok: false as const, error: "Team not found." };
 
     const patch: Record<string, unknown> = { ...data.patch };
-    for (const k of ["website", "discord", "organization"] as const) {
+    for (const k of ["website", "discord", "organization", "bio"] as const) {
       if (patch[k] === "") patch[k] = null;
     }
+
 
     const newCity = (patch.city as string | undefined) ?? existing.city ?? "";
     const newCountry = (patch.country as string | undefined) ?? existing.country ?? "";

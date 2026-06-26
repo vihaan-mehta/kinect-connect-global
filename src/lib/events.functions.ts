@@ -37,10 +37,12 @@ export const listEvents = createServerFn({ method: "GET" }).handler(async (): Pr
   const { data, error } = await supabase
     .from("events")
     .select("id, title, description, event_type, location, event_date, end_date, capacity, registration_open")
+    .eq("status", "approved")
     .order("event_date", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as KinectEvent[];
 });
+
 
 const RegisterSchema = z.object({
   event_id: z.string().uuid(),
