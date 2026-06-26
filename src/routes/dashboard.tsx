@@ -110,13 +110,7 @@ function PortalPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm">
-        <TabBtn cur={tab} val="dashboard" onClick={setTab} icon={LayoutDashboard} label="Dashboard" />
-        <TabBtn cur={tab} val="outreach" onClick={setTab} icon={HandHeart} label="Outreach" />
-        <TabBtn cur={tab} val="initiatives" onClick={setTab} icon={FileText} label="Initiatives" />
-        <TabBtn cur={tab} val="events" onClick={setTab} icon={Calendar} label="My Events" />
-        <TabBtn cur={tab} val="notifications" onClick={setTab} icon={Bell} label="Notifications" />
-      </div>
+      <PortalTabs tab={tab} setTab={setTab} email={email!} />
 
       <div className="mt-6">
         {tab === "dashboard" && <DashboardTab email={email!} team={team} />}
@@ -129,11 +123,26 @@ function PortalPage() {
   );
 }
 
+function PortalTabs({ tab, setTab, email }: { tab: Tab; setTab: (t: Tab) => void; email: string }) {
+  const notifFn = useServerFn(listMyNotifications);
+  const { data: notifs = [] } = useQuery({ queryKey: ["notifs", email], queryFn: () => notifFn({ data: { email } }) });
+  const unread = notifs.filter((n) => !n.read).length;
+  return (
+    <div className="mt-6 flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm">
+      <TabBtn cur={tab} val="dashboard" onClick={setTab} icon={LayoutDashboard} label="Dashboard" />
+      <TabBtn cur={tab} val="outreach" onClick={setTab} icon={HandHeart} label="Outreach" />
+      <TabBtn cur={tab} val="initiatives" onClick={setTab} icon={FileText} label="Initiatives" />
+      <TabBtn cur={tab} val="events" onClick={setTab} icon={Calendar} label="My Events" />
+      <TabBtn cur={tab} val="notifications" onClick={setTab} icon={Bell} label="Notifications" badge={unread} />
+    </div>
+  );
+}
+
 function TabBtn({
-  cur, val, onClick, icon: Icon, label,
+  cur, val, onClick, icon: Icon, label, badge,
 }: {
   cur: Tab; val: Tab; onClick: (t: Tab) => void;
-  icon: React.ComponentType<{ className?: string }>; label: string;
+  icon: React.ComponentType<{ className?: string }>; label: string; badge?: number;
 }) {
   const active = cur === val;
   return (
@@ -142,6 +151,11 @@ function TabBtn({
         active ? "bg-[image:var(--gradient-primary)] text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
       }`}>
       <Icon className="h-4 w-4" /> {label}
+      {badge != null && badge > 0 && (
+        <span className={`ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold ${
+          active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+        }`}>{badge}</span>
+      )}
     </button>
   );
 }
