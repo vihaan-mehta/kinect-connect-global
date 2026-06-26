@@ -146,9 +146,10 @@ export const updateTeamProfile = createServerFn({ method: "POST" })
     if (!existing) return { ok: false as const, error: "Team not found." };
 
     const patch: Record<string, unknown> = { ...data.patch };
-    for (const k of ["website", "discord", "organization"] as const) {
+    for (const k of ["website", "discord", "organization", "bio"] as const) {
       if (patch[k] === "") patch[k] = null;
     }
+
 
     const newCity = (patch.city as string | undefined) ?? existing.city ?? "";
     const newCountry = (patch.country as string | undefined) ?? existing.country ?? "";
