@@ -37,6 +37,7 @@ function SettingsPage() {
     website: team?.website ?? "",
     discord: team?.discord ?? "",
     organization: team?.organization ?? "",
+    bio: team?.bio ?? "",
     city: team?.city ?? "",
     ftc_region: team?.ftc_region ?? "",
     country: team?.country ?? "",
@@ -45,8 +46,10 @@ function SettingsPage() {
     interested_mentorship: team?.interested_mentorship ?? false,
     interested_workshops: team?.interested_workshops ?? false,
     available_to_mentor: team?.available_to_mentor ?? false,
+    show_contact_publicly: team?.show_contact_publicly ?? false,
     team_size: team?.team_size ?? null as number | null,
   }), [team]);
+
 
 
   const [form, setForm] = useState(initial);
