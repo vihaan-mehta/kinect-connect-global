@@ -17,6 +17,9 @@ import { useCurrentTeam } from "@/hooks/use-team";
 import { countryToFlag } from "@/lib/country-flag";
 import { getTeamEventRegistrations } from "@/lib/team.functions";
 import {
+  BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+} from "recharts";
+import {
   uploadTeamFile,
   listMyOutreach, upsertOutreach, deleteOutreach, type OutreachEntry,
   listMyInitiatives, upsertInitiative, deleteInitiative, type Initiative,
@@ -107,13 +110,7 @@ function PortalPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm">
-        <TabBtn cur={tab} val="dashboard" onClick={setTab} icon={LayoutDashboard} label="Dashboard" />
-        <TabBtn cur={tab} val="outreach" onClick={setTab} icon={HandHeart} label="Outreach" />
-        <TabBtn cur={tab} val="initiatives" onClick={setTab} icon={FileText} label="Initiatives" />
-        <TabBtn cur={tab} val="events" onClick={setTab} icon={Calendar} label="My Events" />
-        <TabBtn cur={tab} val="notifications" onClick={setTab} icon={Bell} label="Notifications" />
-      </div>
+      <PortalTabs tab={tab} setTab={setTab} email={email!} />
 
       <div className="mt-6">
         {tab === "dashboard" && <DashboardTab email={email!} team={team} />}
@@ -126,11 +123,26 @@ function PortalPage() {
   );
 }
 
+function PortalTabs({ tab, setTab, email }: { tab: Tab; setTab: (t: Tab) => void; email: string }) {
+  const notifFn = useServerFn(listMyNotifications);
+  const { data: notifs = [] } = useQuery({ queryKey: ["notifs", email], queryFn: () => notifFn({ data: { email } }) });
+  const unread = notifs.filter((n) => !n.read).length;
+  return (
+    <div className="mt-6 flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm">
+      <TabBtn cur={tab} val="dashboard" onClick={setTab} icon={LayoutDashboard} label="Dashboard" />
+      <TabBtn cur={tab} val="outreach" onClick={setTab} icon={HandHeart} label="Outreach" />
+      <TabBtn cur={tab} val="initiatives" onClick={setTab} icon={FileText} label="Initiatives" />
+      <TabBtn cur={tab} val="events" onClick={setTab} icon={Calendar} label="My Events" />
+      <TabBtn cur={tab} val="notifications" onClick={setTab} icon={Bell} label="Notifications" badge={unread} />
+    </div>
+  );
+}
+
 function TabBtn({
-  cur, val, onClick, icon: Icon, label,
+  cur, val, onClick, icon: Icon, label, badge,
 }: {
   cur: Tab; val: Tab; onClick: (t: Tab) => void;
-  icon: React.ComponentType<{ className?: string }>; label: string;
+  icon: React.ComponentType<{ className?: string }>; label: string; badge?: number;
 }) {
   const active = cur === val;
   return (
@@ -139,6 +151,11 @@ function TabBtn({
         active ? "bg-[image:var(--gradient-primary)] text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
       }`}>
       <Icon className="h-4 w-4" /> {label}
+      {badge != null && badge > 0 && (
+        <span className={`ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold ${
+          active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+        }`}>{badge}</span>
+      )}
     </button>
   );
 }
@@ -213,6 +230,8 @@ function OutreachTab({ email }: { email: string }) {
         <Stat label="Participants" value={String(totalParticipants)} />
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
       </div>
+
+      {entries.length > 0 && <OutreachCharts entries={entries} />}
 
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold">Log book</h2>
@@ -810,5 +829,73 @@ function FileUploader({
   );
 }
 
-// suppress useMemo unused
-void useMemo;
+function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
+  const { byMonth, byCategory } = useMemo(() => {
+    const months: Record<string, { month: string; hours: number; participants: number; events: number }> = {};
+    const cats: Record<string, { category: string; events: number; hours: number }> = {};
+    for (const e of entries) {
+      const d = new Date(e.outreach_date);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      months[key] ??= { month: key, hours: 0, participants: 0, events: 0 };
+      months[key].hours += e.hours ?? 0;
+      months[key].participants += e.participants ?? 0;
+      months[key].events += 1;
+      const c = e.outreach_type || "Other";
+      cats[c] ??= { category: c, events: 0, hours: 0 };
+      cats[c].events += 1;
+      cats[c].hours += e.hours ?? 0;
+    }
+    return {
+      byMonth: Object.values(months).sort((a, b) => a.month.localeCompare(b.month)),
+      byCategory: Object.values(cats).sort((a, b) => b.events - a.events),
+    };
+  }, [entries]);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <ChartCard title="Hours over time">
+        <ResponsiveContainer width="100%" height={220}>
+          <LineChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Line type="monotone" dataKey="hours" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </ChartCard>
+      <ChartCard title="Participants over time">
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Bar dataKey="participants" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+      <ChartCard title="Events by category">
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={byCategory} layout="vertical" margin={{ top: 8, right: 12, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+            <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={90} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Bar dataKey="events" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+    </div>
+  );
+}
+
+function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</div>
+      {children}
+    </div>
+  );
+}
+
