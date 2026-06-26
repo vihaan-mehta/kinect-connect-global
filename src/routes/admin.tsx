@@ -235,6 +235,11 @@ function AdminDashboard() {
           <EventsAdmin />
         </TabsContent>
 
+        <TabsContent value="pending-events" className="mt-6">
+          <PendingEventsAdmin />
+        </TabsContent>
+
+
         <TabsContent value="mentorship" className="mt-6">
           <MentorshipAdmin apps={apps} />
         </TabsContent>
