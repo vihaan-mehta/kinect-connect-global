@@ -546,15 +546,22 @@ export const getPublicTeam = createServerFn({ method: "GET" })
   });
 
 // ============ Admin: Event approval workflow ============
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+async function assertAdmin(ctx: { supabase: ReturnType<typeof import("@supabase/supabase-js").createClient>; userId: string }) {
+  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (!data) throw new Error("Forbidden");
+}
+
 export const adminListPendingEvents = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { requireSupabaseAuth } = await import("@/integrations/supabase/auth-middleware");
-    void requireSupabaseAuth;
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
     const sb = await admin();
     const { data } = await sb
       .from("events")
       .select("*")
-      .in("status", ["pending"])
+      .eq("status", "pending")
       .order("created_at", { ascending: false });
     return (data ?? []) as PortalEvent[];
   });
@@ -578,16 +585,15 @@ async function notifyHost(eventId: string, kind: string, title: string, body: st
     kind,
     title,
     body,
-    link: `/portal?tab=events`,
+    link: `/dashboard?tab=events`,
   });
 }
 
 export const adminApproveEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => ApproveSchema.parse(d))
-  .handler(async ({ data }) => {
-    // Require admin auth
-    const { requireSupabaseAuth } = await import("@/integrations/supabase/auth-middleware");
-    void requireSupabaseAuth;
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
     const sb = await admin();
     const { error } = await sb
       .from("events")
@@ -602,3 +608,4 @@ export const adminApproveEvent = createServerFn({ method: "POST" })
     );
     return { ok: true as const };
   });
+
