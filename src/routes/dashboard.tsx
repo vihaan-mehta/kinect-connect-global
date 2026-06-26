@@ -231,6 +231,8 @@ function OutreachTab({ email }: { email: string }) {
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
       </div>
 
+      {entries.length > 0 && <OutreachCharts entries={entries} />}
+
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold">Log book</h2>
         <OutreachDialog email={email} onSaved={refresh} trigger={
