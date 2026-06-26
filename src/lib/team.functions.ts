@@ -76,6 +76,8 @@ export type TeamProfile = {
   organization: string | null;
   website: string | null;
   discord: string | null;
+  bio: string | null;
+  show_contact_publicly: boolean;
   interests: string[];
   expertise: string[];
   seeking_help: string[];
@@ -90,7 +92,8 @@ export type TeamProfile = {
 };
 
 const PUBLIC_COLUMNS =
-  "id, team_number, team_name, country, city, ftc_region, contact_name, email, organization, website, discord, interests, expertise, seeking_help, interested_mentorship, interested_workshops, available_to_mentor, team_size, latitude, longitude, status, created_at";
+  "id, team_number, team_name, country, city, ftc_region, contact_name, email, organization, website, discord, bio, show_contact_publicly, interests, expertise, seeking_help, interested_mentorship, interested_workshops, available_to_mentor, team_size, latitude, longitude, status, created_at";
+
 
 export const getTeamByEmail = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
