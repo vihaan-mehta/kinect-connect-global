@@ -24,6 +24,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TeamsTeamNumberRouteImport } from './routes/teams.$teamNumber'
+import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
 
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
@@ -100,6 +101,11 @@ const TeamsTeamNumberRoute = TeamsTeamNumberRouteImport.update({
   path: '/teams/$teamNumber',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap/xml',
+  path: '/sitemap/xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/stories': typeof StoriesRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/signin'
     | '/stories'
+    | '/sitemap/xml'
     | '/teams/$teamNumber'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/signin'
     | '/stories'
+    | '/sitemap/xml'
     | '/teams/$teamNumber'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/signin'
     | '/stories'
+    | '/sitemap/xml'
     | '/teams/$teamNumber'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SigninRoute: typeof SigninRoute
   StoriesRoute: typeof StoriesRoute
+  SitemapXmlRoute: typeof SitemapXmlRoute
   TeamsTeamNumberRoute: typeof TeamsTeamNumberRoute
 }
 
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsTeamNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap/xml': {
+      id: '/sitemap/xml'
+      path: '/sitemap/xml'
+      fullPath: '/sitemap/xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SigninRoute: SigninRoute,
   StoriesRoute: StoriesRoute,
+  SitemapXmlRoute: SitemapXmlRoute,
   TeamsTeamNumberRoute: TeamsTeamNumberRoute,
 }
 export const routeTree = rootRouteImport
