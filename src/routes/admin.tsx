@@ -37,6 +37,8 @@ import {
   adminUpdateRequestStatus,
   adminSetMentor,
 } from "@/lib/mentorship.functions";
+import { adminListPendingEvents, adminApproveEvent } from "@/lib/portal.functions";
+
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Kinect" }] }),
