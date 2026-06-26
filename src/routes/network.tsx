@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -134,41 +134,46 @@ function NetworkPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: Math.min(i * 0.04, 0.4), duration: 0.4 }}
-                onClick={() => setSelectedId(t.id)}
-                className="group cursor-pointer rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Team #{t.team_number}
+                <Link
+                  to="/teams/$teamNumber"
+                  params={{ teamNumber: t.team_number }}
+                  onMouseEnter={() => setSelectedId(t.id)}
+                  className="group block cursor-pointer rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Team #{t.team_number}
+                      </div>
+                      <h3 className="mt-1 font-display text-lg font-semibold leading-tight">
+                        {t.team_name}
+                      </h3>
                     </div>
-                    <h3 className="mt-1 font-display text-lg font-semibold leading-tight">
-                      {t.team_name}
-                    </h3>
+                    <div className="text-2xl leading-none" title={t.country}>
+                      {countryToFlag(t.country)}
+                    </div>
                   </div>
-                  <div className="text-2xl leading-none" title={t.country}>
-                    {countryToFlag(t.country)}
+                  <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {[t.city, t.country].filter(Boolean).join(", ")}
                   </div>
-                </div>
-                <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {[t.city, t.country].filter(Boolean).join(", ")}
-                </div>
-                {t.ftc_region && (
-                  <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>
-                )}
-                {t.expertise && t.expertise.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {t.expertise.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                  {t.ftc_region && (
+                    <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>
+                  )}
+                  {t.expertise && t.expertise.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {t.expertise.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </Link>
               </motion.div>
             ))}
           </div>
