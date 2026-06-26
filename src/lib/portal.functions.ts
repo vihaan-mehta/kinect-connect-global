@@ -555,8 +555,7 @@ async function assertAdmin(ctx: { supabase: unknown; userId: string }) {
   if (!data) throw new Error("Forbidden");
 }
 
-  if (!data) throw new Error("Forbidden");
-}
+
 
 export const adminListPendingEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
