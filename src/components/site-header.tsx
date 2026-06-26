@@ -111,17 +111,21 @@ export function SiteHeader() {
           ))}
           {signedIn ? (
             <>
-              <Link
-                to="/dashboard"
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Dashboard
+              <Link to="/dashboard" onClick={() => setOpen(false)}
+                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                Portal
               </Link>
+              {team?.team_number && (
+                <Link to="/teams/$teamNumber" params={{ teamNumber: team.team_number }} onClick={() => setOpen(false)}
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                  Public profile
+                </Link>
+              )}
               <Button variant="outline" className="mt-2 w-full" onClick={() => { handleSignOut(); setOpen(false); }}>
                 Sign out
               </Button>
             </>
+
           ) : (
             <div className="mt-2 grid gap-2">
               <Button asChild variant="outline" className="w-full">
