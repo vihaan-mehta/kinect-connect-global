@@ -663,3 +663,56 @@ function MentorshipAdmin({ apps }: { apps: AppRow[] }) {
     </div>
   );
 }
+
+function PendingEventsAdmin() {
+  const qc = useQueryClient();
+  const listFn = useServerFn(adminListPendingEvents);
+  const approveFn = useServerFn(adminApproveEvent);
+  const { data: pending = [] } = useQuery({ queryKey: ["admin-pending-events"], queryFn: () => listFn() });
+  const [feedback, setFeedback] = useState<Record<string, string>>({});
+
+  async function decide(id: string, status: "approved" | "rejected") {
+    await approveFn({ data: { id, status, feedback: feedback[id] ?? "" } });
+    qc.invalidateQueries({ queryKey: ["admin-pending-events"] });
+    qc.invalidateQueries({ queryKey: ["admin-events"] });
+    qc.invalidateQueries({ queryKey: ["events"] });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="text-sm text-muted-foreground">{pending.length} pending submission(s)</div>
+      {pending.length === 0 && (
+        <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          No community-submitted events awaiting approval.
+        </div>
+      )}
+      {pending.map((e) => (
+        <div key={e.id} className="rounded-xl border border-border p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-semibold">{e.title}</div>
+              <div className="text-xs text-muted-foreground">
+                {e.event_type ?? "Event"} · {e.event_date ? new Date(e.event_date).toLocaleString() : "TBD"} · {e.location ?? "TBD"}
+              </div>
+            </div>
+            <div className="text-xs text-muted-foreground">Capacity: {e.capacity ?? "—"}</div>
+          </div>
+          {e.description && <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">{e.description}</p>}
+          <div className="mt-3">
+            <Label className="text-xs">Feedback to host (optional)</Label>
+            <Textarea
+              rows={2}
+              value={feedback[e.id] ?? ""}
+              onChange={(ev) => setFeedback((m) => ({ ...m, [e.id]: ev.target.value }))}
+              placeholder="Reason / suggested edits"
+            />
+          </div>
+          <div className="mt-3 flex justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => decide(e.id, "rejected")}>Reject</Button>
+            <Button size="sm" onClick={() => decide(e.id, "approved")}>Approve</Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
