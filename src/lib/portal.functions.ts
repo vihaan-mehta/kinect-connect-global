@@ -548,8 +548,13 @@ export const getPublicTeam = createServerFn({ method: "GET" })
 // ============ Admin: Event approval workflow ============
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function assertAdmin(ctx: { supabase: ReturnType<typeof import("@supabase/supabase-js").createClient>; userId: string }) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+async function assertAdmin(ctx: { supabase: unknown; userId: string }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sb = ctx.supabase as any;
+  const { data } = await sb.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (!data) throw new Error("Forbidden");
+}
+
   if (!data) throw new Error("Forbidden");
 }
 
