@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn } from "lucide-react";
+import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
