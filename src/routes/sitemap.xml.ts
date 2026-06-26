@@ -35,7 +35,7 @@ export const Route = createFileRoute("/sitemap/xml")({
           { path: "/stories", changefreq: "weekly", priority: "0.7" },
         ];
 
-        const { data: teams } = await supabase
+        const { data: teams } = await createServerSupabase()
           .from("public_network_teams")
           .select("team_number")
           .order("team_number", { ascending: true });
