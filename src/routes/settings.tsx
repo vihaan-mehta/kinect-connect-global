@@ -130,6 +130,24 @@ function SettingsPage() {
             </p>
           </Group>
 
+          <Group title="Team Bio">
+            <Textarea rows={4} value={form.bio} onChange={(e) => set("bio", e.target.value)}
+              placeholder="Share what your team is about, your story, goals, and accomplishments." />
+            <p className="mt-2 text-xs text-muted-foreground">Shown on your public team profile.</p>
+          </Group>
+
+          <Group title="Public Profile Visibility">
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox checked={form.show_contact_publicly}
+                onCheckedChange={(c) => set("show_contact_publicly", c === true)} />
+              <span>
+                Show our website and Discord on our public profile
+                <span className="block text-xs text-muted-foreground">By default, contact info is hidden from the public view. Core team info is always visible.</span>
+              </span>
+            </label>
+          </Group>
+
+
 
           <Group title="Location">
             <div className="grid gap-4 sm:grid-cols-2">
