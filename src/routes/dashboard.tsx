@@ -829,5 +829,73 @@ function FileUploader({
   );
 }
 
-// suppress useMemo unused
-void useMemo;
+function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
+  const { byMonth, byCategory } = useMemo(() => {
+    const months: Record<string, { month: string; hours: number; participants: number; events: number }> = {};
+    const cats: Record<string, { category: string; events: number; hours: number }> = {};
+    for (const e of entries) {
+      const d = new Date(e.outreach_date);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      months[key] ??= { month: key, hours: 0, participants: 0, events: 0 };
+      months[key].hours += e.hours ?? 0;
+      months[key].participants += e.participants ?? 0;
+      months[key].events += 1;
+      const c = e.outreach_type || "Other";
+      cats[c] ??= { category: c, events: 0, hours: 0 };
+      cats[c].events += 1;
+      cats[c].hours += e.hours ?? 0;
+    }
+    return {
+      byMonth: Object.values(months).sort((a, b) => a.month.localeCompare(b.month)),
+      byCategory: Object.values(cats).sort((a, b) => b.events - a.events),
+    };
+  }, [entries]);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <ChartCard title="Hours over time">
+        <ResponsiveContainer width="100%" height={220}>
+          <LineChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Line type="monotone" dataKey="hours" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </ChartCard>
+      <ChartCard title="Participants over time">
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Bar dataKey="participants" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+      <ChartCard title="Events by category">
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={byCategory} layout="vertical" margin={{ top: 8, right: 12, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+            <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+            <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={90} />
+            <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+            <Bar dataKey="events" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+    </div>
+  );
+}
+
+function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</div>
+      {children}
+    </div>
+  );
+}
+
