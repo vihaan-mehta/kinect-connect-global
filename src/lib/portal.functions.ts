@@ -490,42 +490,45 @@ export const getPublicTeam = createServerFn({ method: "GET" })
       .select("*")
       .eq("team_number", data.teamNumber)
       .maybeSingle();
-    if (!team) return null;
+    if (!team || !team.id) return null;
+    const teamId = team.id as string;
+    const teamNumber = team.team_number as string;
 
     const [eventsHostedRes, initiativesRes, outreachRes] = await Promise.all([
       sb.from("events")
         .select("id, title, event_date, event_type, status")
-        .eq("host_team_id", team.id)
+        .eq("host_team_id", teamId)
         .eq("status", "approved")
         .order("event_date", { ascending: false })
         .limit(20),
       sb.from("team_initiatives")
         .select("*")
-        .eq("team_id", team.id)
+        .eq("team_id", teamId)
         .eq("is_public", true)
         .order("created_at", { ascending: false }),
       sb.from("team_outreach")
         .select("*")
-        .eq("team_id", team.id)
+        .eq("team_id", teamId)
         .eq("is_public", true)
         .order("outreach_date", { ascending: false }),
     ]);
 
     // events team attended (via registrations)
     let attendedEvents: Array<{ id: string; title: string; event_date: string; event_type: string }> = [];
-    if (team.team_number) {
+    if (teamNumber) {
       const { data: regs } = await sb
         .from("event_registrations")
         .select("event_id, events(id, title, event_date, event_type, status)")
-        .eq("team_number", team.team_number);
+        .eq("team_number", teamNumber);
       attendedEvents = (regs ?? [])
         .map((r) => (r as { events: { id: string; title: string; event_date: string; event_type: string; status: string } | null }).events)
         .filter((e): e is { id: string; title: string; event_date: string; event_type: string; status: string } => !!e && e.status === "approved")
         .map((e) => ({ id: e.id, title: e.title, event_date: e.event_date, event_type: e.event_type }));
     }
 
-    const initiatives = (initiativesRes.data ?? []) as Initiative[];
-    const outreach = (outreachRes.data ?? []) as OutreachEntry[];
+    const initiatives = (initiativesRes.data ?? []) as unknown as Initiative[];
+    const outreach = (outreachRes.data ?? []) as unknown as OutreachEntry[];
+
     const photoPaths = [
       ...initiatives.flatMap((i) => i.photos),
       ...outreach.flatMap((o) => o.photos),
