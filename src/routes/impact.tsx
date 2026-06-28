@@ -77,8 +77,9 @@ function ImpactPage() {
     <>
       <Section className="border-b border-border/60">
         <SectionHeader
+          as="h1"
           eyebrow="Our Impact"
-          title="A network growing across continents."
+          title="A network growing across continents"
           description="Every pin on this map is a team that joined Kinect."
         />
         <div className="rounded-3xl border border-border bg-card p-4 sm:p-8">
