@@ -8,6 +8,7 @@ import {
   Inbox, CheckCircle2, Undo2, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Section, SectionHeader } from "@/components/section";
