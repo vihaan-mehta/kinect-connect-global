@@ -342,12 +342,26 @@ function MentorInbox({ email }: { email: string }) {
   });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [fulfillFor, setFulfillFor] = useState<string | null>(null);
+  const [fulfillHours, setFulfillHours] = useState<string>("");
 
-  async function act(id: string, action: "claim" | "fulfill" | "release") {
+  async function act(id: string, action: "claim" | "release") {
     setBusyId(id); setErr(null);
     const res = await actFn({ data: { email, id, action } });
     setBusyId(null);
     if (!res.ok) { setErr(res.error); return; }
+    qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+  }
+
+  async function confirmFulfill() {
+    if (!fulfillFor) return;
+    setBusyId(fulfillFor); setErr(null);
+    const hours = fulfillHours.trim() === "" ? null : Number(fulfillHours);
+    const res = await actFn({ data: { email, id: fulfillFor, action: "fulfill", hours_spent: hours } });
+    setBusyId(null);
+    if (!res.ok) { setErr(res.error); return; }
+    setFulfillFor(null); setFulfillHours("");
     qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
     qc.invalidateQueries({ queryKey: ["mentor-stats"] });
   }
