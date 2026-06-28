@@ -70,6 +70,7 @@ export type OutreachEntry = {
   description: string | null;
   participants: number | null;
   hours: number | null;
+  people_reached: number | null;
   photos: string[];
   links: string[];
   is_public: boolean;
@@ -84,10 +85,12 @@ const OutreachSchema = z.object({
   description: z.string().trim().max(4000).optional().or(z.literal("")),
   participants: z.number().int().min(0).max(100000).nullable().optional(),
   hours: z.number().min(0).max(100000).nullable().optional(),
+  people_reached: z.number().int().min(0).max(1000000).nullable().optional(),
   photos: z.array(z.string().max(500)).max(20).default([]),
   links: z.array(z.string().max(500)).max(20).default([]),
   is_public: z.boolean().default(false),
 });
+
 
 export const listMyOutreach = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
