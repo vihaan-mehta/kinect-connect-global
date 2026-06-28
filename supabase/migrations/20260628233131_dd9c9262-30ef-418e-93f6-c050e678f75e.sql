@@ -1,0 +1,1 @@
+ALTER TABLE public.mentorship_requests ADD COLUMN IF NOT EXISTS hours_spent NUMERIC(6,2);
