@@ -858,7 +858,7 @@ function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <ChartCard title="Hours over time">
+      <ChartCard title="Person-hours over time">
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
