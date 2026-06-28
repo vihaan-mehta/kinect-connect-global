@@ -16,10 +16,36 @@ export const Route = createFileRoute("/")({
         content:
           "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
       },
-      { property: "og:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
-      { property: "og:url", content: "/" },
+      {
+        property: "og:description",
+        content:
+          "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
+      },
+      { property: "og:url", content: "https://kinect-global.com/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://kinect-global.com/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify([
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Kinect",
+            url: "https://kinect-global.com/",
+            description:
+              "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
+            founder: { "@type": "SportsTeam", name: "FTC Team KinetIQ" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Kinect",
+            url: "https://kinect-global.com/",
+          },
+        ]),
+      },
+    ],
   }),
   component: Index,
 });
