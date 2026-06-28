@@ -22,12 +22,15 @@ export function SectionHeader({
   title,
   description,
   align = "center",
+  as = "h2",
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   align?: "center" | "left";
+  as?: "h1" | "h2";
 }) {
+  const Heading = as;
   return (
     <div
       className={cn(
@@ -41,9 +44,9 @@ export function SectionHeader({
           {eyebrow}
         </div>
       )}
-      <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
+      <Heading className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
         {title}
-      </h2>
+      </Heading>
       {description && (
         <p className="mt-4 text-base text-muted-foreground sm:text-lg">
           {description}
