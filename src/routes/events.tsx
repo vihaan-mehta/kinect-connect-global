@@ -13,18 +13,61 @@ import { Section, SectionHeader } from "@/components/section";
 import { listEvents, registerForEvent, type KinectEvent } from "@/lib/events.functions";
 
 export const Route = createFileRoute("/events")({
-  head: () => ({
-    meta: [
-      { title: "Events & Workshops — Kinect" },
-      {
-        name: "description",
-        content: "Global FTC workshops, networking sessions, and design reviews from the Kinect community.",
-      },
-      { property: "og:title", content: "Events & Workshops — Kinect" },
-      { property: "og:url", content: "/events" },
-    ],
-    links: [{ rel: "canonical", href: "/events" }],
-  }),
+  loader: async () => {
+    try {
+      return await listEvents();
+    } catch {
+      return [] as KinectEvent[];
+    }
+  },
+  head: ({ loaderData }) => {
+    const now = Date.now();
+    const upcoming = (loaderData ?? []).filter(
+      (e) => new Date(e.event_date).getTime() >= now,
+    );
+    return {
+      meta: [
+        { title: "Events & Workshops — Kinect" },
+        {
+          name: "description",
+          content:
+            "Global FTC workshops, networking sessions, and design reviews hosted by teams in the Kinect community.",
+        },
+        { property: "og:title", content: "Events & Workshops — Kinect" },
+        {
+          property: "og:description",
+          content:
+            "Global FTC workshops, networking sessions, and design reviews hosted by teams in the Kinect community.",
+        },
+        { property: "og:url", content: "https://kinect-global.com/events" },
+      ],
+      links: [{ rel: "canonical", href: "https://kinect-global.com/events" }],
+      scripts: upcoming.length
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify(
+                upcoming.slice(0, 20).map((e) => ({
+                  "@context": "https://schema.org",
+                  "@type": "Event",
+                  name: e.title,
+                  startDate: e.event_date,
+                  eventStatus: "https://schema.org/EventScheduled",
+                  eventAttendanceMode: e.location
+                    ? "https://schema.org/OfflineEventAttendanceMode"
+                    : "https://schema.org/OnlineEventAttendanceMode",
+                  location: e.location
+                    ? { "@type": "Place", name: e.location }
+                    : { "@type": "VirtualLocation", url: "https://kinect-global.com/events" },
+                  description: e.description ?? undefined,
+                  organizer: { "@type": "Organization", name: "Kinect" },
+                })),
+              ),
+            },
+          ]
+        : undefined,
+    };
+  },
   component: EventsPage,
 });
 

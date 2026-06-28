@@ -9,9 +9,62 @@ import { countryToFlag } from "@/lib/country-flag";
 import { getPublicTeam } from "@/lib/portal.functions";
 
 export const Route = createFileRoute("/teams/$teamNumber")({
-  head: ({ params }) => ({
-    meta: [{ title: `Team ${params.teamNumber} — Kinect` }],
-  }),
+  loader: async ({ params }) => {
+    try {
+      return await getPublicTeam({ data: { teamNumber: params.teamNumber } });
+    } catch {
+      return null;
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const team = loaderData?.team;
+    const url = `https://kinect-global.com/teams/${params.teamNumber}`;
+    const title = team
+      ? `#${team.team_number} ${team.team_name} — Kinect`
+      : `Team ${params.teamNumber} — Kinect`;
+    const locationStr = team
+      ? [team.city, team.ftc_region, team.country].filter(Boolean).join(", ")
+      : "";
+    const description = team
+      ? `Public Kinect profile for FTC Team #${team.team_number} ${team.team_name}${locationStr ? ` based in ${locationStr}` : ""}. See their initiatives, outreach, and events.`
+      : `Public Kinect profile for FTC Team ${params.teamNumber}.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "profile" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: team
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "ProfilePage",
+                mainEntity: {
+                  "@type": "Organization",
+                  name: `FTC Team #${team.team_number} ${team.team_name}`,
+                  identifier: String(team.team_number),
+                  url,
+                  address: locationStr
+                    ? {
+                        "@type": "PostalAddress",
+                        addressLocality: team.city ?? undefined,
+                        addressRegion: team.ftc_region ?? undefined,
+                        addressCountry: team.country ?? undefined,
+                      }
+                    : undefined,
+                },
+              }),
+            },
+          ]
+        : undefined,
+    };
+  },
   component: PublicProfilePage,
 });
 

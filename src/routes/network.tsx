@@ -16,11 +16,20 @@ export const Route = createFileRoute("/network")({
   head: () => ({
     meta: [
       { title: "Our Network — Kinect" },
-      { name: "description", content: "Browse every FTC team in the Kinect global network." },
+      {
+        name: "description",
+        content:
+          "Browse the global directory of FIRST Tech Challenge teams in the Kinect network and discover collaborators near you.",
+      },
       { property: "og:title", content: "Our Network — Kinect" },
-      { property: "og:description", content: "FTC teams in the Kinect global network." },
+      {
+        property: "og:description",
+        content:
+          "Browse the global directory of FIRST Tech Challenge teams in the Kinect network and discover collaborators near you.",
+      },
+      { property: "og:url", content: "https://kinect-global.com/network" },
     ],
-    links: [{ rel: "canonical", href: "/network" }],
+    links: [{ rel: "canonical", href: "https://kinect-global.com/network" }],
   }),
   component: NetworkPage,
   errorComponent: ({ error }) => (
@@ -82,8 +91,9 @@ function NetworkPage() {
     <>
       <Section>
         <SectionHeader
+          as="h1"
           eyebrow="Our Network"
-          title="A growing global network of FTC teams."
+          title="A growing global network of FTC teams"
           description="Discover teams across continents, see what they're working on, and find collaborators for your next season."
         />
 

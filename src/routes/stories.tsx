@@ -5,10 +5,20 @@ export const Route = createFileRoute("/stories")({
   head: () => ({
     meta: [
       { title: "Stories — Kinect" },
-      { name: "description", content: "Real stories from Kinect teams — coming soon." },
+      {
+        name: "description",
+        content:
+          "Real outreach and impact stories from FTC teams across the Kinect global network — published as teams share them with us.",
+      },
       { property: "og:title", content: "Stories — Kinect" },
+      {
+        property: "og:description",
+        content:
+          "Real outreach and impact stories from FTC teams across the Kinect global network — published as teams share them with us.",
+      },
+      { property: "og:url", content: "https://kinect-global.com/stories" },
     ],
-    links: [{ rel: "canonical", href: "/stories" }],
+    links: [{ rel: "canonical", href: "https://kinect-global.com/stories" }],
   }),
   component: StoriesPage,
 });

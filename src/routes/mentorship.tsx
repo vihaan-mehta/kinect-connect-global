@@ -25,9 +25,20 @@ export const Route = createFileRoute("/mentorship")({
   head: () => ({
     meta: [
       { title: "Mentorship Network — Kinect" },
-      { name: "description", content: "Connect with experienced FTC teams and mentors." },
+      {
+        name: "description",
+        content:
+          "Connect with experienced FIRST Tech Challenge teams for technical mentorship, design reviews, outreach support, and programming help.",
+      },
+      { property: "og:title", content: "Mentorship Network — Kinect" },
+      {
+        property: "og:description",
+        content:
+          "Connect with experienced FIRST Tech Challenge teams for technical mentorship, design reviews, outreach support, and programming help.",
+      },
+      { property: "og:url", content: "https://kinect-global.com/mentorship" },
     ],
-    links: [{ rel: "canonical", href: "/mentorship" }],
+    links: [{ rel: "canonical", href: "https://kinect-global.com/mentorship" }],
   }),
   component: MentorshipPage,
 });
