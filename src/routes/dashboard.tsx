@@ -268,7 +268,8 @@ function OutreachTab({ email }: { email: string }) {
               </div>
               {e.description && <p className="mt-2 text-sm text-muted-foreground">{e.description}</p>}
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                {e.participants != null && <span>{e.participants} participants</span>}
+                {e.people_reached != null && <span>{e.people_reached} people reached</span>}
+                {e.participants != null && <span>{e.participants} team participants</span>}
                 {e.hours != null && <span>{e.hours} hours</span>}
               </div>
               {e.photos.length > 0 && (
