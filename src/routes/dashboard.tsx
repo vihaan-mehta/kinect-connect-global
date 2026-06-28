@@ -341,9 +341,10 @@ function OutreachDialog({
             <Field label="Date"><Input type="date" value={form.outreach_date} onChange={(e) => setForm({ ...form, outreach_date: e.target.value })} /></Field>
             <Field label="Location"><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Participants"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
+              <Field label="People reached"><Input type="number" min={0} value={form.people_reached ?? ""} onChange={(e) => setForm({ ...form, people_reached: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
               <Field label="Hours"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
             </div>
+            <Field label="Team participants (members involved)"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
           </div>
           <Field label="Description"><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
 
