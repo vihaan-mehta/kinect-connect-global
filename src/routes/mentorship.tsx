@@ -423,7 +423,7 @@ function MentorInbox({ email }: { email: string }) {
                   )}
                   {r.status === "matched" && (
                     <>
-                      <Button size="sm" disabled={busyId === r.id} onClick={() => act(r.id, "fulfill")}>
+                      <Button size="sm" disabled={busyId === r.id} onClick={() => { setFulfillFor(r.id); setFulfillHours(""); }}>
                         <CheckCircle2 className="mr-1 h-4 w-4" /> Mark fulfilled
                       </Button>
                       <Button size="sm" variant="outline" disabled={busyId === r.id} onClick={() => act(r.id, "release")}>
@@ -433,7 +433,7 @@ function MentorInbox({ email }: { email: string }) {
                   )}
                   {r.status === "fulfilled" && (
                     <span className="inline-flex items-center text-xs text-muted-foreground">
-                      <CheckCircle2 className="mr-1 h-4 w-4 text-primary" /> Completed — thank you!
+                      <CheckCircle2 className="mr-1 h-4 w-4 text-primary" /> Completed{r.hours_spent ? ` · ${r.hours_spent}h logged` : ""}
                     </span>
                   )}
                 </div>
