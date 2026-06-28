@@ -218,6 +218,10 @@ export type Database = {
         Row: {
           created_at: string
           email: string
+          fulfilled_at: string | null
+          fulfilled_by_team_id: string | null
+          fulfilled_by_team_name: string | null
+          fulfilled_by_team_number: string | null
           id: string
           message: string | null
           status: string
@@ -229,6 +233,10 @@ export type Database = {
         Insert: {
           created_at?: string
           email: string
+          fulfilled_at?: string | null
+          fulfilled_by_team_id?: string | null
+          fulfilled_by_team_name?: string | null
+          fulfilled_by_team_number?: string | null
           id?: string
           message?: string | null
           status?: string
@@ -240,6 +248,10 @@ export type Database = {
         Update: {
           created_at?: string
           email?: string
+          fulfilled_at?: string | null
+          fulfilled_by_team_id?: string | null
+          fulfilled_by_team_name?: string | null
+          fulfilled_by_team_number?: string | null
           id?: string
           message?: string | null
           status?: string
@@ -406,6 +418,7 @@ export type Database = {
           outreach_date: string
           outreach_type: string
           participants: number | null
+          people_reached: number | null
           photos: string[]
           team_id: string
           title: string
@@ -422,6 +435,7 @@ export type Database = {
           outreach_date: string
           outreach_type: string
           participants?: number | null
+          people_reached?: number | null
           photos?: string[]
           team_id: string
           title: string
@@ -438,6 +452,7 @@ export type Database = {
           outreach_date?: string
           outreach_type?: string
           participants?: number | null
+          people_reached?: number | null
           photos?: string[]
           team_id?: string
           title?: string

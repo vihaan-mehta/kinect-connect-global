@@ -175,14 +175,14 @@ function DashboardTab({ email, team }: { email: string; team: NonNullable<Return
   const { data: myEvents = [] } = useQuery({ queryKey: ["my-events", email], queryFn: () => myEventsFn({ data: { email } }) });
 
   const totalHours = (outreach?.entries ?? []).reduce((a, b) => a + (b.hours ?? 0), 0);
-  const totalParticipants = (outreach?.entries ?? []).reduce((a, b) => a + (b.participants ?? 0), 0);
+  const totalReached = (outreach?.entries ?? []).reduce((a, b) => a + (b.people_reached ?? 0), 0);
   const unread = notifs.filter((n) => !n.read).length;
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Stat label="Outreach events" value={String((outreach?.entries ?? []).length)} />
       <Stat label="Outreach hours" value={String(totalHours)} />
-      <Stat label="People reached" value={String(totalParticipants)} />
+      <Stat label="People reached" value={String(totalReached)} />
       <Stat label="Active initiatives" value={String((inits?.entries ?? []).filter((i) => i.status !== "Completed").length)} />
       <Stat label="Events hosted" value={String(myEvents.filter((e) => e.status === "approved").length)} />
       <Stat label="Pending events" value={String(myEvents.filter((e) => e.status === "pending").length)} />
@@ -219,15 +219,17 @@ function OutreachTab({ email }: { email: string }) {
   entries.forEach((e) => { byCategory[e.outreach_type] = (byCategory[e.outreach_type] || 0) + 1; });
   const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0), 0);
   const totalParticipants = entries.reduce((a, b) => a + (b.participants ?? 0), 0);
+  const totalReached = entries.reduce((a, b) => a + (b.people_reached ?? 0), 0);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["outreach", email] });
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-5">
         <Stat label="Events" value={String(entries.length)} />
         <Stat label="Total hours" value={String(totalHours)} />
-        <Stat label="Participants" value={String(totalParticipants)} />
+        <Stat label="People reached" value={String(totalReached)} />
+        <Stat label="Team participants" value={String(totalParticipants)} />
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
       </div>
 
@@ -266,7 +268,8 @@ function OutreachTab({ email }: { email: string }) {
               </div>
               {e.description && <p className="mt-2 text-sm text-muted-foreground">{e.description}</p>}
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                {e.participants != null && <span>{e.participants} participants</span>}
+                {e.people_reached != null && <span>{e.people_reached} people reached</span>}
+                {e.participants != null && <span>{e.participants} team participants</span>}
                 {e.hours != null && <span>{e.hours} hours</span>}
               </div>
               {e.photos.length > 0 && (
@@ -306,6 +309,7 @@ function OutreachDialog({
     description: entry?.description ?? "",
     participants: entry?.participants ?? null as number | null,
     hours: entry?.hours ?? null as number | null,
+    people_reached: entry?.people_reached ?? null as number | null,
     photos: entry?.photos ?? [],
     links: entry?.links ?? [],
     is_public: entry?.is_public ?? false,
@@ -337,9 +341,10 @@ function OutreachDialog({
             <Field label="Date"><Input type="date" value={form.outreach_date} onChange={(e) => setForm({ ...form, outreach_date: e.target.value })} /></Field>
             <Field label="Location"><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Participants"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
+              <Field label="People reached"><Input type="number" min={0} value={form.people_reached ?? ""} onChange={(e) => setForm({ ...form, people_reached: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
               <Field label="Hours"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
             </div>
+            <Field label="Team participants (members involved)"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
           </div>
           <Field label="Description"><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
 

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import {
   Code2, Compass, HandHeart, Megaphone, PencilRuler, Users, Search, Send, ToggleLeft, ToggleRight,
+  Inbox, CheckCircle2, Undo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { useCurrentTeam } from "@/hooks/use-team";
 import {
   getMentorshipStats,
   listMentors,
+  listMentorInbox,
+  claimMentorshipRequest,
   listTeamRequests,
   submitMentorshipRequest,
 } from "@/lib/mentorship.functions";
@@ -104,6 +107,7 @@ function MentorshipPage() {
       </Section>
 
       {team && <RequestMentorBlock email={email!} team={team} />}
+      {team?.available_to_mentor && <MentorInbox email={email!} />}
 
       <Section>
         <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
@@ -294,3 +298,104 @@ function MentorDirectory({ mentors }: { mentors: { id: string; team_number: stri
     </div>
   );
 }
+
+function MentorInbox({ email }: { email: string }) {
+  const inboxFn = useServerFn(listMentorInbox);
+  const actFn = useServerFn(claimMentorshipRequest);
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ["mentor-inbox", email],
+    queryFn: () => inboxFn({ data: { email } }),
+  });
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function act(id: string, action: "claim" | "fulfill" | "release") {
+    setBusyId(id); setErr(null);
+    const res = await actFn({ data: { email, id, action } });
+    setBusyId(null);
+    if (!res.ok) { setErr(res.error); return; }
+    qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+  }
+
+  if (!data?.allowed) return null;
+  const requests = data.requests;
+
+  return (
+    <Section className="border-b border-border/60">
+      <SectionHeader
+        eyebrow="Mentor Inbox"
+        title="Open requests from teams seeking help"
+        description="Claim a request to let other mentors know you're on it, then mark it fulfilled once you've connected with the team."
+      />
+      {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : requests.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          <Inbox className="mx-auto mb-2 h-6 w-6" />
+          No open requests right now. Check back soon.
+        </div>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {requests.map((r) => {
+            const claimedByMe = r.fulfilled_by_team_number != null && r.status !== "open";
+            return (
+              <li key={r.id} className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-display text-lg font-semibold">
+                      {r.team_number ? `#${r.team_number} ` : ""}{r.team_name ?? "Unlinked team"}
+                    </div>
+                    <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+                      {new Date(r.created_at).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.status}</span>
+                </div>
+                {r.topics.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {r.topics.map((t) => (
+                      <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs">{t}</span>
+                    ))}
+                  </div>
+                )}
+                {r.message && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{r.message}</p>}
+                {claimedByMe && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Claimed by #{r.fulfilled_by_team_number} {r.fulfilled_by_team_name}
+                    {r.fulfilled_at ? ` · fulfilled ${new Date(r.fulfilled_at).toLocaleDateString()}` : ""}
+                  </p>
+                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {r.status === "open" && (
+                    <Button size="sm" disabled={busyId === r.id} onClick={() => act(r.id, "claim")}>
+                      <HandHeart className="mr-1 h-4 w-4" /> Claim
+                    </Button>
+                  )}
+                  {r.status === "matched" && (
+                    <>
+                      <Button size="sm" disabled={busyId === r.id} onClick={() => act(r.id, "fulfill")}>
+                        <CheckCircle2 className="mr-1 h-4 w-4" /> Mark fulfilled
+                      </Button>
+                      <Button size="sm" variant="outline" disabled={busyId === r.id} onClick={() => act(r.id, "release")}>
+                        <Undo2 className="mr-1 h-4 w-4" /> Release
+                      </Button>
+                    </>
+                  )}
+                  {r.status === "fulfilled" && (
+                    <span className="inline-flex items-center text-xs text-muted-foreground">
+                      <CheckCircle2 className="mr-1 h-4 w-4 text-primary" /> Completed — thank you!
+                    </span>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Section>
+  );
+}
+

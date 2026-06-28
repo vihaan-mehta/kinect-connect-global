@@ -47,22 +47,26 @@ export const listMentors = createServerFn({ method: "GET" }).handler(async (): P
 
 export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
-  const [teamsRes, requestsRes] = await Promise.all([
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [teamsRes, totalRes, fulfilledRes] = await Promise.all([
     supabase
       .from("public_network_teams")
       .select("interested_mentorship, available_to_mentor"),
-    supabase.from("mentorship_requests").select("status"),
+    supabaseAdmin.from("mentorship_requests").select("id", { count: "exact", head: true }),
+    supabaseAdmin
+      .from("mentorship_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "fulfilled"),
   ]);
   const teams = teamsRes.data ?? [];
-  // mentorship_requests has admin-only SELECT, anon won't get rows; treat as 0 fallback.
-  const reqs = requestsRes.data ?? [];
   return {
     seeking: teams.filter((t) => t.interested_mentorship).length,
     mentors: teams.filter((t) => t.available_to_mentor).length,
-    requests: reqs.length,
-    fulfilled: reqs.filter((r) => r.status === "fulfilled").length,
+    requests: totalRes.count ?? 0,
+    fulfilled: fulfilledRes.count ?? 0,
   };
 });
+
 
 const RequestSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -151,3 +155,102 @@ export const adminSetMentor = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// ============ Mentor inbox (signed-in teams marked available) ============
+
+async function requireMentorTeam(email: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: team } = await supabaseAdmin
+    .from("kinect_applications")
+    .select("id, team_number, team_name, available_to_mentor, status")
+    .eq("email", email)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (!team || !team.available_to_mentor) return null;
+  return team;
+}
+
+export type MentorInboxRequest = {
+  id: string;
+  team_number: string | null;
+  team_name: string | null;
+  topics: string[];
+  message: string | null;
+  status: string;
+  created_at: string;
+  fulfilled_by_team_id: string | null;
+  fulfilled_by_team_number: string | null;
+  fulfilled_by_team_name: string | null;
+  fulfilled_at: string | null;
+};
+
+export const listMentorInbox = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
+  .handler(async ({ data }): Promise<{ allowed: boolean; requests: MentorInboxRequest[] }> => {
+    const mentor = await requireMentorTeam(data.email);
+    if (!mentor) return { allowed: false, requests: [] };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at")
+      .or(`status.eq.open,fulfilled_by_team_id.eq.${mentor.id}`)
+      .order("created_at", { ascending: false });
+    return { allowed: true, requests: (rows ?? []) as MentorInboxRequest[] };
+  });
+
+export const claimMentorshipRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      email: z.string().email().toLowerCase(),
+      id: z.string().uuid(),
+      action: z.enum(["claim", "fulfill", "release"]),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const mentor = await requireMentorTeam(data.email);
+    if (!mentor) return { ok: false as const, error: "Only teams marked 'Available to mentor' can respond to requests." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("id, status, fulfilled_by_team_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!existing) return { ok: false as const, error: "Request not found." };
+
+    if (data.action === "claim") {
+      if (existing.status !== "open") return { ok: false as const, error: "Already claimed." };
+      const { error } = await supabaseAdmin.from("mentorship_requests").update({
+        status: "matched",
+        fulfilled_by_team_id: mentor.id,
+        fulfilled_by_team_number: mentor.team_number,
+        fulfilled_by_team_name: mentor.team_name,
+      }).eq("id", data.id).eq("status", "open");
+      if (error) return { ok: false as const, error: error.message };
+      return { ok: true as const };
+    }
+
+    if (existing.fulfilled_by_team_id !== mentor.id) {
+      return { ok: false as const, error: "Only the team that claimed this request can update it." };
+    }
+
+    if (data.action === "fulfill") {
+      const { error } = await supabaseAdmin.from("mentorship_requests").update({
+        status: "fulfilled",
+        fulfilled_at: new Date().toISOString(),
+      }).eq("id", data.id);
+      if (error) return { ok: false as const, error: error.message };
+      return { ok: true as const };
+    }
+
+    // release
+    const { error } = await supabaseAdmin.from("mentorship_requests").update({
+      status: "open",
+      fulfilled_by_team_id: null,
+      fulfilled_by_team_number: null,
+      fulfilled_by_team_name: null,
+      fulfilled_at: null,
+    }).eq("id", data.id);
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const };
+  });
+
