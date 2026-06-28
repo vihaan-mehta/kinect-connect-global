@@ -227,7 +227,7 @@ function OutreachTab({ email }: { email: string }) {
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-5">
         <Stat label="Events" value={String(entries.length)} />
-        <Stat label="Total hours" value={String(totalHours)} />
+        <Stat label="Person-hours" value={String(totalHours)} />
         <Stat label="People reached" value={String(totalReached)} />
         <Stat label="Team participants" value={String(totalParticipants)} />
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
