@@ -308,6 +308,7 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("mentorship_requests").update({
         status: "fulfilled",
         fulfilled_at: new Date().toISOString(),
+        hours_spent: data.hours_spent ?? null,
       }).eq("id", data.id);
       if (error) return { ok: false as const, error: error.message };
       return { ok: true as const };
