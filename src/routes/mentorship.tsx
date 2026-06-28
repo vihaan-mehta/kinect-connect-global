@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import {
   Code2, Compass, HandHeart, Megaphone, PencilRuler, Users, Search, Send, ToggleLeft, ToggleRight,
-  Inbox, CheckCircle2, Undo2,
+  Inbox, CheckCircle2, Undo2, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import {
   claimMentorshipRequest,
   listTeamRequests,
   submitMentorshipRequest,
+  cancelMentorshipRequest,
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
