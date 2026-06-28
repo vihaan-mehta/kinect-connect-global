@@ -215,7 +215,7 @@ function PublicProfilePage() {
                       <div className="mt-1 text-xs text-muted-foreground">
                         {o.outreach_type}{o.location ? ` · ${o.location}` : ""}
                         {o.participants ? ` · ${o.participants} participants` : ""}
-                        {o.hours ? ` · ${o.hours}h` : ""}
+                        {o.hours && o.participants ? ` · ${o.hours * o.participants} person-hours` : o.hours ? ` · ${o.hours}h/person` : ""}
                       </div>
                       {o.description && <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>}
                     </div>
