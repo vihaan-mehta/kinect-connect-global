@@ -96,6 +96,8 @@ function PublicProfilePage() {
   }
 
   const { team, eventsHosted, eventsAttended, initiatives, outreach, signed } = data;
+  const totalPersonHours = outreach.reduce((a, o) => a + (o.hours ?? 0) * (o.participants ?? 0), 0);
+  const totalPeopleReached = outreach.reduce((a, o) => a + (o.people_reached ?? 0), 0);
   const recent = [
     ...eventsHosted.slice(0, 5).map((e) => ({
       kind: "Hosted", title: e.title, date: e.event_date, link: `/events`,
@@ -124,6 +126,14 @@ function PublicProfilePage() {
           </div>
           <Button asChild variant="outline" size="sm"><Link to="/network">← All teams</Link></Button>
         </div>
+      </Section>
+
+      <Section className="border-b border-border/60">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <PublicStat label="Outreach person-hours" value={totalPersonHours.toLocaleString()} />
+          <PublicStat label="People reached" value={totalPeopleReached.toLocaleString()} />
+          <PublicStat label="Events hosted" value={String(eventsHosted.length)} />
+        </dl>
       </Section>
 
       <Section>
@@ -205,7 +215,7 @@ function PublicProfilePage() {
                       <div className="mt-1 text-xs text-muted-foreground">
                         {o.outreach_type}{o.location ? ` · ${o.location}` : ""}
                         {o.participants ? ` · ${o.participants} participants` : ""}
-                        {o.hours ? ` · ${o.hours}h` : ""}
+                        {o.hours && o.participants ? ` · ${o.hours * o.participants} person-hours` : o.hours ? ` · ${o.hours}h/person` : ""}
                       </div>
                       {o.description && <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>}
                     </div>
@@ -310,6 +320,14 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     <div className="flex flex-col">
       <dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 font-medium">{value}</dd>
+    </div>
+  );
+}
+function PublicStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 text-3xl font-bold tracking-tight text-gradient">{value}</div>
     </div>
   );
 }

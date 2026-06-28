@@ -223,6 +223,7 @@ export type Database = {
           fulfilled_by_team_id: string | null
           fulfilled_by_team_name: string | null
           fulfilled_by_team_number: string | null
+          hours_spent: number | null
           id: string
           message: string | null
           reminder_sent_at: string | null
@@ -240,6 +241,7 @@ export type Database = {
           fulfilled_by_team_id?: string | null
           fulfilled_by_team_name?: string | null
           fulfilled_by_team_number?: string | null
+          hours_spent?: number | null
           id?: string
           message?: string | null
           reminder_sent_at?: string | null
@@ -257,6 +259,7 @@ export type Database = {
           fulfilled_by_team_id?: string | null
           fulfilled_by_team_name?: string | null
           fulfilled_by_team_number?: string | null
+          hours_spent?: number | null
           id?: string
           message?: string | null
           reminder_sent_at?: string | null

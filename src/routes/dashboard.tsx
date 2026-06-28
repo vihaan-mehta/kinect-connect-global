@@ -174,14 +174,14 @@ function DashboardTab({ email, team }: { email: string; team: NonNullable<Return
   const { data: notifs = [] } = useQuery({ queryKey: ["notifs", email], queryFn: () => notifFn({ data: { email } }) });
   const { data: myEvents = [] } = useQuery({ queryKey: ["my-events", email], queryFn: () => myEventsFn({ data: { email } }) });
 
-  const totalHours = (outreach?.entries ?? []).reduce((a, b) => a + (b.hours ?? 0), 0);
+  const totalHours = (outreach?.entries ?? []).reduce((a, b) => a + (b.hours ?? 0) * (b.participants ?? 0), 0);
   const totalReached = (outreach?.entries ?? []).reduce((a, b) => a + (b.people_reached ?? 0), 0);
   const unread = notifs.filter((n) => !n.read).length;
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Stat label="Outreach events" value={String((outreach?.entries ?? []).length)} />
-      <Stat label="Outreach hours" value={String(totalHours)} />
+      <Stat label="Outreach person-hours" value={String(totalHours)} />
       <Stat label="People reached" value={String(totalReached)} />
       <Stat label="Active initiatives" value={String((inits?.entries ?? []).filter((i) => i.status !== "Completed").length)} />
       <Stat label="Events hosted" value={String(myEvents.filter((e) => e.status === "approved").length)} />
@@ -217,7 +217,7 @@ function OutreachTab({ email }: { email: string }) {
 
   const byCategory: Record<string, number> = {};
   entries.forEach((e) => { byCategory[e.outreach_type] = (byCategory[e.outreach_type] || 0) + 1; });
-  const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0), 0);
+  const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0) * (b.participants ?? 0), 0);
   const totalParticipants = entries.reduce((a, b) => a + (b.participants ?? 0), 0);
   const totalReached = entries.reduce((a, b) => a + (b.people_reached ?? 0), 0);
 
@@ -227,7 +227,7 @@ function OutreachTab({ email }: { email: string }) {
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-5">
         <Stat label="Events" value={String(entries.length)} />
-        <Stat label="Total hours" value={String(totalHours)} />
+        <Stat label="Person-hours" value={String(totalHours)} />
         <Stat label="People reached" value={String(totalReached)} />
         <Stat label="Team participants" value={String(totalParticipants)} />
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
@@ -270,7 +270,7 @@ function OutreachTab({ email }: { email: string }) {
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {e.people_reached != null && <span>{e.people_reached} people reached</span>}
                 {e.participants != null && <span>{e.participants} team participants</span>}
-                {e.hours != null && <span>{e.hours} hours</span>}
+                {e.hours != null && <span>{e.hours} hrs/person{e.participants ? ` · ${(e.hours * e.participants)} person-hours` : ""}</span>}
               </div>
               {e.photos.length > 0 && (
                 <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -342,7 +342,7 @@ function OutreachDialog({
             <Field label="Location"><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="People reached"><Input type="number" min={0} value={form.people_reached ?? ""} onChange={(e) => setForm({ ...form, people_reached: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
-              <Field label="Hours"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
+              <Field label="Hours per participant"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
             </div>
             <Field label="Team participants (members involved)"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
           </div>
@@ -842,13 +842,13 @@ function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
       const d = new Date(e.outreach_date);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       months[key] ??= { month: key, hours: 0, participants: 0, events: 0 };
-      months[key].hours += e.hours ?? 0;
+      months[key].hours += (e.hours ?? 0) * (e.participants ?? 0);
       months[key].participants += e.participants ?? 0;
       months[key].events += 1;
       const c = e.outreach_type || "Other";
       cats[c] ??= { category: c, events: 0, hours: 0 };
       cats[c].events += 1;
-      cats[c].hours += e.hours ?? 0;
+      cats[c].hours += (e.hours ?? 0) * (e.participants ?? 0);
     }
     return {
       byMonth: Object.values(months).sort((a, b) => a.month.localeCompare(b.month)),
@@ -858,7 +858,7 @@ function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <ChartCard title="Hours over time">
+      <ChartCard title="Person-hours over time">
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={byMonth} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" />

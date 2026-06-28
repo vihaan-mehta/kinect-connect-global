@@ -48,7 +48,7 @@ export const listMentors = createServerFn({ method: "GET" }).handler(async (): P
 export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [teamsRes, totalRes, fulfilledRes] = await Promise.all([
+  const [teamsRes, totalRes, fulfilledRes, hoursRes] = await Promise.all([
     supabase
       .from("public_network_teams")
       .select("interested_mentorship, available_to_mentor"),
@@ -57,13 +57,19 @@ export const getMentorshipStats = createServerFn({ method: "GET" }).handler(asyn
       .from("mentorship_requests")
       .select("id", { count: "exact", head: true })
       .eq("status", "fulfilled"),
+    supabaseAdmin
+      .from("mentorship_requests")
+      .select("hours_spent")
+      .eq("status", "fulfilled"),
   ]);
   const teams = teamsRes.data ?? [];
+  const hours = (hoursRes.data ?? []).reduce((a, r) => a + Number(r.hours_spent ?? 0), 0);
   return {
     seeking: teams.filter((t) => t.interested_mentorship).length,
     mentors: teams.filter((t) => t.available_to_mentor).length,
     requests: totalRes.count ?? 0,
     fulfilled: fulfilledRes.count ?? 0,
+    hours,
   };
 });
 
@@ -214,6 +220,7 @@ export type MentorInboxRequest = {
   fulfilled_by_team_number: string | null;
   fulfilled_by_team_name: string | null;
   fulfilled_at: string | null;
+  hours_spent: number | null;
 };
 
 export const listMentorInbox = createServerFn({ method: "GET" })
@@ -224,7 +231,7 @@ export const listMentorInbox = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("mentorship_requests")
-      .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at")
+      .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at, hours_spent")
       .or(`status.eq.open,fulfilled_by_team_id.eq.${mentor.id}`)
       .order("created_at", { ascending: false });
     return { allowed: true, requests: (rows ?? []) as MentorInboxRequest[] };
@@ -236,6 +243,7 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
       email: z.string().email().toLowerCase(),
       id: z.string().uuid(),
       action: z.enum(["claim", "fulfill", "release"]),
+      hours_spent: z.number().min(0).max(10000).nullable().optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -307,6 +315,7 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("mentorship_requests").update({
         status: "fulfilled",
         fulfilled_at: new Date().toISOString(),
+        hours_spent: data.hours_spent ?? null,
       }).eq("id", data.id);
       if (error) return { ok: false as const, error: error.message };
       return { ok: true as const };

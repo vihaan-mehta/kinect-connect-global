@@ -8,6 +8,7 @@ import {
   Inbox, CheckCircle2, Undo2, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Section, SectionHeader } from "@/components/section";
@@ -95,6 +96,7 @@ function MentorshipPage() {
                   { label: "Active mentor teams", value: String(stats?.mentors ?? 0) },
                   { label: "Mentorship requests", value: String(stats?.requests ?? 0) },
                   { label: "Requests fulfilled", value: String(stats?.fulfilled ?? 0) },
+                  { label: "Mentorship hours", value: String(stats?.hours ?? 0) },
                 ].map((s) => (
                   <div key={s.label} className="flex items-baseline justify-between border-b border-border pb-3 last:border-0">
                     <span className="text-sm text-muted-foreground">{s.label}</span>
@@ -341,12 +343,26 @@ function MentorInbox({ email }: { email: string }) {
   });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [fulfillFor, setFulfillFor] = useState<string | null>(null);
+  const [fulfillHours, setFulfillHours] = useState<string>("");
 
-  async function act(id: string, action: "claim" | "fulfill" | "release") {
+  async function act(id: string, action: "claim" | "release") {
     setBusyId(id); setErr(null);
     const res = await actFn({ data: { email, id, action } });
     setBusyId(null);
     if (!res.ok) { setErr(res.error); return; }
+    qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+  }
+
+  async function confirmFulfill() {
+    if (!fulfillFor) return;
+    setBusyId(fulfillFor); setErr(null);
+    const hours = fulfillHours.trim() === "" ? null : Number(fulfillHours);
+    const res = await actFn({ data: { email, id: fulfillFor, action: "fulfill", hours_spent: hours } });
+    setBusyId(null);
+    if (!res.ok) { setErr(res.error); return; }
+    setFulfillFor(null); setFulfillHours("");
     qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
     qc.invalidateQueries({ queryKey: ["mentor-stats"] });
   }
@@ -408,7 +424,7 @@ function MentorInbox({ email }: { email: string }) {
                   )}
                   {r.status === "matched" && (
                     <>
-                      <Button size="sm" disabled={busyId === r.id} onClick={() => act(r.id, "fulfill")}>
+                      <Button size="sm" disabled={busyId === r.id} onClick={() => { setFulfillFor(r.id); setFulfillHours(""); }}>
                         <CheckCircle2 className="mr-1 h-4 w-4" /> Mark fulfilled
                       </Button>
                       <Button size="sm" variant="outline" disabled={busyId === r.id} onClick={() => act(r.id, "release")}>
@@ -418,7 +434,7 @@ function MentorInbox({ email }: { email: string }) {
                   )}
                   {r.status === "fulfilled" && (
                     <span className="inline-flex items-center text-xs text-muted-foreground">
-                      <CheckCircle2 className="mr-1 h-4 w-4 text-primary" /> Completed — thank you!
+                      <CheckCircle2 className="mr-1 h-4 w-4 text-primary" /> Completed{r.hours_spent ? ` · ${r.hours_spent}h logged` : ""}
                     </span>
                   )}
                 </div>
@@ -427,6 +443,26 @@ function MentorInbox({ email }: { email: string }) {
           })}
         </ul>
       )}
+      <Dialog open={fulfillFor !== null} onOpenChange={(o) => { if (!o) { setFulfillFor(null); setFulfillHours(""); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log mentorship hours</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            How many hours did your team spend helping with this request? This counts toward the network's mentorship hours statistic. You can leave it blank if you'd rather not say.
+          </p>
+          <Input
+            type="number" min={0} step="0.5" placeholder="e.g. 2.5"
+            value={fulfillHours} onChange={(e) => setFulfillHours(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => { setFulfillFor(null); setFulfillHours(""); }}>Cancel</Button>
+            <Button onClick={confirmFulfill} disabled={busyId === fulfillFor}>
+              <CheckCircle2 className="mr-1 h-4 w-4" /> Mark fulfilled
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Section>
   );
 }
