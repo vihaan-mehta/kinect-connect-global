@@ -216,6 +216,7 @@ export type Database = {
       }
       mentorship_requests: {
         Row: {
+          claimed_at: string | null
           created_at: string
           email: string
           fulfilled_at: string | null
@@ -224,6 +225,7 @@ export type Database = {
           fulfilled_by_team_number: string | null
           id: string
           message: string | null
+          reminder_sent_at: string | null
           status: string
           team_name: string | null
           team_number: string | null
@@ -231,6 +233,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          claimed_at?: string | null
           created_at?: string
           email: string
           fulfilled_at?: string | null
@@ -239,6 +242,7 @@ export type Database = {
           fulfilled_by_team_number?: string | null
           id?: string
           message?: string | null
+          reminder_sent_at?: string | null
           status?: string
           team_name?: string | null
           team_number?: string | null
@@ -246,6 +250,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          claimed_at?: string | null
           created_at?: string
           email?: string
           fulfilled_at?: string | null
@@ -254,6 +259,7 @@ export type Database = {
           fulfilled_by_team_number?: string | null
           id?: string
           message?: string | null
+          reminder_sent_at?: string | null
           status?: string
           team_name?: string | null
           team_number?: string | null
@@ -582,6 +588,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      send_mentorship_stale_reminders: { Args: never; Returns: number }
     }
     Enums: {
       app_role: "admin" | "user"

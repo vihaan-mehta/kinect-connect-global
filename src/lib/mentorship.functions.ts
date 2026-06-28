@@ -212,20 +212,58 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin
       .from("mentorship_requests")
-      .select("id, status, fulfilled_by_team_id")
+      .select("id, status, fulfilled_by_team_id, email, topics, team_number, team_name")
       .eq("id", data.id)
       .maybeSingle();
     if (!existing) return { ok: false as const, error: "Request not found." };
 
     if (data.action === "claim") {
       if (existing.status !== "open") return { ok: false as const, error: "Already claimed." };
+      const nowIso = new Date().toISOString();
       const { error } = await supabaseAdmin.from("mentorship_requests").update({
         status: "matched",
         fulfilled_by_team_id: mentor.id,
         fulfilled_by_team_number: mentor.team_number,
         fulfilled_by_team_name: mentor.team_name,
+        claimed_at: nowIso,
+        reminder_sent_at: null,
       }).eq("id", data.id).eq("status", "open");
       if (error) return { ok: false as const, error: error.message };
+
+      // Share contact info between both teams
+      const { data: requester } = await supabaseAdmin
+        .from("kinect_applications")
+        .select("id, team_number, team_name, email, contact_name")
+        .eq("email", existing.email)
+        .maybeSingle();
+      const { data: mentorFull } = await supabaseAdmin
+        .from("kinect_applications")
+        .select("email, contact_name")
+        .eq("id", mentor.id)
+        .maybeSingle();
+
+      const topicsText = existing.topics?.length ? existing.topics.join(", ") : "mentorship";
+      const notifs: Array<{ team_id: string; kind: string; title: string; body: string; link: string }> = [];
+
+      if (requester?.id) {
+        notifs.push({
+          team_id: requester.id,
+          kind: "mentorship_claimed",
+          title: `Team ${mentor.team_number} ${mentor.team_name} claimed your request`,
+          body: `They'll help with: ${topicsText}. Contact${mentorFull?.contact_name ? ` ${mentorFull.contact_name}` : ""} at ${mentorFull?.email ?? data.email} to get started.`,
+          link: "/dashboard?tab=mentorship",
+        });
+      }
+      notifs.push({
+        team_id: mentor.id,
+        kind: "mentorship_claim_confirmed",
+        title: `You're mentoring Team ${existing.team_number ?? ""} ${existing.team_name ?? ""}`.trim(),
+        body: `Topics: ${topicsText}. Reach out${requester?.contact_name ? ` to ${requester.contact_name}` : ""} at ${requester?.email ?? existing.email}. Mark the request fulfilled from your mentor inbox when you're done.`,
+        link: "/mentorship",
+      });
+      if (notifs.length > 0) {
+        await supabaseAdmin.from("team_notifications").insert(notifs);
+      }
       return { ok: true as const };
     }
 
@@ -249,6 +287,8 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
       fulfilled_by_team_number: null,
       fulfilled_by_team_name: null,
       fulfilled_at: null,
+      claimed_at: null,
+      reminder_sent_at: null,
     }).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
