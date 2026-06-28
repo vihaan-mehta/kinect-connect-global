@@ -175,7 +175,7 @@ function DashboardTab({ email, team }: { email: string; team: NonNullable<Return
   const { data: myEvents = [] } = useQuery({ queryKey: ["my-events", email], queryFn: () => myEventsFn({ data: { email } }) });
 
   const totalHours = (outreach?.entries ?? []).reduce((a, b) => a + (b.hours ?? 0), 0);
-  const totalParticipants = (outreach?.entries ?? []).reduce((a, b) => a + (b.participants ?? 0), 0);
+  const totalReached = (outreach?.entries ?? []).reduce((a, b) => a + (b.people_reached ?? 0), 0);
   const unread = notifs.filter((n) => !n.read).length;
 
   return (
