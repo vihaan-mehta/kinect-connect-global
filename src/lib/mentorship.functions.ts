@@ -48,7 +48,7 @@ export const listMentors = createServerFn({ method: "GET" }).handler(async (): P
 export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [teamsRes, totalRes, fulfilledRes] = await Promise.all([
+  const [teamsRes, totalRes, fulfilledRes, hoursRes] = await Promise.all([
     supabase
       .from("public_network_teams")
       .select("interested_mentorship, available_to_mentor"),
@@ -57,13 +57,19 @@ export const getMentorshipStats = createServerFn({ method: "GET" }).handler(asyn
       .from("mentorship_requests")
       .select("id", { count: "exact", head: true })
       .eq("status", "fulfilled"),
+    supabaseAdmin
+      .from("mentorship_requests")
+      .select("hours_spent")
+      .eq("status", "fulfilled"),
   ]);
   const teams = teamsRes.data ?? [];
+  const hours = (hoursRes.data ?? []).reduce((a, r) => a + Number(r.hours_spent ?? 0), 0);
   return {
     seeking: teams.filter((t) => t.interested_mentorship).length,
     mentors: teams.filter((t) => t.available_to_mentor).length,
     requests: totalRes.count ?? 0,
     fulfilled: fulfilledRes.count ?? 0,
+    hours,
   };
 });
 
