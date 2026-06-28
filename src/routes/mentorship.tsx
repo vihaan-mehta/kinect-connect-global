@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import {
   Code2, Compass, HandHeart, Megaphone, PencilRuler, Users, Search, Send, ToggleLeft, ToggleRight,
+  Inbox, CheckCircle2, Undo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { useCurrentTeam } from "@/hooks/use-team";
 import {
   getMentorshipStats,
   listMentors,
+  listMentorInbox,
+  claimMentorshipRequest,
   listTeamRequests,
   submitMentorshipRequest,
 } from "@/lib/mentorship.functions";
