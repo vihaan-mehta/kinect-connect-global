@@ -219,15 +219,17 @@ function OutreachTab({ email }: { email: string }) {
   entries.forEach((e) => { byCategory[e.outreach_type] = (byCategory[e.outreach_type] || 0) + 1; });
   const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0), 0);
   const totalParticipants = entries.reduce((a, b) => a + (b.participants ?? 0), 0);
+  const totalReached = entries.reduce((a, b) => a + (b.people_reached ?? 0), 0);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["outreach", email] });
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-5">
         <Stat label="Events" value={String(entries.length)} />
         <Stat label="Total hours" value={String(totalHours)} />
-        <Stat label="Participants" value={String(totalParticipants)} />
+        <Stat label="People reached" value={String(totalReached)} />
+        <Stat label="Team participants" value={String(totalParticipants)} />
         <Stat label="Categories" value={String(Object.keys(byCategory).length)} />
       </div>
 
