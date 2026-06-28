@@ -214,6 +214,7 @@ export type MentorInboxRequest = {
   fulfilled_by_team_number: string | null;
   fulfilled_by_team_name: string | null;
   fulfilled_at: string | null;
+  hours_spent: number | null;
 };
 
 export const listMentorInbox = createServerFn({ method: "GET" })
