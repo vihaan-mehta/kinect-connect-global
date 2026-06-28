@@ -217,7 +217,7 @@ function OutreachTab({ email }: { email: string }) {
 
   const byCategory: Record<string, number> = {};
   entries.forEach((e) => { byCategory[e.outreach_type] = (byCategory[e.outreach_type] || 0) + 1; });
-  const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0), 0);
+  const totalHours = entries.reduce((a, b) => a + (b.hours ?? 0) * (b.participants ?? 0), 0);
   const totalParticipants = entries.reduce((a, b) => a + (b.participants ?? 0), 0);
   const totalReached = entries.reduce((a, b) => a + (b.people_reached ?? 0), 0);
 
