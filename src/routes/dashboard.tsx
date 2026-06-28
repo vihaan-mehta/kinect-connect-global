@@ -309,6 +309,7 @@ function OutreachDialog({
     description: entry?.description ?? "",
     participants: entry?.participants ?? null as number | null,
     hours: entry?.hours ?? null as number | null,
+    people_reached: entry?.people_reached ?? null as number | null,
     photos: entry?.photos ?? [],
     links: entry?.links ?? [],
     is_public: entry?.is_public ?? false,
