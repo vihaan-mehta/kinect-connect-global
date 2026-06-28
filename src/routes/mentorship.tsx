@@ -223,15 +223,7 @@ function RequestMentorBlock({ email, team }: { email: string; team: NonNullable<
             ) : (
               <ul className="mt-3 space-y-2">
                 {requests.map((r) => (
-                  <li key={r.id} className="rounded-md border border-border bg-background p-3 text-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="font-medium">{r.topics.join(", ") || "General"}</div>
-                        {r.message && <div className="mt-1 text-xs text-muted-foreground">{r.message}</div>}
-                      </div>
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.status}</span>
-                    </div>
-                  </li>
+                  <RequestRow key={r.id} email={email} r={r} />
                 ))}
               </ul>
             )}
