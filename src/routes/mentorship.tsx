@@ -95,6 +95,7 @@ function MentorshipPage() {
                   { label: "Active mentor teams", value: String(stats?.mentors ?? 0) },
                   { label: "Mentorship requests", value: String(stats?.requests ?? 0) },
                   { label: "Requests fulfilled", value: String(stats?.fulfilled ?? 0) },
+                  { label: "Mentorship hours", value: String(stats?.hours ?? 0) },
                 ].map((s) => (
                   <div key={s.label} className="flex items-baseline justify-between border-b border-border pb-3 last:border-0">
                     <span className="text-sm text-muted-foreground">{s.label}</span>
