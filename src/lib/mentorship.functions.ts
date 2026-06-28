@@ -236,6 +236,7 @@ export const claimMentorshipRequest = createServerFn({ method: "POST" })
       email: z.string().email().toLowerCase(),
       id: z.string().uuid(),
       action: z.enum(["claim", "fulfill", "release"]),
+      hours_spent: z.number().min(0).max(10000).nullable().optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
