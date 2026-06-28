@@ -234,6 +234,45 @@ function RequestMentorBlock({ email, team }: { email: string; team: NonNullable<
   );
 }
 
+function RequestRow({ email, r }: { email: string; r: { id: string; topics: string[]; message: string | null; status: string } }) {
+  const cancelFn = useServerFn(cancelMentorshipRequest);
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const canRemove = r.status !== "fulfilled";
+
+  async function remove() {
+    if (!confirm("Remove this mentorship request? This can't be undone.")) return;
+    setBusy(true); setErr(null);
+    const res = await cancelFn({ data: { email, id: r.id } });
+    setBusy(false);
+    if (!res.ok) { setErr(res.error); return; }
+    qc.invalidateQueries({ queryKey: ["team-requests", email] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+    qc.invalidateQueries({ queryKey: ["mentor-inbox"] });
+  }
+
+  return (
+    <li className="rounded-md border border-border bg-background p-3 text-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-medium">{r.topics.join(", ") || "General"}</div>
+          {r.message && <div className="mt-1 text-xs text-muted-foreground">{r.message}</div>}
+          {err && <div className="mt-1 text-xs text-destructive">{err}</div>}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.status}</span>
+          {canRemove && (
+            <Button size="sm" variant="ghost" disabled={busy} onClick={remove} title="Remove request">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 function MentorDirectory({ mentors }: { mentors: { id: string; team_number: string; team_name: string; country: string; ftc_region: string | null; expertise: string[] }[] }) {
   const [q, setQ] = useState("");
   const [expertise, setExpertise] = useState("");
