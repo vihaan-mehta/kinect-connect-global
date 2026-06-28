@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.send_mentorship_stale_reminders() FROM PUBLIC, anon, authenticated;
