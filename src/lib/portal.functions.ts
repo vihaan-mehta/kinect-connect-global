@@ -130,6 +130,7 @@ export const upsertOutreach = createServerFn({ method: "POST" })
       description: data.patch.description || null,
       participants: data.patch.participants ?? null,
       hours: data.patch.hours ?? null,
+      people_reached: data.patch.people_reached ?? null,
       photos: data.patch.photos,
       links: data.patch.links,
       is_public: data.patch.is_public,
