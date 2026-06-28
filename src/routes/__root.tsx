@@ -100,8 +100,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
       { property: "og:description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
       { name: "twitter:description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6fa631f6-2e37-4575-b6ff-53c81d374e2f/id-preview-8b73957b--9ce7665a-fbc3-4348-8f3d-fa23193575a6.lovable.app-1782496370460.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6fa631f6-2e37-4575-b6ff-53c81d374e2f/id-preview-8b73957b--9ce7665a-fbc3-4348-8f3d-fa23193575a6.lovable.app-1782496370460.png" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4c49cd82-e01b-4e1d-97fa-69b6355773ef" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4c49cd82-e01b-4e1d-97fa-69b6355773ef" },
     ],
     links: [
       {
