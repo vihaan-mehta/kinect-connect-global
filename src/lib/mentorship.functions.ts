@@ -47,22 +47,26 @@ export const listMentors = createServerFn({ method: "GET" }).handler(async (): P
 
 export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
-  const [teamsRes, requestsRes] = await Promise.all([
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [teamsRes, totalRes, fulfilledRes] = await Promise.all([
     supabase
       .from("public_network_teams")
       .select("interested_mentorship, available_to_mentor"),
-    supabase.from("mentorship_requests").select("status"),
+    supabaseAdmin.from("mentorship_requests").select("id", { count: "exact", head: true }),
+    supabaseAdmin
+      .from("mentorship_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "fulfilled"),
   ]);
   const teams = teamsRes.data ?? [];
-  // mentorship_requests has admin-only SELECT, anon won't get rows; treat as 0 fallback.
-  const reqs = requestsRes.data ?? [];
   return {
     seeking: teams.filter((t) => t.interested_mentorship).length,
     mentors: teams.filter((t) => t.available_to_mentor).length,
-    requests: reqs.length,
-    fulfilled: reqs.filter((r) => r.status === "fulfilled").length,
+    requests: totalRes.count ?? 0,
+    fulfilled: fulfilledRes.count ?? 0,
   };
 });
+
 
 const RequestSchema = z.object({
   email: z.string().email().toLowerCase(),
