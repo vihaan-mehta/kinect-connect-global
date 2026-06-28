@@ -323,5 +323,13 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     </div>
   );
 }
+function PublicStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 text-3xl font-bold tracking-tight text-gradient">{value}</div>
+    </div>
+  );
+}
 // Silence unused import in dev.
 void notFound;
