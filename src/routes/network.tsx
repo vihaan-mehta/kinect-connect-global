@@ -91,8 +91,9 @@ function NetworkPage() {
     <>
       <Section>
         <SectionHeader
+          as="h1"
           eyebrow="Our Network"
-          title="A growing global network of FTC teams."
+          title="A growing global network of FTC teams"
           description="Discover teams across continents, see what they're working on, and find collaborators for your next season."
         />
 
