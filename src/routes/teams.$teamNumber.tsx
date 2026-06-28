@@ -128,6 +128,14 @@ function PublicProfilePage() {
         </div>
       </Section>
 
+      <Section className="border-b border-border/60">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <PublicStat label="Outreach person-hours" value={totalPersonHours.toLocaleString()} />
+          <PublicStat label="People reached" value={totalPeopleReached.toLocaleString()} />
+          <PublicStat label="Events hosted" value={String(eventsHosted.length)} />
+        </dl>
+      </Section>
+
       <Section>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
