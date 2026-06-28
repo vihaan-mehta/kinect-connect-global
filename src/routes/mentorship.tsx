@@ -442,6 +442,26 @@ function MentorInbox({ email }: { email: string }) {
           })}
         </ul>
       )}
+      <Dialog open={fulfillFor !== null} onOpenChange={(o) => { if (!o) { setFulfillFor(null); setFulfillHours(""); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log mentorship hours</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            How many hours did your team spend helping with this request? This counts toward the network's mentorship hours statistic. You can leave it blank if you'd rather not say.
+          </p>
+          <Input
+            type="number" min={0} step="0.5" placeholder="e.g. 2.5"
+            value={fulfillHours} onChange={(e) => setFulfillHours(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => { setFulfillFor(null); setFulfillHours(""); }}>Cancel</Button>
+            <Button onClick={confirmFulfill} disabled={busyId === fulfillFor}>
+              <CheckCircle2 className="mr-1 h-4 w-4" /> Mark fulfilled
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Section>
   );
 }
