@@ -182,7 +182,7 @@ function DashboardTab({ email, team }: { email: string; team: NonNullable<Return
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Stat label="Outreach events" value={String((outreach?.entries ?? []).length)} />
       <Stat label="Outreach hours" value={String(totalHours)} />
-      <Stat label="People reached" value={String(totalParticipants)} />
+      <Stat label="People reached" value={String(totalReached)} />
       <Stat label="Active initiatives" value={String((inits?.entries ?? []).filter((i) => i.status !== "Completed").length)} />
       <Stat label="Events hosted" value={String(myEvents.filter((e) => e.status === "approved").length)} />
       <Stat label="Pending events" value={String(myEvents.filter((e) => e.status === "pending").length)} />
