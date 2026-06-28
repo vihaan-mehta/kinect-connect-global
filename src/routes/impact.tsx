@@ -17,12 +17,17 @@ export const Route = createFileRoute("/impact")({
       {
         name: "description",
         content:
-          "See the live impact of the Kinect network as FTC teams join from around the world.",
+          "Live view of the Kinect network: countries connected, FTC teams joined, students reached, and mentorship hours given.",
       },
       { property: "og:title", content: "Our Impact — Kinect" },
-      { property: "og:url", content: "/impact" },
+      {
+        property: "og:description",
+        content:
+          "Live view of the Kinect network: countries connected, FTC teams joined, students reached, and mentorship hours given.",
+      },
+      { property: "og:url", content: "https://kinect-global.com/impact" },
     ],
-    links: [{ rel: "canonical", href: "/impact" }],
+    links: [{ rel: "canonical", href: "https://kinect-global.com/impact" }],
   }),
   component: ImpactPage,
 });
