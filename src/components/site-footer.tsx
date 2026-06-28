@@ -24,8 +24,8 @@ export function SiteFooter() {
             </p>
             <div className="mt-6 flex gap-2">
               {[
-                { href: "https://instagram.com", Icon: Instagram, label: "Instagram" },
-                { href: "https://youtube.com", Icon: Youtube, label: "YouTube" },
+                { href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" },
+                { href: "https://www.youtube.com/@ftc.kinetiq", Icon: Youtube, label: "YouTube" },
                 { href: "https://discord.com", Icon: DiscordIcon, label: "Discord" },
                 { href: "https://github.com", Icon: Github, label: "GitHub" },
               ].map(({ href, Icon, label }) => (
@@ -43,17 +43,23 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <FooterCol title="About" links={[
-            { to: "/about", label: "What is Kinect" },
-            { to: "/about", label: "Mission" },
-            { to: "/impact", label: "Our Impact" },
-          ]} />
-          <FooterCol title="Get Involved" links={[
-            { to: "/join", label: "Join Kinect" },
-            { to: "/network", label: "Our Network" },
-            { to: "/mentorship", label: "Request a Mentor" },
-            { to: "/events", label: "Events" },
-          ]} />
+          <FooterCol
+            title="About"
+            links={[
+              { to: "/about", label: "What is Kinect" },
+              { to: "/about", label: "Mission" },
+              { to: "/impact", label: "Our Impact" },
+            ]}
+          />
+          <FooterCol
+            title="Get Involved"
+            links={[
+              { to: "/join", label: "Join Kinect" },
+              { to: "/network", label: "Our Network" },
+              { to: "/mentorship", label: "Request a Mentor" },
+              { to: "/events", label: "Events" },
+            ]}
+          />
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-8 text-xs text-muted-foreground sm:flex-row">
@@ -65,23 +71,14 @@ export function SiteFooter() {
   );
 }
 
-function FooterCol({
-  title,
-  links,
-}: {
-  title: string;
-  links: { to: string; label: string }[];
-}) {
+function FooterCol({ title, links }: { title: string; links: { to: string; label: string }[] }) {
   return (
     <div>
       <h4 className="text-sm font-semibold tracking-wide text-foreground">{title}</h4>
       <ul className="mt-4 space-y-2">
         {links.map((l, i) => (
           <li key={i}>
-            <Link
-              to={l.to}
-              className="text-sm text-muted-foreground transition-colors hover:text-primary"
-            >
+            <Link to={l.to} className="text-sm text-muted-foreground transition-colors hover:text-primary">
               {l.label}
             </Link>
           </li>
