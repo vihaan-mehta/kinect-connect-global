@@ -342,7 +342,7 @@ function OutreachDialog({
             <Field label="Location"><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="People reached"><Input type="number" min={0} value={form.people_reached ?? ""} onChange={(e) => setForm({ ...form, people_reached: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
-              <Field label="Hours"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
+              <Field label="Hours per participant"><Input type="number" min={0} step="0.5" value={form.hours ?? ""} onChange={(e) => setForm({ ...form, hours: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
             </div>
             <Field label="Team participants (members involved)"><Input type="number" min={0} value={form.participants ?? ""} onChange={(e) => setForm({ ...form, participants: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
           </div>
