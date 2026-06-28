@@ -842,13 +842,13 @@ function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
       const d = new Date(e.outreach_date);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       months[key] ??= { month: key, hours: 0, participants: 0, events: 0 };
-      months[key].hours += e.hours ?? 0;
+      months[key].hours += (e.hours ?? 0) * (e.participants ?? 0);
       months[key].participants += e.participants ?? 0;
       months[key].events += 1;
       const c = e.outreach_type || "Other";
       cats[c] ??= { category: c, events: 0, hours: 0 };
       cats[c].events += 1;
-      cats[c].hours += e.hours ?? 0;
+      cats[c].hours += (e.hours ?? 0) * (e.participants ?? 0);
     }
     return {
       byMonth: Object.values(months).sort((a, b) => a.month.localeCompare(b.month)),
