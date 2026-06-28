@@ -114,6 +114,38 @@ export const listTeamRequests = createServerFn({ method: "GET" })
     return rows ?? [];
   });
 
+export const cancelMentorshipRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ email: z.string().email().toLowerCase(), id: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("id, email, status, fulfilled_by_team_id, topics, team_number, team_name")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!existing) return { ok: false as const, error: "Request not found." };
+    if (existing.email !== data.email) return { ok: false as const, error: "You can only remove your own requests." };
+    if (existing.status === "fulfilled") return { ok: false as const, error: "Fulfilled requests can't be removed." };
+
+    const { error } = await supabaseAdmin.from("mentorship_requests").delete().eq("id", data.id);
+    if (error) return { ok: false as const, error: error.message };
+
+    // Notify mentor if one had claimed it
+    if (existing.fulfilled_by_team_id) {
+      const topicsText = existing.topics?.length ? existing.topics.join(", ") : "mentorship";
+      await supabaseAdmin.from("team_notifications").insert({
+        team_id: existing.fulfilled_by_team_id,
+        kind: "mentorship_withdrawn",
+        title: `Team ${existing.team_number ?? ""} ${existing.team_name ?? ""}`.trim() + " withdrew their request",
+        body: `The request for ${topicsText} was removed by the requesting team. No further action needed.`,
+        link: "/mentorship",
+      });
+    }
+    return { ok: true as const };
+  });
+
 // Admin
 export const adminListRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
