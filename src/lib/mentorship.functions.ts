@@ -232,9 +232,10 @@ export const listMentorInbox = createServerFn({ method: "GET" })
     const { data: rows } = await supabaseAdmin
       .from("mentorship_requests")
       .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at, hours_spent")
-      .or(`status.eq.open,fulfilled_by_team_id.eq.${mentor.id}`)
+      .or(`status.eq.open,and(fulfilled_by_team_id.eq.${mentor.id},status.neq.fulfilled)`)
       .order("created_at", { ascending: false });
     return { allowed: true, requests: (rows ?? []) as MentorInboxRequest[] };
+
   });
 
 export const claimMentorshipRequest = createServerFn({ method: "POST" })
