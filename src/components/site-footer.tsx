@@ -19,9 +19,7 @@ export function SiteFooter() {
               </div>
               <span className="font-display text-lg font-bold">Kinect</span>
             </div>
-            <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-              Building a stronger FTC community through collaboration, innovation, and connection.
-            </p>
+            <p className="mt-4 max-w-sm text-sm text-muted-foreground">Building a connected FTC community.</p>
             <div className="mt-6 flex gap-2">
               {[{ href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" }].map(
                 ({ href, Icon, label }) => (
@@ -61,7 +59,6 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-8 text-xs text-muted-foreground sm:flex-row">
           <span>© {new Date().getFullYear()} Kinect. Founded by FTC Team KinetIQ.</span>
-          <span>Made by students, for students.</span>
         </div>
       </div>
     </footer>
