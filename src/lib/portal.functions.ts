@@ -513,8 +513,8 @@ export const getPublicTeam = createServerFn({ method: "GET" })
       sb.from("team_outreach")
         .select("*")
         .eq("team_id", teamId)
-        .eq("is_public", true)
         .order("outreach_date", { ascending: false }),
+
     ]);
 
     // events team attended (via registrations)
