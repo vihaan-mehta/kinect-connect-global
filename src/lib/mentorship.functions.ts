@@ -116,9 +116,11 @@ export const listTeamRequests = createServerFn({ method: "GET" })
       .from("mentorship_requests")
       .select("id, topics, message, status, created_at")
       .eq("email", data.email)
+      .neq("status", "fulfilled")
       .order("created_at", { ascending: false });
     return rows ?? [];
   });
+
 
 export const cancelMentorshipRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
