@@ -95,9 +95,10 @@ function PublicProfilePage() {
     );
   }
 
-  const { team, eventsHosted, eventsAttended, initiatives, outreach, signed } = data;
-  const totalPersonHours = outreach.reduce((a, o) => a + (o.hours ?? 0) * (o.participants ?? 0), 0);
-  const totalPeopleReached = outreach.reduce((a, o) => a + (o.people_reached ?? 0), 0);
+  const { team, eventsHosted, eventsAttended, initiatives, outreach, outreachTotals, signed } = data;
+  const totalPersonHours = outreachTotals?.personHours ?? 0;
+  const totalPeopleReached = outreachTotals?.peopleReached ?? 0;
+
   const recent = [
     ...eventsHosted.slice(0, 5).map((e) => ({
       kind: "Hosted", title: e.title, date: e.event_date, link: `/events`,
