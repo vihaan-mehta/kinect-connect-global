@@ -26,8 +26,6 @@ export function SiteFooter() {
               {[
                 { href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" },
                 { href: "https://www.youtube.com/@ftc.kinetiq", Icon: Youtube, label: "YouTube" },
-                { href: "https://discord.com", Icon: DiscordIcon, label: "Discord" },
-                { href: "https://github.com", Icon: Github, label: "GitHub" },
               ].map(({ href, Icon, label }) => (
                 <a
                   key={label}
