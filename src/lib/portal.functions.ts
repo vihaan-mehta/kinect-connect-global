@@ -531,7 +531,14 @@ export const getPublicTeam = createServerFn({ method: "GET" })
     }
 
     const initiatives = (initiativesRes.data ?? []) as unknown as Initiative[];
-    const outreach = (outreachRes.data ?? []) as unknown as OutreachEntry[];
+    const allOutreach = (outreachRes.data ?? []) as unknown as OutreachEntry[];
+    const outreach = allOutreach.filter((o) => o.is_public);
+
+    const outreachTotals = {
+      personHours: allOutreach.reduce((a, o) => a + (o.hours ?? 0) * (o.participants ?? 0), 0),
+      peopleReached: allOutreach.reduce((a, o) => a + (o.people_reached ?? 0), 0),
+      entries: allOutreach.length,
+    };
 
     const photoPaths = [
       ...initiatives.flatMap((i) => i.photos),
@@ -545,9 +552,11 @@ export const getPublicTeam = createServerFn({ method: "GET" })
       eventsAttended: attendedEvents,
       initiatives,
       outreach,
+      outreachTotals,
       signed,
     };
   });
+
 
 // ============ Admin: Event approval workflow ============
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
