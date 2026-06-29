@@ -25,7 +25,7 @@ export function SiteFooter() {
             <div className="mt-6 flex gap-2">
               {[
                 { href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" },
-                { href: "https://www.youtube.com/@ftc.kinetiq", Icon: Youtube, label: "YouTube" },
+},
               ].map(({ href, Icon, label }) => (
                 <a
                   key={label}
