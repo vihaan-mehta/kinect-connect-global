@@ -23,21 +23,20 @@ export function SiteFooter() {
               Building a stronger FTC community through collaboration, innovation, and connection.
             </p>
             <div className="mt-6 flex gap-2">
-              {[
-                { href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" },
-},
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:text-primary"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
+              {[{ href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" }].map(
+                ({ href, Icon, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:text-primary"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ),
+              )}
             </div>
           </div>
 
