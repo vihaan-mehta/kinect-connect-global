@@ -42,13 +42,13 @@ function SignInPrompt() {
   return (
     <Section>
       <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 text-center">
-        <h1 className="font-display text-2xl font-bold">Sign in to your team</h1>
+        <h1 className="font-display text-2xl font-bold">Please verify your team email to access this area.</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Use the email you registered with Kinect to access your portal.
+          We'll send a one-click magic link to the email you registered with Kinect.
         </p>
         <div className="mt-5 flex flex-col gap-2">
           <Button asChild className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
-            <Link to="/signin">Sign in</Link>
+            <Link to="/signin" search={{ redirect: "/dashboard", verify: "1" }}>Verify email</Link>
           </Button>
           <Button asChild variant="outline" className="w-full">
             <Link to="/join">Register a new team</Link>
