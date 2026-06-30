@@ -584,6 +584,41 @@ export type Database = {
       }
     }
     Functions: {
+      get_team_profile_by_email: {
+        Args: { p_email: string }
+        Returns: {
+          available_to_mentor: boolean
+          bio: string | null
+          city: string | null
+          contact_name: string | null
+          country: string
+          created_at: string
+          discord: string | null
+          email: string
+          expertise: string[]
+          ftc_region: string | null
+          id: string
+          interested_mentorship: boolean
+          interested_workshops: boolean
+          interests: string[]
+          latitude: number | null
+          longitude: number | null
+          organization: string | null
+          seeking_help: string[]
+          show_contact_publicly: boolean
+          status: string
+          team_name: string
+          team_number: string
+          team_size: number | null
+          website: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "kinect_applications"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
