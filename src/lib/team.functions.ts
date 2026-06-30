@@ -98,17 +98,14 @@ const PUBLIC_COLUMNS =
 export const getTeamByEmail = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
   .handler(async ({ data }): Promise<TeamProfile | null> => {
-    // Use the admin client: the base table's public SELECT policy was removed
-    // for security, so anon reads return nothing. This server fn is scoped to
-    // a single email (the signed-in team) and only returns that team's row.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin
-      .from("kinect_applications")
-      .select(PUBLIC_COLUMNS)
-      .eq("email", data.email)
-      .eq("status", "approved")
-      .maybeSingle();
-    return (row as TeamProfile | null) ?? null;
+    // Use a SECURITY DEFINER RPC so anon can fetch a single approved team
+    // by email without needing the service-role key at runtime.
+    const supabase = publicClient();
+    const { data: row, error } = await supabase.rpc("get_team_profile_by_email", {
+      p_email: data.email,
+    });
+    if (error || !row) return null;
+    return row as unknown as TeamProfile;
   });
 
 const ProfilePatch = z.object({
