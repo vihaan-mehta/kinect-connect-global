@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/section";
 import { lookupFtcTeam, submitApplication } from "@/lib/applications.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
-import { saveTeamEmail } from "@/hooks/use-team";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -175,7 +175,12 @@ function JoinPage() {
       if (!res.ok) {
         setError(res.error);
       } else {
-        saveTeamEmail(form.email);
+        const redirectTo =
+          typeof window !== "undefined" ? `${window.location.origin}/dashboard` : undefined;
+        await supabase.auth.signInWithOtp({
+          email: form.email.toLowerCase(),
+          options: { emailRedirectTo: redirectTo, shouldCreateUser: true },
+        });
         setSubmitted(form);
         setForm(empty);
       }
@@ -237,7 +242,11 @@ function JoinPage() {
                   </motion.div>
 
                   <h3 className="mt-6 text-2xl font-bold">Welcome to Kinect!</h3>
-                  <p className="mt-2 text-muted-foreground">Your team has been added to our global network.</p>
+                  <p className="mt-2 text-muted-foreground">
+                    Your team has been added to our global network. Check{" "}
+                    <span className="font-medium text-foreground">{submitted.email}</span> for a magic
+                    sign-in link to access your team dashboard.
+                  </p>
 
                   <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
                     <Row label="Team" value={`#${submitted.team_number} ${submitted.team_name}`} />

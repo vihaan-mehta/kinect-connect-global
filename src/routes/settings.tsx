@@ -31,7 +31,7 @@ function SettingsPage() {
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (hydrated && !email) navigate({ to: "/signin", search: { redirect: "/settings" } });
+    if (hydrated && !email) navigate({ to: "/signin", search: { redirect: "/settings", verify: "1" } });
   }, [email, hydrated, navigate]);
 
   const initial = useMemo(() => ({

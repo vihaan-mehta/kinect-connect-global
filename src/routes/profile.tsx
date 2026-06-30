@@ -13,7 +13,7 @@ function ProfileRedirect() {
   const navigate = useNavigate();
   useEffect(() => {
     if (!hydrated) return;
-    if (!email) { navigate({ to: "/signin", search: { redirect: "/profile" } }); return; }
+    if (!email) { navigate({ to: "/signin", search: { redirect: "/profile", verify: "1" } }); return; }
     if (isLoading) return;
     if (team) navigate({ to: "/teams/$teamNumber", params: { teamNumber: team.team_number }, replace: true });
   }, [hydrated, email, team, isLoading, navigate]);
