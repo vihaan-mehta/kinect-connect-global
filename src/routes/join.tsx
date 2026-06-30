@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/section";
 import { lookupFtcTeam, submitApplication } from "@/lib/applications.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
-import { saveTeamEmail } from "@/hooks/use-team";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -175,7 +175,12 @@ function JoinPage() {
       if (!res.ok) {
         setError(res.error);
       } else {
-        saveTeamEmail(form.email);
+        const redirectTo =
+          typeof window !== "undefined" ? `${window.location.origin}/dashboard` : undefined;
+        await supabase.auth.signInWithOtp({
+          email: form.email.toLowerCase(),
+          options: { emailRedirectTo: redirectTo, shouldCreateUser: true },
+        });
         setSubmitted(form);
         setForm(empty);
       }
