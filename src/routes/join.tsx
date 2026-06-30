@@ -242,7 +242,11 @@ function JoinPage() {
                   </motion.div>
 
                   <h3 className="mt-6 text-2xl font-bold">Welcome to Kinect!</h3>
-                  <p className="mt-2 text-muted-foreground">Your team has been added to our global network.</p>
+                  <p className="mt-2 text-muted-foreground">
+                    Your team has been added to our global network. Check{" "}
+                    <span className="font-medium text-foreground">{submitted.email}</span> for a magic
+                    sign-in link to access your team dashboard.
+                  </p>
 
                   <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
                     <Row label="Team" value={`#${submitted.team_number} ${submitted.team_name}`} />
