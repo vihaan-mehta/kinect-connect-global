@@ -28,7 +28,7 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: S
           <Link href={`mailto:${recipient}`} style={link}>
             {recipient}
           </Link>
-          ) by clicking the button below:
+          ) so you can get started by clicking the button below:
         </Text>
         <Button style={button} href={confirmationUrl}>
           Verify Email
@@ -41,7 +41,7 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: S
 
 export default SignupEmail;
 
-const main = { backgroundColor: "#ffffff", fontFamily: "Arial, sans-serif" };
+const main = { backgroundColor: "#ffffff", fontFamily: "Geist, Arial, sans-serif" };
 const container = { padding: "20px 25px" };
 const h1 = {
   fontSize: "22px",
