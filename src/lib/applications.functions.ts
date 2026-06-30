@@ -1,19 +1,103 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { Buffer } from "node:buffer";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 function publicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
+}
+
+const STATE_MAP: Record<string, string> = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  FL: "Florida",
+  GA: "Georgia",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New Hampshire",
+  NJ: "New Jersey",
+  NM: "New Mexico",
+  NY: "New York",
+  NC: "North Carolina",
+  ND: "North Dakota",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  RI: "Rhode Island",
+  SC: "South Carolina",
+  SD: "South Dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West Virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+  DC: "District of Columbia",
+};
+
+const COUNTRY_MAP: Record<string, string> = {
+  USA: "United States",
+  US: "United States",
+  "United States of America": "United States",
+  "United States": "United States",
+  CAN: "Canada",
+  CA: "Canada",
+  ROU: "Romania",
+  RO: "Romania",
+  Romania: "Romania",
+};
+
+function normalizeCountry(value: unknown): string {
+  const raw = String(value ?? "").trim();
+  return COUNTRY_MAP[raw] || raw;
+}
+
+function normalizeRegion(value: unknown): string {
+  const raw = String(value ?? "").trim();
+  return STATE_MAP[raw] || raw;
+}
+
+function pickString(obj: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = obj[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "number") return String(value);
+  }
+  return "";
 }
 
 const ApplicationSchema = z.object({
-  team_number: z.string().trim().min(1).max(20),
+  team_number: z.string().trim().regex(/^\d+$/, "Team number must be numeric.").max(20),
   team_name: z.string().trim().min(1).max(100),
   country: z.string().trim().min(1).max(60),
   city: z.string().trim().min(1).max(80),
@@ -31,6 +115,124 @@ const ApplicationSchema = z.object({
   team_size: z.number().int().min(1).max(500).nullable().optional(),
 });
 
+const FtcLookupSchema = z.object({
+  team_number: z.string().trim().regex(/^\d+$/, "Team number must be numeric."),
+});
+
+export type FtcTeamLookupResult =
+  | {
+      ok: true;
+      team: {
+        team_number: string;
+        team_name: string;
+        organization: string;
+        city: string;
+        country: string;
+        ftc_region: string;
+      };
+    }
+  | {
+      ok: false;
+      error: string;
+    };
+
+export const lookupFtcTeam = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => FtcLookupSchema.parse(data))
+  .handler(async ({ data }): Promise<FtcTeamLookupResult> => {
+    const username = process.env.FTC_API_USERNAME;
+    const apiKey = process.env.FTC_API_KEY;
+
+    if (!username || !apiKey) {
+      return { ok: false, error: "FTC API credentials are not configured." };
+    }
+
+    const auth = Buffer.from(`${username}:${apiKey}`).toString("base64");
+
+    try {
+      let scoutName = "";
+      let scoutCity = "";
+      let scoutRegion = "";
+      let scoutCountry = "";
+
+      try {
+        const scoutRes = await fetch(`https://api.ftcscout.org/rest/v1/teams/${data.team_number}`);
+        if (scoutRes.ok) {
+          const scout = await scoutRes.json();
+          scoutName = String(scout?.name ?? "").trim();
+          scoutCity = String(scout?.city ?? "").trim();
+          scoutRegion = String(scout?.state ?? scout?.region ?? "").trim();
+          scoutCountry = String(scout?.country ?? "").trim();
+        }
+      } catch {
+        // FTC Scout fallback failed, continue with official API.
+      }
+
+      const currentYear = new Date().getFullYear();
+      const seasonsToTry = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3];
+
+      for (const season of seasonsToTry) {
+        const url = `https://ftc-api.firstinspires.org/v2.0/${season}/teams?teamNumber=${encodeURIComponent(
+          data.team_number,
+        )}`;
+
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Basic ${auth}`,
+            Accept: "application/json",
+          },
+        });
+
+        if (!response.ok) continue;
+
+        const json = await response.json();
+        const team = json?.teams?.[0] as Record<string, unknown> | undefined;
+        if (!team) continue;
+
+        const teamNumber = pickString(team, ["teamNumber", "number"]) || data.team_number;
+
+        const officialNameShort = pickString(team, ["nameShort", "nickname", "teamName", "name"]);
+        const officialNameFull = pickString(team, ["nameFull"]);
+        const officialOrg = pickString(team, ["schoolName", "organization", "affiliation"]);
+
+        const organization = officialOrg || officialNameFull || "";
+        const teamName =
+          scoutName ||
+          officialNameShort ||
+          (officialNameFull && officialNameFull !== organization ? officialNameFull : "") ||
+          `FTC Team ${teamNumber}`;
+
+        const city = scoutCity || pickString(team, ["city", "homeCity"]);
+
+        const rawCountry = scoutCountry || pickString(team, ["country", "countryCode"]) || "";
+
+        const normalizedCountry = normalizeCountry(rawCountry);
+
+        const officialRegion = scoutRegion || pickString(team, ["stateProv", "state", "province", "region"]);
+
+        const normalizedRegion =
+          normalizedCountry && normalizedCountry !== "United States" && normalizedCountry !== "Canada"
+            ? normalizedCountry
+            : normalizeRegion(officialRegion || normalizedCountry || "Other");
+
+        return {
+          ok: true,
+          team: {
+            team_number: teamNumber,
+            team_name: teamName,
+            organization,
+            city,
+            country: normalizedCountry || "Other",
+            ftc_region: normalizedRegion || "Other",
+          },
+        };
+      }
+
+      return { ok: false, error: "No FTC team was found with that number." };
+    } catch {
+      return { ok: false, error: "FTC team lookup failed. Please try again." };
+    }
+  });
+
 type GeoResult = {
   latitude: number;
   longitude: number;
@@ -41,11 +243,12 @@ type GeoResult = {
 };
 
 function normalize(s: string | undefined | null): string {
-  return (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return (s ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
-// Strip common prefixes like "FTC ", "USA - ", state qualifiers, etc., and
-// pull tokens we can match against admin1/admin2 names returned by the geocoder.
 function regionTokens(region: string): string[] {
   const cleaned = region
     .replace(/\bftc\b/gi, "")
@@ -69,8 +272,14 @@ function scoreResult(r: GeoResult, country: string, region: string): number {
     score += 8;
   } else {
     for (const tok of regionTokens(region)) {
-      if (admin1 && admin1.includes(tok)) { score += 5; break; }
-      if (admin2 && admin2.includes(tok)) { score += 3; break; }
+      if (admin1 && admin1.includes(tok)) {
+        score += 5;
+        break;
+      }
+      if (admin2 && admin2.includes(tok)) {
+        score += 3;
+        break;
+      }
     }
   }
   return score;
@@ -82,7 +291,9 @@ async function geocode(
   region: string,
 ): Promise<{ lat: number | null; lon: number | null }> {
   try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+      city,
+    )}&count=10&language=en&format=json`;
     const r = await fetch(url);
     if (!r.ok) return { lat: null, lon: null };
     const j: { results?: GeoResult[] } = await r.json();
@@ -101,9 +312,6 @@ async function geocode(
 export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => ApplicationSchema.parse(data))
   .handler(async ({ data }) => {
-    // Use the admin client so we can auto-approve server-side. The public
-    // RLS policy on kinect_applications only permits inserts with
-    // status='pending' to prevent anonymous self-approval.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const geo = await geocode(data.city, data.country, data.ftc_region);
 
@@ -128,16 +336,18 @@ export const submitApplication = createServerFn({ method: "POST" })
       longitude: geo.lon,
       status: "approved" as const,
     };
+
     const { error } = await supabaseAdmin.from("kinect_applications").insert(row);
+
     if (error) {
       if ((error as { code?: string }).code === "23505") {
         return { ok: false as const, error: "An application with this email has already been submitted." };
       }
       return { ok: false as const, error: error.message };
     }
+
     return { ok: true as const };
   });
-
 
 export type NetworkTeam = {
   id: string;
@@ -157,9 +367,13 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Pr
   const supabase = publicClient();
   const { data, error } = await supabase
     .from("public_network_teams")
-    .select("id, team_number, team_name, country, city, ftc_region, interests, expertise, latitude, longitude, created_at")
+    .select(
+      "id, team_number, team_name, country, city, ftc_region, interests, expertise, latitude, longitude, created_at",
+    )
     .order("created_at", { ascending: false });
+
   if (error) throw new Error(error.message);
+
   return (data ?? []).map((r) => ({
     id: r.id as string,
     team_number: r.team_number ?? "",
@@ -177,24 +391,19 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async (): Pr
 
 export const getSiteStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
+
   const [statsRes, teamsRes] = await Promise.all([
-    supabase
-      .from("site_stats")
-      .select("workshops_hosted, students_impacted")
-      .eq("id", 1)
-      .maybeSingle(),
-    supabase
-      .from("public_network_teams")
-      .select("country, team_size"),
+    supabase.from("site_stats").select("workshops_hosted, students_impacted").eq("id", 1).maybeSingle(),
+    supabase.from("public_network_teams").select("country, team_size"),
   ]);
+
   const teams = teamsRes.data ?? [];
-  const countries = new Set(
-    teams.map((t) => (t.country ?? "").trim().toLowerCase()).filter(Boolean),
-  );
+  const countries = new Set(teams.map((t) => (t.country ?? "").trim().toLowerCase()).filter(Boolean));
   const studentsFromTeams = teams.reduce(
     (sum, t) => sum + (typeof t.team_size === "number" && t.team_size > 0 ? t.team_size : 0),
     0,
   );
+
   return {
     teams_connected: teams.length,
     countries_connected: countries.size,
@@ -202,8 +411,6 @@ export const getSiteStats = createServerFn({ method: "GET" }).handler(async () =
     students_impacted: studentsFromTeams || (statsRes.data?.students_impacted ?? 0),
   };
 });
-
-// ----- admin -----
 
 async function assertAdmin(ctx: { supabase: ReturnType<typeof publicClient>; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", {
@@ -250,10 +457,7 @@ export const adminUpdateApplication = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => UpdateSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase
-      .from("kinect_applications")
-      .update(data.patch)
-      .eq("id", data.id);
+    const { error } = await context.supabase.from("kinect_applications").update(data.patch).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -263,10 +467,7 @@ export const adminDeleteApplication = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase
-      .from("kinect_applications")
-      .delete()
-      .eq("id", data.id);
+    const { error } = await context.supabase.from("kinect_applications").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

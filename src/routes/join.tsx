@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, LayoutDashboard } from "lucide-react";
+import { Check, LayoutDashboard, Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,9 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/section";
-import { submitApplication } from "@/lib/applications.functions";
+import { lookupFtcTeam, submitApplication } from "@/lib/applications.functions";
 import { FTC_REGIONS } from "@/lib/ftc-regions";
-import { COUNTRIES } from "@/lib/countries";
 import { saveTeamEmail } from "@/hooks/use-team";
 
 export const Route = createFileRoute("/join")({
@@ -31,7 +30,16 @@ export const Route = createFileRoute("/join")({
 });
 
 const INTERESTS = ["Networking", "Collaboration", "Outreach", "Workshops", "Mentorship", "Events"];
-const EXPERTISE = ["CAD & Design", "Programming", "Hardware", "Outreach", "Strategy", "Business", "Vision", "Autonomous"];
+const EXPERTISE = [
+  "CAD & Design",
+  "Programming",
+  "Hardware",
+  "Outreach",
+  "Strategy",
+  "Business",
+  "Vision",
+  "Autonomous",
+];
 
 type Submission = {
   team_number: string;
@@ -53,42 +61,117 @@ type Submission = {
 };
 
 const empty: Submission = {
-  team_number: "", team_name: "", country: "", city: "", ftc_region: "",
-  contact_name: "", email: "", organization: "", website: "", discord: "",
-  interests: [], expertise: [], seeking_help: [],
-  interested_mentorship: false, interested_workshops: false,
+  team_number: "",
+  team_name: "",
+  country: "",
+  city: "",
+  ftc_region: "",
+  contact_name: "",
+  email: "",
+  organization: "",
+  website: "",
+  discord: "",
+  interests: [],
+  expertise: [],
+  seeking_help: [],
+  interested_mentorship: false,
+  interested_workshops: false,
   team_size: "",
 };
 
 function JoinPage() {
   const submit = useServerFn(submitApplication);
+  const lookup = useServerFn(lookupFtcTeam);
+
   const [submitted, setSubmitted] = useState<Submission | null>(null);
   const [form, setForm] = useState<Submission>(empty);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState<string | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const set = <K extends keyof Submission>(k: K, v: Submission[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const toggleArr = (k: "interests" | "expertise" | "seeking_help", v: string) =>
-    setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }));
+  const set = <K extends keyof Submission>(k: K, v: Submission[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  const toggleArr = (k: "interests" | "expertise" | "seeking_help", v: string) => {
+    setForm((f) => ({
+      ...f,
+      [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v],
+    }));
+  };
+
+  const onLookupTeam = async () => {
+    setError(null);
+    setLookupError(null);
+    setLookupMessage(null);
+
+    const teamNumber = form.team_number.trim();
+
+    if (!/^\d+$/.test(teamNumber)) {
+      setLookupError("Please enter a valid numeric FTC team number.");
+      return;
+    }
+
+    setLookupLoading(true);
+
+    try {
+      const res = await lookup({ data: { team_number: teamNumber } });
+
+      if (!res.ok) {
+        setLookupError(res.error);
+        return;
+      }
+
+      setForm((current) => ({
+        ...current,
+        team_number: res.team.team_number || current.team_number,
+        team_name: res.team.team_name || current.team_name,
+        organization: res.team.organization || current.organization,
+        city: res.team.city || current.city,
+        country: res.team.country || current.country,
+        ftc_region: res.team.ftc_region || current.ftc_region,
+      }));
+
+      setLookupMessage("Team found. Please review the details before submitting.");
+    } catch {
+      setLookupError("FTC team lookup failed. Please try again.");
+    } finally {
+      setLookupLoading(false);
+    }
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!/^\d+$/.test(form.team_number.trim())) {
+      setError("Please enter a valid numeric FTC team number.");
+      return;
+    }
+
     const required = ["team_number", "team_name", "country", "city", "ftc_region", "contact_name", "email"] as const;
+
     for (const r of required) {
       if (!String(form[r]).trim()) {
         setError("Please fill out every required field.");
         return;
       }
     }
+
     setLoading(true);
+
     try {
       const parsedSize = form.team_size.trim() ? Number.parseInt(form.team_size, 10) : null;
+
       const payload = {
         ...form,
         team_size: parsedSize != null && Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : null,
       };
+
       const res = await submit({ data: payload });
+
       if (!res.ok) {
         setError(res.error);
       } else {
@@ -111,8 +194,7 @@ function JoinPage() {
             Join the Network
           </div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Let's get your team{" "}
-            <span className="text-gradient">connected.</span>
+            Let's get your team <span className="text-gradient">connected.</span>
           </h1>
           <p className="mt-4 text-muted-foreground sm:text-lg">
             Tell us about your team and join a global community of FTC teams building together.
@@ -153,10 +235,10 @@ function JoinPage() {
                   >
                     <Check className="h-8 w-8 text-primary-foreground" strokeWidth={3} />
                   </motion.div>
+
                   <h3 className="mt-6 text-2xl font-bold">Welcome to Kinect!</h3>
-                  <p className="mt-2 text-muted-foreground">
-                    Your team has been added to our global network.
-                  </p>
+                  <p className="mt-2 text-muted-foreground">Your team has been added to our global network.</p>
+
                   <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
                     <Row label="Team" value={`#${submitted.team_number} ${submitted.team_name}`} />
                     <Row label="Location" value={`${submitted.city}, ${submitted.country}`} />
@@ -165,9 +247,12 @@ function JoinPage() {
                     {submitted.team_size && <Row label="Students on Team" value={submitted.team_size} />}
                     {submitted.expertise.length > 0 && <Row label="Expertise" value={submitted.expertise.join(", ")} />}
                   </dl>
+
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                     <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground">
-                      <Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" /> Open Team Dashboard</Link>
+                      <Link to="/dashboard">
+                        <LayoutDashboard className="mr-1 h-4 w-4" /> Open Team Dashboard
+                      </Link>
                     </Button>
                     <Button variant="outline" onClick={() => setSubmitted(null)}>
                       Submit another team
@@ -186,24 +271,49 @@ function JoinPage() {
                   <Fieldset legend="Team">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Team Number" required>
-                        <Input required maxLength={20} placeholder="e.g. 14502"
-                          value={form.team_number} onChange={(e) => set("team_number", e.target.value)} />
+                        <div className="flex gap-2">
+                          <Input
+                            required
+                            maxLength={8}
+                            inputMode="numeric"
+                            placeholder="e.g. 31257"
+                            value={form.team_number}
+                            onChange={(e) => set("team_number", e.target.value.replace(/[^0-9]/g, ""))}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={lookupLoading || !form.team_number.trim()}
+                            onClick={onLookupTeam}
+                          >
+                            <Search className="mr-1 h-4 w-4" />
+                            {lookupLoading ? "Looking…" : "Lookup"}
+                          </Button>
+                        </div>
+                        {lookupMessage && <p className="mt-1 text-xs text-green-600">{lookupMessage}</p>}
+                        {lookupError && <p className="mt-1 text-xs text-destructive">{lookupError}</p>}
                       </Field>
+
                       <Field label="Team Name" required>
-                        <Input required maxLength={100} placeholder="KinetIQ"
-                          value={form.team_name} onChange={(e) => set("team_name", e.target.value)} />
+                        <Input required disabled value={form.team_name} />
                       </Field>
-                      <Field label="Country" required>
-                        <SelectNative value={form.country} onChange={(v) => set("country", v)} required
-                          options={["", ...COUNTRIES].map((c) => ({ value: c, label: c || "Select…" }))} />
-                      </Field>
+                      {lookupError && <p className="mt-1 text-xs text-destructive">{lookupError}</p>}
+
                       <Field label="City / Town" required>
-                        <Input required maxLength={80} placeholder="Boston"
-                          value={form.city} onChange={(e) => set("city", e.target.value)} />
+                        <Input
+                          required
+                          disabled
+                          maxLength={80}
+                          placeholder="Boston"
+                          value={form.city}
+                          onChange={(e) => set("city", e.target.value)}
+                        />
                       </Field>
+
                       <Field label="FTC Region" required>
                         <select
                           required
+                          disabled
                           value={form.ftc_region}
                           onChange={(e) => set("ftc_region", e.target.value)}
                           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -211,15 +321,25 @@ function JoinPage() {
                           <option value="">Select…</option>
                           {FTC_REGIONS.map((g) => (
                             <optgroup key={g.group} label={g.group}>
-                              {g.regions.map((r) => <option key={r} value={r}>{r}</option>)}
+                              {g.regions.map((r) => (
+                                <option key={r} value={r}>
+                                  {r}
+                                </option>
+                              ))}
                             </optgroup>
                           ))}
                         </select>
                       </Field>
+
                       <Field label="Organization (optional)">
-                        <Input maxLength={120} placeholder="School / Club"
-                          value={form.organization} onChange={(e) => set("organization", e.target.value)} />
+                        <Input
+                          maxLength={120}
+                          placeholder="School / Club"
+                          value={form.organization}
+                          onChange={(e) => set("organization", e.target.value)}
+                        />
                       </Field>
+
                       <Field label="Students on Team">
                         <Input
                           type="number"
@@ -237,20 +357,42 @@ function JoinPage() {
                   <Fieldset legend="Contact">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Contact Name" required>
-                        <Input required maxLength={100} placeholder="Captain or lead mentor"
-                          value={form.contact_name} onChange={(e) => set("contact_name", e.target.value)} />
+                        <Input
+                          required
+                          maxLength={100}
+                          placeholder="Captain or lead mentor"
+                          value={form.contact_name}
+                          onChange={(e) => set("contact_name", e.target.value)}
+                        />
                       </Field>
+
                       <Field label="Email" required>
-                        <Input type="email" required maxLength={255} placeholder="captain@team.org"
-                          value={form.email} onChange={(e) => set("email", e.target.value)} />
+                        <Input
+                          type="email"
+                          required
+                          maxLength={255}
+                          placeholder="captain@team.org"
+                          value={form.email}
+                          onChange={(e) => set("email", e.target.value)}
+                        />
                       </Field>
+
                       <Field label="Website (optional)">
-                        <Input maxLength={255} placeholder="https://team.org"
-                          value={form.website} onChange={(e) => set("website", e.target.value)} />
+                        <Input
+                          maxLength={255}
+                          placeholder="https://team.org"
+                          value={form.website}
+                          onChange={(e) => set("website", e.target.value)}
+                        />
                       </Field>
+
                       <Field label="Discord (optional)">
-                        <Input maxLength={80} placeholder="username#0000"
-                          value={form.discord} onChange={(e) => set("discord", e.target.value)} />
+                        <Input
+                          maxLength={80}
+                          placeholder="username#0000"
+                          value={form.discord}
+                          onChange={(e) => set("discord", e.target.value)}
+                        />
                       </Field>
                     </div>
                   </Fieldset>
@@ -260,7 +402,11 @@ function JoinPage() {
                   </Fieldset>
 
                   <Fieldset legend="What your team is seeking help with">
-                    <ChipGroup options={EXPERTISE} value={form.seeking_help} onToggle={(v) => toggleArr("seeking_help", v)} />
+                    <ChipGroup
+                      options={EXPERTISE}
+                      value={form.seeking_help}
+                      onToggle={(v) => toggleArr("seeking_help", v)}
+                    />
                   </Fieldset>
 
                   <Fieldset legend="Interests">
@@ -284,6 +430,7 @@ function JoinPage() {
                   </Fieldset>
 
                   {error && <p className="text-sm text-destructive">{error}</p>}
+
                   <Button
                     type="submit"
                     size="lg"
@@ -292,6 +439,7 @@ function JoinPage() {
                   >
                     {loading ? "Submitting…" : "Join Kinect"}
                   </Button>
+
                   <p className="text-center text-xs text-muted-foreground">
                     By submitting you agree to receive occasional Kinect updates.
                   </p>
@@ -317,30 +465,54 @@ function Fieldset({ legend, children }: { legend: string; children: React.ReactN
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label>{label}{required && <span className="text-destructive"> *</span>}</Label>
+      <Label>
+        {label}
+        {required && <span className="text-destructive"> *</span>}
+      </Label>
       {children}
     </div>
   );
 }
 
 function SelectNative({
-  value, onChange, options, required,
-}: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; required?: boolean }) {
+  value,
+  onChange,
+  options,
+  required,
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  required?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <select
       required={required}
+      disabled={disabled}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
     >
-      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
     </select>
   );
 }
 
 function ChipGroup({
-  options, value, onToggle,
-}: { options: string[]; value: string[]; onToggle: (v: string) => void }) {
+  options,
+  value,
+  onToggle,
+}: {
+  options: string[];
+  value: string[];
+  onToggle: (v: string) => void;
+}) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((i) => {
@@ -373,5 +545,4 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-// Unused helper kept for textarea import resolution; in case future fields need it.
 export const _t = Textarea;
