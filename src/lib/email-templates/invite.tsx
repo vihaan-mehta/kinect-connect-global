@@ -1,77 +1,47 @@
-import * as React from 'react'
-
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from '@react-email/components'
+import * as React from "react";
+import { Body, Button, Container, Head, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { SITE_URL, styles } from "./_shared";
 
 interface InviteEmailProps {
-  siteName: string
-  siteUrl: string
-  confirmationUrl: string
+  siteName: string;
+  siteUrl: string;
+  confirmationUrl: string;
 }
 
-export const InviteEmail = ({
-  siteName,
-  siteUrl,
-  confirmationUrl,
-}: InviteEmailProps) => (
+export const InviteEmail = ({ siteName, confirmationUrl }: InviteEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>You've been invited to join {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>You've been invited</Heading>
-        <Text style={text}>
-          You've been invited to join{' '}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          . Click the button below to accept the invitation and create your
-          account.
-        </Text>
-        <Button style={button} href={confirmationUrl}>
-          Accept Invitation
-        </Button>
-        <Text style={footer}>
-          If you weren't expecting this invitation, you can safely ignore this
-          email.
-        </Text>
+    <Body style={styles.main}>
+      <Container style={styles.container}>
+        <Section style={styles.header}>
+          <Text style={styles.brand}>Kinect</Text>
+          <Text style={styles.brandTag}>Connecting FIRST Tech Challenge teams worldwide</Text>
+        </Section>
+        <Section style={styles.content}>
+          <Heading style={styles.h1}>You've been invited</Heading>
+          <Text style={styles.text}>
+            You've been invited to join{" "}
+            <Link href={SITE_URL} style={styles.link}>
+              <strong>{siteName}</strong>
+            </Link>
+            . Click the button below to accept and set up your team account.
+          </Text>
+          <Button style={styles.button} href={confirmationUrl}>
+            Accept invitation
+          </Button>
+          <Text style={styles.footer}>
+            If you weren't expecting this invitation, you can safely ignore this email.
+          </Text>
+        </Section>
+        <Section style={styles.footerBar}>
+          <Text style={styles.footer}>
+            Kinect · <a href={SITE_URL} style={styles.footerLink}>kinect-global.com</a>
+          </Text>
+        </Section>
       </Container>
     </Body>
   </Html>
-)
+);
 
-export default InviteEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const link = { color: 'inherit', textDecoration: 'underline' }
-const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
-  fontSize: '14px',
-  borderRadius: '8px',
-  padding: '12px 20px',
-  textDecoration: 'none',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+export default InviteEmail;
