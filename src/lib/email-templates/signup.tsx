@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Body, Button, Container, Head, Heading, Html, Link, Preview, Text } from "@react-email/components";
+import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Text } from "@react-email/components";
 
 interface SignupEmailProps {
   siteName: string;
@@ -9,31 +9,38 @@ interface SignupEmailProps {
   confirmationUrl: string;
 }
 
-export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: SignupEmailProps) => (
+export const SignupEmail = ({ siteName, recipient, confirmationUrl }: SignupEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Confirm your email for {siteName}</Preview>
+    <Preview>Confirm your email to activate your {siteName} team account</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Confirm your email</Heading>
+        <Text style={text}>Hi there,</Text>
         <Text style={text}>
-          Thank you so much for signing up for{" "}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          !
-        </Text>
-        <Text style={text}>
-          Please confirm your email address (
-          <Link href={`mailto:${recipient}`} style={link}>
-            {recipient}
-          </Link>
-          ) so you can get started by clicking the button below:
+          Thanks for registering your team with {siteName}. Please confirm that <strong>{recipient}</strong>
+          {" "}is the right address for your team account by clicking the button below.
         </Text>
         <Button style={button} href={confirmationUrl}>
-          Verify Email
+          Confirm email address
         </Button>
-        <Text style={footer}>If you didn't create an account, you can safely ignore this email.</Text>
+        <Text style={smallText}>
+          If the button doesn't work, copy and paste this link into your browser:
+        </Text>
+        <Text style={linkFallback}>{confirmationUrl}</Text>
+        <Hr style={hr} />
+        <Text style={footer}>
+          To make sure Kinect emails always reach your inbox, add
+          <strong> noreply@kinect-global.com </strong>
+          to your contacts.
+        </Text>
+        <Text style={footer}>
+          If you didn't register a team with Kinect, you can safely ignore this email.
+        </Text>
+        <Text style={footer}>
+          Kinect · Connecting FIRST Tech Challenge teams worldwide<br />
+          <a href="https://kinect-global.com" style={footerLink}>kinect-global.com</a>
+        </Text>
       </Container>
     </Body>
   </Html>
@@ -41,27 +48,43 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: S
 
 export default SignupEmail;
 
-const main = { backgroundColor: "#ffffff", fontFamily: "Geist, Arial, sans-serif" };
-const container = { padding: "20px 25px" };
+const main = { backgroundColor: "#ffffff", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" };
+const container = { padding: "24px", maxWidth: "560px", margin: "0 auto" };
 const h1 = {
   fontSize: "22px",
   fontWeight: "bold" as const,
-  color: "#2563EB",
+  color: "#111827",
   margin: "0 0 20px",
 };
 const text = {
-  fontSize: "14px",
-  color: "#55575d",
+  fontSize: "15px",
+  color: "#374151",
+  lineHeight: "1.6",
+  margin: "0 0 16px",
+};
+const smallText = {
+  fontSize: "13px",
+  color: "#6b7280",
   lineHeight: "1.5",
-  margin: "0 0 25px",
+  margin: "24px 0 8px",
 };
-const link = { color: "inherit", textDecoration: "underline" };
+const linkFallback = {
+  fontSize: "12px",
+  color: "#2563EB",
+  wordBreak: "break-all" as const,
+  margin: "0 0 24px",
+};
 const button = {
-  backgroundColor: "#000000",
+  backgroundColor: "#2563EB",
   color: "#ffffff",
-  fontSize: "14px",
+  fontSize: "15px",
+  fontWeight: "600" as const,
   borderRadius: "8px",
-  padding: "12px 20px",
+  padding: "12px 24px",
   textDecoration: "none",
+  display: "inline-block",
+  margin: "8px 0 16px",
 };
-const footer = { fontSize: "12px", color: "#999999", margin: "30px 0 0" };
+const hr = { borderColor: "#e5e7eb", margin: "24px 0" };
+const footer = { fontSize: "12px", color: "#6b7280", lineHeight: "1.5", margin: "0 0 12px" };
+const footerLink = { color: "#6b7280", textDecoration: "underline" };
