@@ -31,7 +31,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 };
 
 // Configuration
-const SITE_NAME = "kinect-connect-global";
+const SITE_NAME = "Kinect";
 const SENDER_DOMAIN = "kinect-global.com";
 const ROOT_DOMAIN = "kinect-global.com";
 const FROM_DOMAIN = "kinect-global.com";
