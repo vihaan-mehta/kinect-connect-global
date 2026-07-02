@@ -18,8 +18,7 @@ export const BRAND = {
 export const styles = {
   main: {
     backgroundColor: "#ffffff",
-    fontFamily:
-      "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
     margin: 0,
     padding: "24px 12px",
   },
@@ -117,4 +116,4 @@ export const styles = {
 };
 
 export const SITE_URL = "https://kinect-global.com";
-export const SENDER_ADDRESS = "noreply@notify.kinect-global.com";
+export const SENDER_ADDRESS = "noreply@kinect-global.com";
