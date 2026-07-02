@@ -1,9 +1,19 @@
-import * as React from "react";
-import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "@react-email/components";
-import { SITE_URL, styles } from "./_shared";
+import * as React from 'react'
+import {
+  Body,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Link,
+  Preview,
+  Section,
+  Text,
+} from '@react-email/components'
+import { SITE_URL, SENDER_ADDRESS, styles } from './_shared'
 
 interface ReauthenticationEmailProps {
-  token: string;
+  token: string
 }
 
 export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
@@ -14,24 +24,27 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
       <Container style={styles.container}>
         <Section style={styles.header}>
           <Text style={styles.brand}>Kinect</Text>
-          <Text style={styles.brandTag}>Connecting FIRST Tech Challenge teams worldwide</Text>
+          <Text style={styles.brandTag}>Connecting FTC teams worldwide</Text>
         </Section>
         <Section style={styles.content}>
           <Heading style={styles.h1}>Confirm reauthentication</Heading>
           <Text style={styles.text}>Use the code below to confirm your identity:</Text>
           <Text style={styles.code}>{token}</Text>
-          <Text style={styles.footer}>
-            This code expires shortly. If you didn't request it, you can safely ignore this email.
+          <Text style={styles.smallText}>
+            This code expires shortly. Didn't request it? You can safely ignore
+            this email.
           </Text>
         </Section>
         <Section style={styles.footerBar}>
           <Text style={styles.footer}>
-            Kinect · <a href={SITE_URL} style={styles.footerLink}>kinect-global.com</a>
+            <Link href={`mailto:${SENDER_ADDRESS}`} style={styles.footerLink}>{SENDER_ADDRESS}</Link>
+            {' · '}
+            <Link href={SITE_URL} style={styles.footerLink}>{SITE_URL.replace('https://', '')}</Link>
           </Text>
         </Section>
       </Container>
     </Body>
   </Html>
-);
+)
 
-export default ReauthenticationEmail;
+export default ReauthenticationEmail
