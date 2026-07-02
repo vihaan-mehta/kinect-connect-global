@@ -1,44 +1,69 @@
-import * as React from "react";
-import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from "@react-email/components";
-import { SITE_URL, styles } from "./_shared";
+import * as React from 'react'
+
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+  Text,
+} from '@react-email/components'
 
 interface RecoveryEmailProps {
-  siteName: string;
-  confirmationUrl: string;
+  siteName: string
+  confirmationUrl: string
 }
 
-export const RecoveryEmail = ({ siteName, confirmationUrl }: RecoveryEmailProps) => (
+export const RecoveryEmail = ({
+  siteName,
+  confirmationUrl,
+}: RecoveryEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Reset your password for {siteName}</Preview>
-    <Body style={styles.main}>
-      <Container style={styles.container}>
-        <Section style={styles.header}>
-          <Text style={styles.brand}>Kinect</Text>
-          <Text style={styles.brandTag}>Connecting FIRST Tech Challenge teams worldwide</Text>
-        </Section>
-        <Section style={styles.content}>
-          <Heading style={styles.h1}>Reset your password</Heading>
-          <Text style={styles.text}>
-            We received a request to reset your password for {siteName}. Click the button below to
-            choose a new password.
-          </Text>
-          <Button style={styles.button} href={confirmationUrl}>
-            Reset password
-          </Button>
-          <Text style={styles.footer}>
-            If you didn't request a password reset, you can safely ignore this email — your password
-            won't change.
-          </Text>
-        </Section>
-        <Section style={styles.footerBar}>
-          <Text style={styles.footer}>
-            Kinect · <a href={SITE_URL} style={styles.footerLink}>kinect-global.com</a>
-          </Text>
-        </Section>
+    <Body style={main}>
+      <Container style={container}>
+        <Heading style={h1}>Reset your password</Heading>
+        <Text style={text}>
+          We received a request to reset your password for {siteName}. Click
+          the button below to choose a new password.
+        </Text>
+        <Button style={button} href={confirmationUrl}>
+          Reset Password
+        </Button>
+        <Text style={footer}>
+          If you didn't request a password reset, you can safely ignore this
+          email. Your password will not be changed.
+        </Text>
       </Container>
     </Body>
   </Html>
-);
+)
 
-export default RecoveryEmail;
+export default RecoveryEmail
+
+const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
+const container = { padding: '20px 25px' }
+const h1 = {
+  fontSize: '22px',
+  fontWeight: 'bold' as const,
+  color: '#000000',
+  margin: '0 0 20px',
+}
+const text = {
+  fontSize: '14px',
+  color: '#55575d',
+  lineHeight: '1.5',
+  margin: '0 0 25px',
+}
+const button = {
+  backgroundColor: '#000000',
+  color: '#ffffff',
+  fontSize: '14px',
+  borderRadius: '8px',
+  padding: '12px 20px',
+  textDecoration: 'none',
+}
+const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
