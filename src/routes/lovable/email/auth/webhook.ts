@@ -147,29 +147,22 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           status: "pending",
         });
 
-        const { error: enqueueError } = await supabase.rpc("enqueue_email", {
-          queue_name: "auth_emails",
-          payload: {
-            run_id,
-            message_id: messageId,
-            to: payload.data.email,
-            from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-            sender_domain: SENDER_DOMAIN,
-            subject: EMAIL_SUBJECTS[emailType] || "Notification",
-            html,
-            text,
-            purpose: "transactional",
-            label: emailType,
-            queued_at: new Date().toISOString(),
-          },
-        });
         console.log("EMAIL PAYLOAD DEBUG:", {
           from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
           sender_domain: SENDER_DOMAIN,
         });
 
-        if (enqueueError) {
-          console.error("Failed to enqueue auth email", { error: enqueueError, run_id, emailType });
+        const { error: enqueueError } = await supabase.rpc("enqueue_email", {
+          queue_name: "auth_emails",
+          payload: {
+            run_id,
+            message_id,
+            to: payload.data.email,
+            from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+            sender_domain: SENDER_DOMAIN,
+            subject: ...
+          },
+        });
           await supabase.from("email_send_log").insert({
             message_id: messageId,
             template_name: emailType,
