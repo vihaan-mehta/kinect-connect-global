@@ -34,7 +34,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 const SITE_NAME = "kinect-connect-global"
 const SENDER_DOMAIN = "notify.kinect-global.com"
 const ROOT_DOMAIN = "kinect-global.com"
-const FROM_DOMAIN = "kinect-global.com"
+const FROM_DOMAIN = "notify.kinect-global.com"
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'
