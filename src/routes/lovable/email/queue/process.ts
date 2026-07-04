@@ -7,6 +7,8 @@ const DEFAULT_BATCH_SIZE = 10
 const DEFAULT_SEND_DELAY_MS = 200
 const DEFAULT_AUTH_TTL_MINUTES = 15
 const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 60
+const AUTH_FROM_ADDRESS = 'Kinect Global <noreply@kinect-global.com>'
+const AUTH_SENDER_DOMAIN = 'kinect-global.com'
 
 // Check if an error is a rate-limit (429) response.
 // Uses EmailAPIError.status when available (email-js >=0.x with structured errors),
@@ -221,12 +223,18 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
             }
 
             try {
+              const from = queue === 'auth_emails' ? AUTH_FROM_ADDRESS : payload.from
+              const senderDomain =
+                queue === 'auth_emails'
+                  ? AUTH_SENDER_DOMAIN
+                  : payload.sender_domain
+
               await sendLovableEmail(
                 {
                   run_id: payload.run_id,
                   to: payload.to,
-                  from: payload.from,
-                  sender_domain: payload.sender_domain,
+                  from,
+                  sender_domain: senderDomain,
                   subject: payload.subject,
                   html: payload.html,
                   text: payload.text,
