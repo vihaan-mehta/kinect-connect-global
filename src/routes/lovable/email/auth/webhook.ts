@@ -155,7 +155,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             run_id,
             message_id: messageId,
             to: payload.data.email,
-            from: "Kinect Global <noreply@kinect-global.com>",
+            from: FROM_ADDRESS,
             subject: EMAIL_SUBJECTS[emailType] || "Kinect notification",
             html,
             text,
