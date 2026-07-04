@@ -33,7 +33,6 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 // Configuration
 const SITE_NAME = "Kinect Global";
 const ROOT_DOMAIN = "kinect-global.com";
-const SENDER_DOMAIN = "kinect-global.com";
 const FROM_ADDRESS = "Kinect Global <noreply@kinect-global.com>";
 
 function redactEmail(email: string | null | undefined): string {
