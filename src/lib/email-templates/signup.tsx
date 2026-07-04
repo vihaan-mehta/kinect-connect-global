@@ -1,56 +1,84 @@
-import * as React from "react";
-import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Section, Text } from "@react-email/components";
-import { SENDER_ADDRESS, SITE_URL, styles } from "./_shared";
+import * as React from 'react'
+
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Link,
+  Preview,
+  Text,
+} from '@react-email/components'
 
 interface SignupEmailProps {
-  siteName: string;
-  siteUrl: string;
-  recipient: string;
-  confirmationUrl: string;
+  siteName: string
+  siteUrl: string
+  recipient: string
+  confirmationUrl: string
 }
 
-export const SignupEmail = ({ siteName, recipient, confirmationUrl }: SignupEmailProps) => (
+export const SignupEmail = ({
+  siteName,
+  siteUrl,
+  recipient,
+  confirmationUrl,
+}: SignupEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Confirm your email to activate your {siteName} team account</Preview>
-    <Body style={styles.main}>
-      <Container style={styles.container}>
-        <Section style={styles.header}>
-          <Text style={styles.brand}>Kinect</Text>
-          <Text style={styles.brandTag}>Connecting FIRST Tech Challenge teams worldwide</Text>
-        </Section>
-        <Section style={styles.content}>
-          <Heading style={styles.h1}>Confirm your email</Heading>
-          <Text style={styles.text}>Hi there,</Text>
-          <Text style={styles.text}>
-            Thanks for registering your team with {siteName}. Please confirm that{" "}
-            <strong>{recipient}</strong> is the right address for your team account by clicking the
-            button below.
-          </Text>
-          <Button style={styles.button} href={confirmationUrl}>
-            Confirm email address
-          </Button>
-          <Text style={styles.smallText}>
-            If the button doesn't work, copy and paste this link into your browser:
-          </Text>
-          <Text style={styles.linkFallback}>{confirmationUrl}</Text>
-          <Hr style={styles.hr} />
-          <Text style={styles.footer}>
-            To make sure Kinect emails always reach your inbox, add
-            <strong> {SENDER_ADDRESS} </strong> to your contacts.
-          </Text>
-          <Text style={styles.footer}>
-            If you didn't register a team with Kinect, you can safely ignore this email.
-          </Text>
-        </Section>
-        <Section style={styles.footerBar}>
-          <Text style={styles.footer}>
-            Kinect · <a href={SITE_URL} style={styles.footerLink}>kinect-global.com</a>
-          </Text>
-        </Section>
+    <Preview>Confirm your email for {siteName}</Preview>
+    <Body style={main}>
+      <Container style={container}>
+        <Heading style={h1}>Confirm your email</Heading>
+        <Text style={text}>
+          Thanks for signing up for{' '}
+          <Link href={siteUrl} style={link}>
+            <strong>{siteName}</strong>
+          </Link>
+          !
+        </Text>
+        <Text style={text}>
+          Please confirm your email address (
+          <Link href={`mailto:${recipient}`} style={link}>
+            {recipient}
+          </Link>
+          ) by clicking the button below:
+        </Text>
+        <Button style={button} href={confirmationUrl}>
+          Verify Email
+        </Button>
+        <Text style={footer}>
+          If you didn't create an account, you can safely ignore this email.
+        </Text>
       </Container>
     </Body>
   </Html>
-);
+)
 
-export default SignupEmail;
+export default SignupEmail
+
+const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
+const container = { padding: '20px 25px' }
+const h1 = {
+  fontSize: '22px',
+  fontWeight: 'bold' as const,
+  color: '#000000',
+  margin: '0 0 20px',
+}
+const text = {
+  fontSize: '14px',
+  color: '#55575d',
+  lineHeight: '1.5',
+  margin: '0 0 25px',
+}
+const link = { color: 'inherit', textDecoration: 'underline' }
+const button = {
+  backgroundColor: '#000000',
+  color: '#ffffff',
+  fontSize: '14px',
+  borderRadius: '8px',
+  padding: '12px 20px',
+  textDecoration: 'none',
+}
+const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
