@@ -31,10 +31,9 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 };
 
 // Configuration
-const SITE_NAME = "Kinect";
-const SENDER_DOMAIN = "kinect-global.com";
+const SITE_NAME = "Kinect Global";
 const ROOT_DOMAIN = "kinect-global.com";
-const FROM_DOMAIN = "kinect-global.com";
+const FROM_ADDRESS = "Kinect Global <noreply@kinect-global.com>";
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return "***";
@@ -139,6 +138,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         const supabase = createClient(supabaseUrl, supabaseServiceKey);
         const messageId = crypto.randomUUID();
 
+        const subject = EMAIL_SUBJECTS[emailType] ?? "Notification";
+        const queuedAt = new Date().toISOString();
+
         // Log pending BEFORE enqueue so we have a record even if enqueue crashes
         await supabase.from("email_send_log").insert({
           message_id: messageId,
@@ -147,28 +149,34 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           status: "pending",
         });
 
-        console.log("EMAIL PAYLOAD DEBUG:", {
-          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-          sender_domain: SENDER_DOMAIN,
-        });
-
         const { error: enqueueError } = await supabase.rpc("enqueue_email", {
           queue_name: "auth_emails",
           payload: {
             run_id,
-            message_id,
+            message_id: messageId,
             to: payload.data.email,
-            from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-            sender_domain: SENDER_DOMAIN,
-            subject: ...
+            from: FROM_ADDRESS,
+            subject,
+            html,
+            text,
+            purpose: "transactional",
+            label: emailType,
+            queued_at: queuedAt,
           },
         });
+
+        if (enqueueError) {
+          console.error("Failed to enqueue auth email", {
+            error: enqueueError,
+            emailType,
+            run_id,
+          });
           await supabase.from("email_send_log").insert({
             message_id: messageId,
             template_name: emailType,
             recipient_email: payload.data.email,
             status: "failed",
-            error_message: "Failed to enqueue email",
+            error_message: enqueueError.message ?? "Failed to enqueue email",
           });
           return Response.json({ error: "Failed to enqueue email" }, { status: 500 });
         }
