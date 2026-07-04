@@ -7,11 +7,9 @@ const DEFAULT_BATCH_SIZE = 10;
 const DEFAULT_SEND_DELAY_MS = 200;
 const DEFAULT_AUTH_TTL_MINUTES = 15;
 const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 60;
+
 const AUTH_FROM_ADDRESS = "Kinect Global <noreply@kinect-global.com>";
 
-// Check if an error is a rate-limit (429) response.
-// Uses EmailAPIError.status when available (email-js >=0.x with structured errors),
-// falls back to parsing the error message for older versions.
 function isRateLimited(error: unknown): boolean {
   if (error && typeof error === "object" && "status" in error) {
     return (error as { status: number }).status === 429;
@@ -19,8 +17,6 @@ function isRateLimited(error: unknown): boolean {
   return error instanceof Error && error.message.includes("429");
 }
 
-// Check if an error is a forbidden (403) response. Retrying won't help.
-// Move straight to DLQ.
 function isForbidden(error: unknown): boolean {
   if (error && typeof error === "object" && "status" in error) {
     return (error as { status: number }).status === 403;
@@ -28,7 +24,6 @@ function isForbidden(error: unknown): boolean {
   return error instanceof Error && error.message.includes("403");
 }
 
-// Extract Retry-After seconds from a structured EmailAPIError, or default to 60s.
 function getRetryAfterSeconds(error: unknown): number {
   if (error && typeof error === "object" && "retryAfterSeconds" in error) {
     return (error as { retryAfterSeconds: number | null }).retryAfterSeconds ?? 60;
@@ -43,6 +38,7 @@ async function moveToDlq(
   reason: string,
 ): Promise<void> {
   const payload = msg.message;
+
   await supabase.from("email_send_log").insert({
     message_id: payload.message_id,
     template_name: (payload.label || queue) as string,
@@ -50,14 +46,21 @@ async function moveToDlq(
     status: "dlq",
     error_message: reason,
   });
+
   const { error } = await supabase.rpc("move_to_dlq", {
     source_queue: queue,
     dlq_name: `${queue}_dlq`,
     message_id: msg.msg_id,
     payload,
   });
+
   if (error) {
-    console.error("Failed to move message to DLQ", { queue, msg_id: msg.msg_id, reason, error });
+    console.error("Failed to move message to DLQ", {
+      queue,
+      msg_id: msg.msg_id,
+      reason,
+      error,
+    });
   }
 }
 
@@ -66,7 +69,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
     handlers: {
       POST: async ({ request }) => {
         const apiKey = process.env.LOVABLE_API_KEY;
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
         const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
         if (!apiKey || !supabaseUrl || !supabaseServiceKey) {
@@ -74,21 +77,20 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
           return Response.json({ error: "Server configuration error" }, { status: 500 });
         }
 
-        // Verify the caller is authorized with the service role key.
-        // In the TanStack stack, the pg_cron job sends the service role key as a Bearer token.
         const authHeader = request.headers.get("Authorization");
+
         if (!authHeader?.startsWith("Bearer ")) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const token = authHeader.slice("Bearer ".length).trim();
+
         if (token !== supabaseServiceKey) {
           return Response.json({ error: "Forbidden" }, { status: 403 });
         }
 
         const supabase: SupabaseClient<any, any> = createClient(supabaseUrl, supabaseServiceKey);
 
-        // 1. Check rate-limit cooldown and read queue config
         const { data: state } = await supabase
           .from("email_send_state")
           .select(
@@ -102,6 +104,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
 
         const batchSize = state?.batch_size ?? DEFAULT_BATCH_SIZE;
         const sendDelayMs = state?.send_delay_ms ?? DEFAULT_SEND_DELAY_MS;
+
         const ttlMinutes: Record<string, number> = {
           auth_emails: state?.auth_email_ttl_minutes ?? DEFAULT_AUTH_TTL_MINUTES,
           transactional_emails: state?.transactional_email_ttl_minutes ?? DEFAULT_TRANSACTIONAL_TTL_MINUTES,
@@ -109,7 +112,6 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
 
         let totalProcessed = 0;
 
-        // 2. Process auth_emails first (priority), then transactional_emails
         for (const queue of ["auth_emails", "transactional_emails"]) {
           const { data: messages, error: readError } = await supabase.rpc("read_email_batch", {
             queue_name: queue,
@@ -124,7 +126,6 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
 
           if (!messages?.length) continue;
 
-          // Retry budget is based on real send failures, not pgmq read_ct.
           const messageIds = Array.from(
             new Set(
               messages
@@ -136,7 +137,9 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 .filter((id: string | null): id is string => Boolean(id)),
             ),
           );
+
           const failedAttemptsByMessageId = new Map<string, number>();
+
           if (messageIds.length > 0) {
             const { data: failedRows, error: failedRowsError } = await supabase
               .from("email_send_log")
@@ -153,6 +156,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
               for (const row of failedRows ?? []) {
                 const messageId = row?.message_id;
                 if (typeof messageId !== "string" || !messageId) continue;
+
                 failedAttemptsByMessageId.set(messageId, (failedAttemptsByMessageId.get(messageId) ?? 0) + 1);
               }
             }
@@ -161,18 +165,18 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
           for (let i = 0; i < messages.length; i++) {
             const msg = messages[i];
             const payload = msg.message;
+
             const failedAttempts =
               payload?.message_id && typeof payload.message_id === "string"
                 ? (failedAttemptsByMessageId.get(payload.message_id) ?? 0)
                 : (msg.read_ct ?? 0);
 
-            // Drop expired messages (TTL exceeded).
-            // Prefer payload.queued_at when present; fall back to PGMQ's enqueued_at
-            // which is always set by the queue.
             const queuedAt = payload.queued_at ?? msg.enqueued_at;
+
             if (queuedAt) {
               const ageMs = Date.now() - new Date(queuedAt).getTime();
               const maxAgeMs = ttlMinutes[queue] * 60 * 1000;
+
               if (ageMs > maxAgeMs) {
                 console.warn("Email expired (TTL exceeded)", {
                   queue,
@@ -180,12 +184,12 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                   queued_at: queuedAt,
                   ttl_minutes: ttlMinutes[queue],
                 });
+
                 await moveToDlq(supabase, queue, msg, `TTL exceeded (${ttlMinutes[queue]} minutes)`);
                 continue;
               }
             }
 
-            // Move to DLQ if max failed send attempts reached.
             if (failedAttempts >= MAX_RETRIES) {
               await moveToDlq(
                 supabase,
@@ -196,7 +200,6 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
               continue;
             }
 
-            // Guard: skip if another worker already sent this message (VT expired race)
             if (payload.message_id) {
               const { data: alreadySent } = await supabase
                 .from("email_send_log")
@@ -211,10 +214,12 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                   msg_id: msg.msg_id,
                   message_id: payload.message_id,
                 });
+
                 const { error: dupDelError } = await supabase.rpc("delete_email", {
                   queue_name: queue,
                   message_id: msg.msg_id,
                 });
+
                 if (dupDelError) {
                   console.error("Failed to delete duplicate message from queue", {
                     queue,
@@ -222,17 +227,18 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                     error: dupDelError,
                   });
                 }
+
                 continue;
               }
             }
 
             try {
-              const from = queue === "auth_emails" ? AUTH_FROM_ADDRESS : payload.from;
+              const isAuthEmail = queue === "auth_emails";
 
-              const baseEmailPayload: any = {
+              const emailPayload: any = {
                 run_id: payload.run_id,
                 to: payload.to,
-                from,
+                from: isAuthEmail ? AUTH_FROM_ADDRESS : payload.from,
                 subject: payload.subject,
                 html: payload.html,
                 text: payload.text,
@@ -243,53 +249,22 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 message_id: payload.message_id,
               };
 
-              if (queue === "auth_emails") {
-                const attempts = [
-                  baseEmailPayload,
-                  { ...baseEmailPayload, sender_domain: "kinect-global.com" },
-                  { ...baseEmailPayload, sender_domain: "@kinect-global.com" },
-                ];
-
-                let lastError: unknown;
-
-                for (const attempt of attempts) {
-                  try {
-                    console.log("Trying auth email sender", {
-                      from: attempt.from,
-                      sender_domain: attempt.sender_domain ?? "none",
-                    });
-
-                    await sendLovableEmail(attempt, {
-                      apiKey,
-                      sendUrl: process.env.LOVABLE_SEND_URL,
-                    });
-
-                    lastError = null;
-                    break;
-                  } catch (err) {
-                    lastError = err;
-                    console.error("Auth email sender attempt failed", {
-                      sender_domain: attempt.sender_domain ?? "none",
-                      error: err instanceof Error ? err.message : String(err),
-                    });
-                  }
-                }
-
-                if (lastError) {
-                  throw lastError;
-                }
-              } else {
-                if (payload.sender_domain) {
-                  baseEmailPayload.sender_domain = payload.sender_domain;
-                }
-
-                await sendLovableEmail(baseEmailPayload, {
-                  apiKey,
-                  sendUrl: process.env.LOVABLE_SEND_URL,
-                });
+              if (!isAuthEmail && payload.sender_domain) {
+                emailPayload.sender_domain = payload.sender_domain;
               }
 
-              // Log success
+              console.log("Sending email", {
+                queue,
+                to: payload.to,
+                from: emailPayload.from,
+                has_sender_domain: "sender_domain" in emailPayload,
+              });
+
+              await sendLovableEmail(emailPayload, {
+                apiKey,
+                sendUrl: process.env.LOVABLE_SEND_URL,
+              });
+
               await supabase.from("email_send_log").insert({
                 message_id: payload.message_id,
                 template_name: payload.label || queue,
@@ -297,11 +272,11 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 status: "sent",
               });
 
-              // Delete from queue
               const { error: delError } = await supabase.rpc("delete_email", {
                 queue_name: queue,
                 message_id: msg.msg_id,
               });
+
               if (delError) {
                 console.error("Failed to delete sent message from queue", {
                   queue,
@@ -309,9 +284,11 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                   error: delError,
                 });
               }
+
               totalProcessed++;
             } catch (error) {
               const errorMsg = error instanceof Error ? error.message : String(error);
+
               console.error("Email send failed", {
                 queue,
                 msg_id: msg.msg_id,
@@ -330,6 +307,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 });
 
                 const retryAfterSecs = getRetryAfterSeconds(error);
+
                 await supabase
                   .from("email_send_state")
                   .update({
@@ -338,18 +316,14 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                   })
                   .eq("id", 1);
 
-                // Stop processing — remaining messages stay in queue (VT expires, retried next cycle)
                 return Response.json({ processed: totalProcessed, stopped: "rate_limited" });
               }
 
-              // 403s are permanent configuration or authorization failures for this
-              // message, so move straight to DLQ and stop processing the rest of the batch.
               if (isForbidden(error)) {
                 await moveToDlq(supabase, queue, msg, errorMsg.slice(0, 1000));
                 return Response.json({ processed: totalProcessed, stopped: "forbidden" });
               }
 
-              // Log non-429 failures to track real retry attempts.
               await supabase.from("email_send_log").insert({
                 message_id: payload.message_id,
                 template_name: payload.label || queue,
@@ -357,14 +331,12 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 status: "failed",
                 error_message: errorMsg.slice(0, 1000),
               });
+
               if (payload?.message_id && typeof payload.message_id === "string") {
                 failedAttemptsByMessageId.set(payload.message_id, failedAttempts + 1);
               }
-
-              // Non-429 errors: message stays invisible until VT expires, then retried
             }
 
-            // Small delay between sends to smooth bursts
             if (i < messages.length - 1) {
               await new Promise((r) => setTimeout(r, sendDelayMs));
             }
