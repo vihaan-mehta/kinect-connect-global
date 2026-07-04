@@ -229,7 +229,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
             try {
               const from = queue === "auth_emails" ? AUTH_FROM_ADDRESS : payload.from;
 
-              const emailPayload: any = {
+              const baseEmailPayload: any = {
                 run_id: payload.run_id,
                 to: payload.to,
                 from,
@@ -243,11 +243,51 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 message_id: payload.message_id,
               };
 
-              if (queue !== "auth_emails" && payload.sender_domain) {
-                emailPayload.sender_domain = payload.sender_domain;
-              }
+              if (queue === "auth_emails") {
+                const attempts = [
+                  baseEmailPayload,
+                  { ...baseEmailPayload, sender_domain: "kinect-global.com" },
+                  { ...baseEmailPayload, sender_domain: "@kinect-global.com" },
+                ];
 
-              await sendLovableEmail(emailPayload, { apiKey, sendUrl: process.env.LOVABLE_SEND_URL });
+                let lastError: unknown;
+
+                for (const attempt of attempts) {
+                  try {
+                    console.log("Trying auth email sender", {
+                      from: attempt.from,
+                      sender_domain: attempt.sender_domain ?? "none",
+                    });
+
+                    await sendLovableEmail(attempt, {
+                      apiKey,
+                      sendUrl: process.env.LOVABLE_SEND_URL,
+                    });
+
+                    lastError = null;
+                    break;
+                  } catch (err) {
+                    lastError = err;
+                    console.error("Auth email sender attempt failed", {
+                      sender_domain: attempt.sender_domain ?? "none",
+                      error: err instanceof Error ? err.message : String(err),
+                    });
+                  }
+                }
+
+                if (lastError) {
+                  throw lastError;
+                }
+              } else {
+                if (payload.sender_domain) {
+                  baseEmailPayload.sender_domain = payload.sender_domain;
+                }
+
+                await sendLovableEmail(baseEmailPayload, {
+                  apiKey,
+                  sendUrl: process.env.LOVABLE_SEND_URL,
+                });
+              }
 
               // Log success
               await supabase.from("email_send_log").insert({
