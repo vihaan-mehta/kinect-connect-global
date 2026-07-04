@@ -8,7 +8,7 @@ const DEFAULT_SEND_DELAY_MS = 200;
 const DEFAULT_AUTH_TTL_MINUTES = 15;
 const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 60;
 
-const AUTH_FROM_ADDRESS = "Kinect Global <noreply@kinect-global.com>";
+const AUTH_FROM_ADDRESS = "noreply@kinect-global.com";
 
 function isRateLimited(error: unknown): boolean {
   if (error && typeof error === "object" && "status" in error) {
