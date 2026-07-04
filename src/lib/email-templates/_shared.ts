@@ -18,7 +18,8 @@ export const BRAND = {
 export const styles = {
   main: {
     backgroundColor: "#ffffff",
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
+    fontFamily:
+      "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
     margin: 0,
     padding: "24px 12px",
   },
