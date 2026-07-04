@@ -116,4 +116,4 @@ export const styles = {
 };
 
 export const SITE_URL = "https://kinect-global.com";
-export const SENDER_ADDRESS = "noreply@kinect-global.com";
+export const SENDER_ADDRESS = "noreply@notify.kinect-global.com";

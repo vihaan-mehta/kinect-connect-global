@@ -33,7 +33,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 // Configuration
 const SITE_NAME = "Kinect Global";
 const ROOT_DOMAIN = "kinect-global.com";
-const FROM_ADDRESS = "Kinect Global <noreply@kinect-global.com>";
+const FROM_ADDRESS = "Kinect Global <noreply@notify.kinect-global.com>";
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return "***";
@@ -155,7 +155,8 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             run_id,
             message_id: messageId,
             to: payload.data.email,
-            from: "Kinect Global <noreply@kinect-global.com>",
+            from: FROM_ADDRESS,
+            sender_domain: "notify.kinect-global.com",
             subject: EMAIL_SUBJECTS[emailType] || "Kinect notification",
             html,
             text,
