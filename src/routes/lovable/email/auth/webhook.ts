@@ -156,14 +156,13 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             run_id,
             message_id: messageId,
             to: payload.data.email,
-            from: FROM_ADDRESS,
-            sender_domain: SENDER_DOMAIN,
-            subject,
+            from: "Kinect Global <noreply@kinect-global.com>",
+            subject: EMAIL_SUBJECTS[emailType] || "Kinect notification",
             html,
             text,
             purpose: "transactional",
             label: emailType,
-            queued_at: queuedAt,
+            queued_at: new Date().toISOString(),
           },
         });
 
