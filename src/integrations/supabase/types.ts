@@ -314,6 +314,7 @@ export type Database = {
           id: string
           message: string | null
           reminder_sent_at: string | null
+          requested_team_id: string | null
           status: string
           team_name: string | null
           team_number: string | null
@@ -332,6 +333,7 @@ export type Database = {
           id?: string
           message?: string | null
           reminder_sent_at?: string | null
+          requested_team_id?: string | null
           status?: string
           team_name?: string | null
           team_number?: string | null
@@ -350,13 +352,29 @@ export type Database = {
           id?: string
           message?: string | null
           reminder_sent_at?: string | null
+          requested_team_id?: string | null
           status?: string
           team_name?: string | null
           team_number?: string | null
           topics?: string[]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mentorship_requests_requested_team_id_fkey"
+            columns: ["requested_team_id"]
+            isOneToOne: false
+            referencedRelation: "kinect_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mentorship_requests_requested_team_id_fkey"
+            columns: ["requested_team_id"]
+            isOneToOne: false
+            referencedRelation: "public_network_teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_stats: {
         Row: {
