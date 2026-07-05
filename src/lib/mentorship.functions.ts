@@ -231,13 +231,66 @@ export const listMentorInbox = createServerFn({ method: "GET" })
     const mentor = await requireMentorTeam(data.email);
     if (!mentor) return { allowed: false, requests: [] };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Show: (a) open public requests (not directed elsewhere), (b) requests already claimed by this mentor,
+    // (c) direct requests specifically targeted at this mentor team.
     const { data: rows } = await supabaseAdmin
       .from("mentorship_requests")
-      .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at, hours_spent")
-      .or(`status.eq.open,and(fulfilled_by_team_id.eq.${mentor.id},status.neq.fulfilled)`)
+      .select("id, team_number, team_name, topics, message, status, created_at, fulfilled_by_team_id, fulfilled_by_team_number, fulfilled_by_team_name, fulfilled_at, hours_spent, requested_team_id")
+      .or(`and(status.eq.open,requested_team_id.is.null),and(fulfilled_by_team_id.eq.${mentor.id},status.neq.fulfilled),and(requested_team_id.eq.${mentor.id},status.neq.fulfilled)`)
       .order("created_at", { ascending: false });
     return { allowed: true, requests: (rows ?? []) as MentorInboxRequest[] };
+  });
 
+const DirectRequestSchema = z.object({
+  email: z.string().email().toLowerCase(),
+  mentor_team_id: z.string().uuid(),
+  topics: z.array(z.string().max(60)).max(20).default([]),
+  message: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+export const requestSpecificMentor = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => DirectRequestSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: requester } = await supabaseAdmin
+      .from("kinect_applications")
+      .select("id, team_number, team_name")
+      .eq("email", data.email)
+      .maybeSingle();
+    const { data: mentor } = await supabaseAdmin
+      .from("kinect_applications")
+      .select("id, team_number, team_name, available_to_mentor, status")
+      .eq("id", data.mentor_team_id)
+      .maybeSingle();
+    if (!mentor || mentor.status !== "approved" || !mentor.available_to_mentor) {
+      return { ok: false as const, error: "That team isn't available to mentor right now." };
+    }
+    if (requester?.id && requester.id === mentor.id) {
+      return { ok: false as const, error: "You can't request mentorship from your own team." };
+    }
+    const { error } = await supabaseAdmin.from("mentorship_requests").insert({
+      email: data.email,
+      team_number: requester?.team_number ?? null,
+      team_name: requester?.team_name ?? null,
+      topics: data.topics,
+      message: data.message || null,
+      requested_team_id: mentor.id,
+      status: "open",
+    });
+    if (error) return { ok: false as const, error: error.message };
+
+    const topicsText = data.topics.length ? data.topics.join(", ") : "mentorship";
+    const requesterLabel = requester
+      ? `Team ${requester.team_number ?? ""} ${requester.team_name ?? ""}`.trim()
+      : data.email;
+    await supabaseAdmin.from("team_notifications").insert({
+      team_id: mentor.id,
+      kind: "mentorship_direct_request",
+      title: `${requesterLabel} requested you as a mentor`,
+      body: `Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Open your mentor inbox on the mentorship page to accept.`,
+      link: "/mentorship",
+    });
+    return { ok: true as const };
   });
 
 export const claimMentorshipRequest = createServerFn({ method: "POST" })

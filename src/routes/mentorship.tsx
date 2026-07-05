@@ -21,6 +21,8 @@ import {
   listTeamRequests,
   submitMentorshipRequest,
   cancelMentorshipRequest,
+  requestSpecificMentor,
+  type MentorTeam,
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
@@ -114,7 +116,7 @@ function MentorshipPage() {
 
       <Section>
         <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
-        <MentorDirectory mentors={mentors} />
+        <MentorDirectory mentors={mentors} email={email} currentTeamId={team?.id ?? null} />
       </Section>
 
       <Section>
@@ -275,9 +277,10 @@ function RequestRow({ email, r }: { email: string; r: { id: string; topics: stri
   );
 }
 
-function MentorDirectory({ mentors }: { mentors: { id: string; team_number: string; team_name: string; country: string; ftc_region: string | null; expertise: string[] }[] }) {
+function MentorDirectory({ mentors, email, currentTeamId }: { mentors: MentorTeam[]; email: string | null; currentTeamId: string | null }) {
   const [q, setQ] = useState("");
   const [expertise, setExpertise] = useState("");
+  const [selected, setSelected] = useState<MentorTeam | null>(null);
 
   const allExpertise = useMemo(() => Array.from(new Set(mentors.flatMap((m) => m.expertise))).sort(), [mentors]);
   const filtered = useMemo(() => {
@@ -314,22 +317,113 @@ function MentorDirectory({ mentors }: { mentors: { id: string; team_number: stri
         </select>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((m) => (
-          <div key={m.id} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{countryToFlag(m.country)} {m.country}</span>
-              {m.ftc_region && <span>· {m.ftc_region}</span>}
-            </div>
-            <div className="mt-1 font-display text-lg font-semibold">#{m.team_number} {m.team_name}</div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {m.expertise.map((e) => (
-                <span key={e} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{e}</span>
-              ))}
-            </div>
-          </div>
-        ))}
+        {filtered.map((m) => {
+          const isSelf = currentTeamId === m.id;
+          return (
+            <button
+              type="button"
+              key={m.id}
+              onClick={() => !isSelf && setSelected(m)}
+              disabled={isSelf}
+              className="group text-left rounded-2xl border border-border bg-card p-5 transition hover:border-primary/60 hover:shadow-elegant disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>{countryToFlag(m.country)} {m.country}</span>
+                {m.ftc_region && <span>· {m.ftc_region}</span>}
+              </div>
+              <div className="mt-1 font-display text-lg font-semibold">#{m.team_number} {m.team_name}</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {m.expertise.map((e) => (
+                  <span key={e} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{e}</span>
+                ))}
+              </div>
+              <div className="mt-3 text-xs font-medium text-primary opacity-0 transition group-hover:opacity-100">
+                {isSelf ? "This is your team" : "Click to request →"}
+              </div>
+            </button>
+          );
+        })}
       </div>
+      <DirectRequestDialog
+        mentor={selected}
+        email={email}
+        onClose={() => setSelected(null)}
+      />
     </div>
+  );
+}
+
+function DirectRequestDialog({ mentor, email, onClose }: { mentor: MentorTeam | null; email: string | null; onClose: () => void }) {
+  const requestFn = useServerFn(requestSpecificMentor);
+  const qc = useQueryClient();
+  const [topics, setTopics] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mentor) { setTopics(mentor.expertise.slice(0, 3).join(", ")); setMessage(""); setStatus(null); }
+  }, [mentor]);
+
+  const open = !!mentor;
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mentor || !email) return;
+    setBusy(true); setStatus(null);
+    const topicsArr = topics.split(",").map((t) => t.trim()).filter(Boolean);
+    const res = await requestFn({ data: { email, mentor_team_id: mentor.id, topics: topicsArr, message } });
+    setBusy(false);
+    if (!res.ok) { setStatus(res.error); return; }
+    setStatus("Request sent! The mentor team has been notified.");
+    qc.invalidateQueries({ queryKey: ["team-requests", email] });
+    qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+    setTimeout(onClose, 1200);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {mentor ? <>Request mentorship from #{mentor.team_number} {mentor.team_name}</> : "Request mentorship"}
+          </DialogTitle>
+        </DialogHeader>
+        {!email ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Sign in to your team account to reach out to this mentor directly.
+            </p>
+            <Button asChild className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <Link to="/auth">Sign in</Link>
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-3">
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Topics (comma-separated)
+            </label>
+            <Input value={topics} onChange={(e) => setTopics(e.target.value)} placeholder="Programming, Autonomous" />
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Message
+            </label>
+            <Textarea
+              rows={5}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Introduce your team and describe what kind of help you're looking for."
+            />
+            {status && <p className="text-sm text-muted-foreground">{status}</p>}
+            <Button type="submit" disabled={busy} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <Send className="mr-1 h-4 w-4" /> {busy ? "Sending…" : "Send request"}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              This request is private — only the mentor team you selected will see it in their mentor inbox.
+            </p>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
