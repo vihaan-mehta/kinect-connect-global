@@ -22,9 +22,7 @@ export const Route = createFileRoute("/events")({
   },
   head: ({ loaderData }) => {
     const now = Date.now();
-    const upcoming = (loaderData ?? []).filter(
-      (e) => new Date(e.event_date).getTime() >= now,
-    );
+    const upcoming = (loaderData ?? []).filter((e) => new Date(e.event_date).getTime() >= now);
     return {
       meta: [
         { title: "Events & Workshops — Kinect" },
@@ -90,11 +88,10 @@ function EventsPage() {
             Events
           </div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Global Events &{" "}
-            <span className="text-gradient">Workshops.</span>
+            Global Events & <span className="text-gradient">Workshops.</span>
           </h1>
           <p className="mt-6 text-base text-muted-foreground sm:text-lg">
-            Online sessions designed to fit any time zone. All free, all student-led.
+            Online sessions made to fit any time zone. Free, actually helpful, and student-led.
           </p>
         </div>
       </Section>
@@ -109,7 +106,9 @@ function EventsPage() {
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((e, i) => <EventCard key={e.id} event={e} idx={i} />)}
+            {upcoming.map((e, i) => (
+              <EventCard key={e.id} event={e} idx={i} />
+            ))}
           </div>
         )}
       </Section>
@@ -118,7 +117,9 @@ function EventsPage() {
         <Section className="border-t border-border/60 bg-card/30">
           <SectionHeader eyebrow="Past Events" title="Recent sessions" align="left" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {past.map((e, i) => <EventCard key={e.id} event={e} idx={i} past />)}
+            {past.map((e, i) => (
+              <EventCard key={e.id} event={e} idx={i} past />
+            ))}
           </div>
         </Section>
       )}
@@ -140,7 +141,9 @@ function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past
       className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant ${past ? "opacity-70" : ""}`}
     >
       <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3">
-        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{event.event_type}</span>
+        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+          {event.event_type}
+        </span>
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Calendar className="h-3.5 w-3.5" /> {dateLabel}
         </div>
@@ -149,8 +152,14 @@ function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past
         <h3 className="font-display text-lg font-semibold leading-snug">{event.title}</h3>
         {event.description && <p className="mt-2 flex-1 text-sm text-muted-foreground">{event.description}</p>}
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {timeLabel}</span>
-          {event.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {event.location}</span>}
+          <span className="flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" /> {timeLabel}
+          </span>
+          {event.location && (
+            <span className="flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" /> {event.location}
+            </span>
+          )}
         </div>
         {!past && event.registration_open && <RegisterDialog event={event} />}
       </div>
@@ -172,7 +181,8 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null); setLoading(true);
+    setError(null);
+    setLoading(true);
     try {
       const res = await register({ data: { event_id: event.id, team_number, team_name, contact_name, email, notes } });
       if (res.ok) {
@@ -186,7 +196,16 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setDone(false); setError(null); } }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v);
+        if (!v) {
+          setDone(false);
+          setError(null);
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm" className="mt-5 bg-[image:var(--gradient-primary)] text-primary-foreground">
           Register
@@ -229,7 +248,11 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
               <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" disabled={loading} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground"
+            >
               {loading ? "Registering…" : "Confirm registration"}
             </Button>
           </form>
