@@ -98,12 +98,14 @@ const PUBLIC_COLUMNS =
 export const getTeamByEmail = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
   .handler(async ({ data }): Promise<TeamProfile | null> => {
-    // Use a SECURITY DEFINER RPC so anon can fetch a single approved team
-    // by email without needing the service-role key at runtime.
-    const supabase = publicClient();
-    const { data: row, error } = await supabase.rpc("get_team_profile_by_email", {
-      p_email: data.email,
-    });
+    // Server-side lookup via admin client; email is no longer publicly readable via RLS.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("kinect_applications")
+      .select(PUBLIC_COLUMNS)
+      .eq("status", "approved")
+      .ilike("email", data.email)
+      .maybeSingle();
     if (error || !row) return null;
     return row as unknown as TeamProfile;
   });
