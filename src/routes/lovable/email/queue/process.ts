@@ -257,10 +257,12 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 sender_domain: emailPayload.sender_domain ?? "none",
               });
 
-              await sendLovableEmail(emailPayload, {
+              const response = await sendLovableEmail(emailPayload, {
                 apiKey,
                 sendUrl: process.env.LOVABLE_SEND_URL,
               });
+
+              console.log("sendLovableEmail response:", response);
 
               await supabase.from("email_send_log").insert({
                 message_id: payload.message_id,
