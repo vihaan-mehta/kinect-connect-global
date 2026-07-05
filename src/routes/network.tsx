@@ -11,7 +11,6 @@ import { getNetwork } from "@/lib/applications.functions";
 import { countryToFlag } from "@/lib/country-flag";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
 
-
 export const Route = createFileRoute("/network")({
   head: () => ({
     meta: [
@@ -33,9 +32,15 @@ export const Route = createFileRoute("/network")({
   }),
   component: NetworkPage,
   errorComponent: ({ error }) => (
-    <Section><p className="text-center text-muted-foreground">{error.message}</p></Section>
+    <Section>
+      <p className="text-center text-muted-foreground">{error.message}</p>
+    </Section>
   ),
-  notFoundComponent: () => <Section><p>No teams found.</p></Section>,
+  notFoundComponent: () => (
+    <Section>
+      <p>No teams found.</p>
+    </Section>
+  ),
 });
 
 function NetworkPage() {
@@ -58,10 +63,7 @@ function NetworkPage() {
     () => Array.from(new Set(teams.map((t) => t.ftc_region).filter(Boolean) as string[])).sort(),
     [teams],
   );
-  const expertiseList = useMemo(
-    () => Array.from(new Set(teams.flatMap((t) => t.expertise ?? []))).sort(),
-    [teams],
-  );
+  const expertiseList = useMemo(() => Array.from(new Set(teams.flatMap((t) => t.expertise ?? []))).sort(), [teams]);
 
   const filtered = teams.filter((t) => {
     const matchesQ =
@@ -92,9 +94,8 @@ function NetworkPage() {
       <Section>
         <SectionHeader
           as="h1"
-          eyebrow="Our Network"
-          title="A growing global network of FTC teams"
-          description="Discover teams across continents, see what they're working on, and find collaborators for your next season."
+          title="A worldwide community of FTC teams."
+          description="Connect with teams beyond your local area. See what other teams are working on and find mentorship for your team."
         />
 
         <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
@@ -107,20 +108,41 @@ function NetworkPage() {
               className="pl-9"
             />
           </div>
-          <select value={country} onChange={(e) => setCountry(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <select
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
             <option value="all">All countries</option>
-            {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+            {countries.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </select>
-          <select value={region} onChange={(e) => setRegion(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <select
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
             <option value="all">All FTC regions</option>
-            {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+            {regions.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
-          <select value={expertise} onChange={(e) => setExpertise(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <select
+            value={expertise}
+            onChange={(e) => setExpertise(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
             <option value="all">All expertise</option>
-            {expertiseList.map((i) => <option key={i} value={i}>{i}</option>)}
+            {expertiseList.map((i) => (
+              <option key={i} value={i}>
+                {i}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -130,9 +152,7 @@ function NetworkPage() {
           <div className="rounded-2xl border border-dashed border-border p-12 text-center">
             <Users className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="mt-3 text-sm text-muted-foreground">
-              {teams.length === 0
-                ? "No teams have joined yet. Be the first!"
-                : "No teams match those filters."}
+              {teams.length === 0 ? "No teams have joined yet. Be the first!" : "No teams match those filters."}
             </p>
           </div>
         ) : (
@@ -156,9 +176,7 @@ function NetworkPage() {
                       <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Team #{t.team_number}
                       </div>
-                      <h3 className="mt-1 font-display text-lg font-semibold leading-tight">
-                        {t.team_name}
-                      </h3>
+                      <h3 className="mt-1 font-display text-lg font-semibold leading-tight">{t.team_name}</h3>
                     </div>
                     <div className="text-2xl leading-none" title={t.country}>
                       {countryToFlag(t.country)}
@@ -168,9 +186,7 @@ function NetworkPage() {
                     <MapPin className="h-3.5 w-3.5" />
                     {[t.city, t.country].filter(Boolean).join(", ")}
                   </div>
-                  {t.ftc_region && (
-                    <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>
-                  )}
+                  {t.ftc_region && <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>}
                   {t.expertise && t.expertise.length > 0 && (
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {t.expertise.map((tag) => (
@@ -191,23 +207,22 @@ function NetworkPage() {
       </Section>
 
       <Section>
-        <SectionHeader
-          eyebrow="Global Reach"
-          title="Every Kinect team on the map"
-          description="One pin per approved team. Click a pin to see the team."
-        />
+        <SectionHeader title="Get more info on teams by clicking their pins." />
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6">
           <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
           <WorldMap className="w-full" pins={pins} onPinClick={(p) => setSelectedId(p.id)} />
           <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5" />
-            {pins.length} team{pins.length === 1 ? "" : "s"} on map · {countries.length} {countries.length === 1 ? "country" : "countries"} represented
+            {pins.length} team{pins.length === 1 ? "" : "s"} on map · {countries.length}{" "}
+            {countries.length === 1 ? "country" : "countries"} represented
           </div>
           {selected && (
             <div className="mt-6 rounded-2xl border border-border bg-background p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Team #{selected.team_number}</div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Team #{selected.team_number}
+                  </div>
                   <h3 className="mt-1 font-display text-lg font-semibold">{selected.team_name}</h3>
                   <div className="mt-1 text-sm text-muted-foreground">
                     {[selected.city, selected.country].filter(Boolean).join(", ")}
@@ -216,12 +231,22 @@ function NetworkPage() {
                   {selected.expertise && selected.expertise.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {selected.expertise.map((tag) => (
-                        <span key={tag} className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">{tag}</span>
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   )}
                 </div>
-                <button onClick={() => setSelectedId(null)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
+                <button
+                  onClick={() => setSelectedId(null)}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Close
+                </button>
               </div>
             </div>
           )}
