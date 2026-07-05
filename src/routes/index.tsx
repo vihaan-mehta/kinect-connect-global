@@ -1,5 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Lightbulb, Megaphone, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,12 +13,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
+          "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge.",
       },
       {
         property: "og:description",
         content:
-          "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
+          "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge.",
       },
       { property: "og:url", content: "https://kinect-global.com/" },
     ],
@@ -34,8 +33,8 @@ export const Route = createFileRoute("/")({
             name: "Kinect",
             url: "https://kinect-global.com/",
             description:
-              "A student-led global initiative empowering FIRST Tech Challenge teams through mentorship, collaboration, and shared knowledge.",
-            founder: { "@type": "SportsTeam", name: "FTC Team KinetIQ" },
+              "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge.",
+            founder: { "@type": "SportsTeam", name: "FTC Team KinetIQ #31257" },
           },
           {
             "@context": "https://schema.org",
@@ -49,6 +48,29 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
+const missions = [
+  {
+    icon: Users,
+    title: "Connect Teams",
+    desc: "Help FTC teams build relationships beyond their local communities.",
+  },
+  {
+    icon: BookOpen,
+    title: "Share Knowledge",
+    desc: "Make CAD, code, strategy, and outreach resources easier to access.",
+  },
+  {
+    icon: Lightbulb,
+    title: "Inspire Innovation",
+    desc: "Bring together different perspectives to spark new ideas.",
+  },
+  {
+    icon: Megaphone,
+    title: "Expand STEM Access",
+    desc: "Support new and developing teams with guidance from the FTC community.",
+  },
+];
 
 function Index() {
   return (
@@ -64,46 +86,12 @@ function Index() {
   );
 }
 
-function JoinMovement() {
-  return (
-    <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-14">
-        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">
-            Join the Movement
-          </div>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our mission</h2>
-          <p className="mt-4 text-muted-foreground sm:text-lg">
-            Kinect is a student-led initiative founded by FTC Team KinetIQ to strengthen the
-            global FIRST Tech Challenge community through collaboration, networking, mentorship,
-            and shared learning opportunities.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
-            >
-              <Link to="/join">
-                Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/network">Explore the Network</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
 function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-border/60">
       <div className="absolute inset-0 grid-bg opacity-60" />
       <div className="absolute inset-x-0 top-0 h-[600px] bg-[image:var(--gradient-hero)]" />
+
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pt-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -113,17 +101,18 @@ function Hero() {
         >
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
-            Founded by FTC Team KinetIQ
+            Founded by FTC Team KinetIQ #31257
           </div>
+
           <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
-            Connecting FTC Teams{" "}
-            <span className="text-gradient">Across the Globe</span>
+            Connecting FTC Teams <span className="text-gradient">Across the Globe</span>
           </h1>
+
           <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Kinect is a student-led initiative that empowers FIRST Tech Challenge
-            teams through mentorship, collaboration, technical knowledge, and global
-            partnerships.
+            Kinect is a student-led initiative that helps FIRST Tech Challenge teams connect through mentorship,
+            collaboration, technical knowledge, and global partnerships.
           </p>
+
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
               asChild
@@ -134,6 +123,7 @@ function Hero() {
                 Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
+
             <Button asChild size="lg" variant="outline">
               <Link to="/mentorship">Explore Mentorship</Link>
             </Button>
@@ -154,36 +144,30 @@ function Hero() {
   );
 }
 
-const missions = [
-  { icon: Users, title: "Connect Teams", desc: "Build relationships across borders." },
-  { icon: BookOpen, title: "Share Knowledge", desc: "Open libraries of CAD, code, and strategy." },
-  { icon: Lightbulb, title: "Inspire Innovation", desc: "Spark new approaches to FTC challenges." },
-  { icon: Megaphone, title: "Expand STEM Access", desc: "Lower the barrier to robotics worldwide." },
-];
-
 function AboutTeaser() {
   return (
     <Section>
       <SectionHeader
-        eyebrow="About Kinect"
         title="A network built by students, for students."
-        description="Kinect was founded by FTC Team KinetIQ to strengthen the global robotics community. Through mentorship, resource sharing, workshops, and collaboration, Kinect helps teams learn from one another and grow together."
+        description="Kinect was started by FTC Team #31257 KinetIQ to bring the global FTC community together through mentorship, workshops, resource sharing, and collaboration."
       />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {missions.map((m, i) => (
+        {missions.map((mission, index) => (
           <motion.div
-            key={m.title}
+            key={mission.title}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.08, duration: 0.4 }}
+            transition={{ delay: index * 0.08, duration: 0.4 }}
             className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/40 hover:shadow-elegant"
           >
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
-              <m.icon className="h-5 w-5" />
+              <mission.icon className="h-5 w-5" />
             </div>
-            <h3 className="font-display text-lg font-semibold">{m.title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{m.desc}</p>
+
+            <h3 className="font-display text-lg font-semibold">{mission.title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{mission.desc}</p>
           </motion.div>
         ))}
       </div>
@@ -191,22 +175,20 @@ function AboutTeaser() {
   );
 }
 
-
-function FinalCta() {
+function JoinMovement() {
   return (
     <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-16">
-        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-10" />
-        <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 -z-10 h-64 w-64 rounded-full bg-primary-glow/30 blur-3xl" />
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-            Ready to join the network?
-          </h2>
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-14">
+        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
+
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our mission</h2>
+
           <p className="mt-4 text-muted-foreground sm:text-lg">
-            Whether you're starting your first season or returning veterans, there's
-            a place for your team in Kinect.
+            Kinect is a student-led initiative founded by FTC Team #31257 KinetIQ to strengthen the global FIRST Tech
+            Challenge community through collaboration, networking, mentorship, and shared learning opportunities.
           </p>
+
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button
               asChild
@@ -217,6 +199,43 @@ function FinalCta() {
                 Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
+
+            <Button asChild size="lg" variant="outline">
+              <Link to="/network">Explore the Network</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function FinalCta() {
+  return (
+    <Section>
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-16">
+        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-10" />
+        <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 -z-10 h-64 w-64 rounded-full bg-primary-glow/30 blur-3xl" />
+
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">Ready to join the network?</h2>
+
+          <p className="mt-4 text-muted-foreground sm:text-lg">
+            Whether you’re starting your first season or returning as veterans, there’s a place for your team in Kinect.
+          </p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+            >
+              <Link to="/join">
+                Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+
             <Button asChild size="lg" variant="outline">
               <Link to="/mentorship">Request a Mentor</Link>
             </Button>
