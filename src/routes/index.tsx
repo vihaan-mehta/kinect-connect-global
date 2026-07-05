@@ -9,7 +9,7 @@ import { WorldMap } from "@/components/world-map";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kinect — xx FTC Teams Across the Globe" },
+      { title: "Kinect — Connecting FTC Teams Across the Globe" },
       {
         name: "description",
         content:
