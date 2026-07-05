@@ -60,16 +60,12 @@ function ImpactPage() {
     [teams],
   );
 
-  const countriesCount = useMemo(
-    () => new Set(teams.map((t) => t.country).filter(Boolean)).size,
-    [teams],
-  );
+  const countriesCount = useMemo(() => new Set(teams.map((t) => t.country).filter(Boolean)).size, [teams]);
 
   const counters = [
     { icon: Globe2, label: "Countries Connected", value: countriesCount },
     { icon: Users2, label: "Teams Supported", value: teams.length },
     { icon: GraduationCap, label: "Students Reached", value: stats?.students_impacted ?? 0 },
-    { icon: Heart, label: "Mentorship Hours", value: 0 },
     { icon: Wrench, label: "Workshops Hosted", value: stats?.workshops_hosted ?? 0 },
   ];
 
@@ -106,9 +102,7 @@ function ImpactPage() {
               <div className="mt-3 text-3xl font-bold tracking-tight text-gradient sm:text-4xl">
                 <AnimatedCounter to={c.value} />
               </div>
-              <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {c.label}
-              </div>
+              <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{c.label}</div>
             </motion.div>
           ))}
         </div>
