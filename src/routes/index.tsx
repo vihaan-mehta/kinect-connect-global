@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Lightbulb, Megaphone, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Lightbulb, Megaphone, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "@/components/section";
 import { StatBanner } from "@/components/stat-banner";
@@ -99,11 +99,6 @@ function Hero() {
           transition={{ duration: 0.7 }}
           className="flex flex-col justify-center"
         >
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5" />
-            Founded by FTC Team KinetIQ #31257
-          </div>
-
           <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
             Connecting FTC Teams <span className="text-gradient">Across the Globe</span>
           </h1>
