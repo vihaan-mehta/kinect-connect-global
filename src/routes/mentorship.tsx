@@ -21,6 +21,8 @@ import {
   listTeamRequests,
   submitMentorshipRequest,
   cancelMentorshipRequest,
+  requestSpecificMentor,
+  type MentorTeam,
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
