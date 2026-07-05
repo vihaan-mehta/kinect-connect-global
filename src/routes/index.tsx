@@ -99,7 +99,7 @@ function Hero() {
           transition={{ duration: 0.7 }}
           className="flex flex-col justify-center"
         >
-          <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
             Connecting FTC Teams <span className="text-gradient">Across the Globe</span>
           </h1>
 
