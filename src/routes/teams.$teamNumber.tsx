@@ -19,12 +19,8 @@ export const Route = createFileRoute("/teams/$teamNumber")({
   head: ({ params, loaderData }) => {
     const team = loaderData?.team;
     const url = `https://kinect-global.com/teams/${params.teamNumber}`;
-    const title = team
-      ? `#${team.team_number} ${team.team_name} — Kinect`
-      : `Team ${params.teamNumber} — Kinect`;
-    const locationStr = team
-      ? [team.city, team.ftc_region, team.country].filter(Boolean).join(", ")
-      : "";
+    const title = team ? `#${team.team_number} ${team.team_name} — Kinect` : `Team ${params.teamNumber} — Kinect`;
+    const locationStr = team ? [team.city, team.ftc_region, team.country].filter(Boolean).join(", ") : "";
     const description = team
       ? `Public Kinect profile for FTC Team #${team.team_number} ${team.team_name}${locationStr ? ` based in ${locationStr}` : ""}. See their initiatives, outreach, and events.`
       : `Public Kinect profile for FTC Team ${params.teamNumber}.`;
@@ -77,7 +73,11 @@ function PublicProfilePage() {
   });
 
   if (isLoading) {
-    return <Section><p className="text-center text-muted-foreground">Loading…</p></Section>;
+    return (
+      <Section>
+        <p className="text-center text-muted-foreground">Loading…</p>
+      </Section>
+    );
   }
   if (!data) {
     return (
@@ -88,7 +88,9 @@ function PublicProfilePage() {
             We couldn't find a Kinect team with number <span className="font-medium">{teamNumber}</span>.
           </p>
           <div className="mt-4">
-            <Button asChild variant="outline"><Link to="/network">Browse the network</Link></Button>
+            <Button asChild variant="outline">
+              <Link to="/network">Browse the network</Link>
+            </Button>
           </div>
         </div>
       </Section>
@@ -101,15 +103,26 @@ function PublicProfilePage() {
 
   const recent = [
     ...eventsHosted.slice(0, 5).map((e) => ({
-      kind: "Hosted", title: e.title, date: e.event_date, link: `/events`,
+      kind: "Hosted",
+      title: e.title,
+      date: e.event_date,
+      link: `/events`,
     })),
     ...initiatives.slice(0, 5).map((i) => ({
-      kind: i.status, title: i.name, date: i.start_date ?? i.created_at, link: null as string | null,
+      kind: i.status,
+      title: i.name,
+      date: i.start_date ?? i.created_at,
+      link: null as string | null,
     })),
     ...outreach.slice(0, 5).map((o) => ({
-      kind: "Outreach", title: o.title, date: o.outreach_date, link: null as string | null,
+      kind: "Outreach",
+      title: o.title,
+      date: o.outreach_date,
+      link: null as string | null,
     })),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 8);
+  ]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 8);
 
   return (
     <>
@@ -125,7 +138,9 @@ function PublicProfilePage() {
               {[team.city, team.ftc_region, team.country].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <Button asChild variant="outline" size="sm"><Link to="/network">← All teams</Link></Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/network">← All teams</Link>
+          </Button>
         </div>
       </Section>
 
@@ -133,7 +148,7 @@ function PublicProfilePage() {
         <dl className="grid gap-3 sm:grid-cols-3">
           <PublicStat label="Outreach person-hours" value={totalPersonHours.toLocaleString()} />
           <PublicStat label="People reached" value={totalPeopleReached.toLocaleString()} />
-          <PublicStat label="Events hosted" value={String(eventsHosted.length)} />
+          <PublicStat label="Events hosted (Through Kinect)" value={String(eventsHosted.length)} />
         </dl>
       </Section>
 
@@ -156,21 +171,28 @@ function PublicProfilePage() {
                 <Row label="FTC Region" value={team.ftc_region ?? "—"} />
                 <Row label="Areas of Expertise" value={team.expertise.join(", ") || "—"} />
                 <Row label="Areas Seeking Help" value={team.seeking_help.join(", ") || "—"} />
-                <Row label="Mentorship" value={
-                  team.available_to_mentor ? "Available to mentor" :
-                  team.interested_mentorship ? "Seeking mentorship" : "Not active"
-                } />
+                <Row
+                  label="Mentorship"
+                  value={
+                    team.available_to_mentor
+                      ? "Available to mentor"
+                      : team.interested_mentorship
+                        ? "Seeking mentorship"
+                        : "Not active"
+                  }
+                />
                 <Row label="Workshop Interest" value={team.interested_workshops ? "Yes" : "No"} />
                 {team.show_contact_publicly && team.website && (
-                  <Row label="Website" value={
-                    <a className="text-primary hover:underline" href={team.website} target="_blank" rel="noreferrer">
-                      Visit <ExternalLink className="ml-0.5 inline h-3 w-3" />
-                    </a>
-                  } />
+                  <Row
+                    label="Website"
+                    value={
+                      <a className="text-primary hover:underline" href={team.website} target="_blank" rel="noreferrer">
+                        Visit <ExternalLink className="ml-0.5 inline h-3 w-3" />
+                      </a>
+                    }
+                  />
                 )}
-                {team.show_contact_publicly && team.discord && (
-                  <Row label="Discord" value={team.discord} />
-                )}
+                {team.show_contact_publicly && team.discord && <Row label="Discord" value={team.discord} />}
               </dl>
             </Card>
 
@@ -186,13 +208,27 @@ function PublicProfilePage() {
                       {i.description && <p className="mt-1 text-sm text-muted-foreground">{i.description}</p>}
                       {i.photos.length > 0 && (
                         <div className="mt-3 grid grid-cols-3 gap-2">
-                          {i.photos.slice(0, 6).map((p) => signed[p] ? (
-                            <img key={p} src={signed[p]} alt="" className="aspect-video w-full rounded-md object-cover" />
-                          ) : null)}
+                          {i.photos
+                            .slice(0, 6)
+                            .map((p) =>
+                              signed[p] ? (
+                                <img
+                                  key={p}
+                                  src={signed[p]}
+                                  alt=""
+                                  className="aspect-video w-full rounded-md object-cover"
+                                />
+                              ) : null,
+                            )}
                         </div>
                       )}
                       {i.website && (
-                        <a href={i.website} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                        <a
+                          href={i.website}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        >
                           <Globe className="h-3 w-3" /> {i.website}
                         </a>
                       )}
@@ -214,9 +250,14 @@ function PublicProfilePage() {
                         </span>
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {o.outreach_type}{o.location ? ` · ${o.location}` : ""}
+                        {o.outreach_type}
+                        {o.location ? ` · ${o.location}` : ""}
                         {o.participants ? ` · ${o.participants} participants` : ""}
-                        {o.hours && o.participants ? ` · ${o.hours * o.participants} person-hours` : o.hours ? ` · ${o.hours}h/person` : ""}
+                        {o.hours && o.participants
+                          ? ` · ${o.hours * o.participants} person-hours`
+                          : o.hours
+                            ? ` · ${o.hours}h/person`
+                            : ""}
                       </div>
                       {o.description && <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>}
                     </div>
@@ -284,7 +325,9 @@ function PublicProfilePage() {
                   {recent.map((r, i) => (
                     <li key={i} className="flex justify-between gap-2">
                       <span>
-                        <span className="mr-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.kind}</span>
+                        <span className="mr-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                          {r.kind}
+                        </span>
                         {r.title}
                       </span>
                       <span className="text-xs text-muted-foreground">{new Date(r.date).toLocaleDateString()}</span>
