@@ -646,20 +646,21 @@ function EventSubmitDialog({
   const onSubmit = async () => {
     setSaving(true); setErr(null);
     try {
-      const payload = { ...form, email };
       if (event) {
         const r = await edit({ data: { email, id: event.id, patch: { ...form } } });
-        if (!r.ok) { setErr(r.error); setSaving(false); return; }
+        if (!r.ok) { setErr(r.error || "Failed to save event."); setSaving(false); return; }
       } else {
-        const r = await submit({ data: payload });
-        if (!r.ok) { setErr(r.error); setSaving(false); return; }
+        const r = await submit({ data: { ...form, email } });
+        if (!r.ok) { setErr(r.error || "Failed to submit event."); setSaving(false); return; }
       }
       setSaving(false); setOpen(false); onSaved();
     } catch (e) {
+      console.error("Event submit failed", e);
       setSaving(false);
-      setErr(e instanceof Error ? e.message : "Failed");
+      setErr(e instanceof Error ? e.message : "Failed to submit event. Please check the date and try again.");
     }
   };
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

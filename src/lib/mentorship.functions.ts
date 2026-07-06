@@ -105,8 +105,20 @@ export const submitMentorshipRequest = createServerFn({ method: "POST" })
       message: data.message || null,
     });
     if (error) return { ok: false as const, error: error.message };
+    const { notifyAdminTeam } = await import("@/lib/portal.functions");
+    const topicsText = data.topics?.length ? data.topics.join(", ") : "mentorship";
+    const requesterLabel = ref
+      ? `Team ${ref.team_number ?? ""} ${ref.team_name ?? ""}`.trim()
+      : data.email;
+    await notifyAdminTeam(
+      "mentorship_submitted",
+      `New mentorship request from ${requesterLabel}`,
+      `Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""}`,
+      "/admin",
+    );
     return { ok: true as const };
   });
+
 
 export const listTeamRequests = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
@@ -290,8 +302,16 @@ export const requestSpecificMentor = createServerFn({ method: "POST" })
       body: `Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Open your mentor inbox on the mentorship page to accept.`,
       link: "/mentorship",
     });
+    const { notifyAdminTeam } = await import("@/lib/portal.functions");
+    await notifyAdminTeam(
+      "mentorship_direct_request",
+      `Direct mentorship request from ${requesterLabel}`,
+      `${requesterLabel} directly requested ${mentor.team_number ?? ""} ${mentor.team_name ?? ""} as a mentor. Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""}`,
+      "/admin",
+    );
     return { ok: true as const };
   });
+
 
 export const claimMentorshipRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
