@@ -20,6 +20,27 @@ async function getTeamId(email: string): Promise<string | null> {
   return data?.id ?? null;
 }
 
+const ADMIN_TEAM_EMAIL = "kinetiqftc@gmail.com";
+
+export async function notifyAdminTeam(kind: string, title: string, body: string | null, link: string | null) {
+  const sb = await admin();
+  const { data: adminTeam } = await sb
+    .from("kinect_applications")
+    .select("id")
+    .eq("email", ADMIN_TEAM_EMAIL)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (!adminTeam?.id) return;
+  await sb.from("team_notifications").insert({
+    team_id: adminTeam.id,
+    kind,
+    title,
+    body,
+    link,
+  });
+}
+
+
 async function signMany(paths: string[]) {
   if (!paths.length) return {} as Record<string, string>;
   const sb = await admin();
