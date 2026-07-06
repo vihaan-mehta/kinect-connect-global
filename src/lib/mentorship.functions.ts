@@ -302,8 +302,16 @@ export const requestSpecificMentor = createServerFn({ method: "POST" })
       body: `Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Open your mentor inbox on the mentorship page to accept.`,
       link: "/mentorship",
     });
+    const { notifyAdminTeam } = await import("@/lib/portal.functions");
+    await notifyAdminTeam(
+      "mentorship_direct_request",
+      `Direct mentorship request from ${requesterLabel}`,
+      `${requesterLabel} directly requested ${mentor.team_number ?? ""} ${mentor.team_name ?? ""} as a mentor. Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""}`,
+      "/admin",
+    );
     return { ok: true as const };
   });
+
 
 export const claimMentorshipRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
