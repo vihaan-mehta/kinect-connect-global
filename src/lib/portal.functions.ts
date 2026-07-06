@@ -390,8 +390,16 @@ export const submitCommunityEvent = createServerFn({ method: "POST" })
     };
     const { error } = await sb.from("events").insert(row);
     if (error) return { ok: false as const, error: error.message };
+    await notifyAdminTeam(
+      "event_submitted",
+      `New event submitted: ${data.title}`,
+      `${team.team_number ?? ""} ${team.team_name ?? ""}`.trim() +
+        ` submitted "${data.title}" (${data.event_type}) for ${new Date(data.event_date).toLocaleString()}. Review it in the admin panel.`,
+      "/admin",
+    );
     return { ok: true as const };
   });
+
 
 export const listMyEvents = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
