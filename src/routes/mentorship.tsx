@@ -116,8 +116,8 @@ function MentorshipPage() {
               Learn from teams who've <span className="text-gradient">been there.</span>
             </h1>
             <p className="mt-6 text-muted-foreground sm:text-lg">
-              Talk with teams from around the world and get advice for design, outreach, programming, build, and
-              everything in between. Led by FTC students, and always free.
+              Talk with teams from around the world and get advice for outreach, code, build, and everything in between.
+              Led by FTC students, and always free.
             </p>
             {!email && (
               <Button
