@@ -34,6 +34,7 @@ import {
   listTeamRequests,
   submitMentorshipRequest,
   cancelMentorshipRequest,
+  requestSpecificMentor,
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
@@ -160,7 +161,7 @@ function MentorshipPage() {
 
       <Section>
         <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
-        <MentorDirectory mentors={mentors} />
+        <MentorDirectory mentors={mentors} currentTeamId={team?.id ?? null} email={email ?? null} />
       </Section>
 
       <Section>
@@ -380,6 +381,8 @@ function RequestRow({
 
 function MentorDirectory({
   mentors,
+  currentTeamId,
+  email,
 }: {
   mentors: {
     id: string;
@@ -389,9 +392,12 @@ function MentorDirectory({
     ftc_region: string | null;
     expertise: string[];
   }[];
+  currentTeamId: string | null;
+  email: string | null;
 }) {
   const [q, setQ] = useState("");
   const [expertise, setExpertise] = useState("");
+  const [activeMentor, setActiveMentor] = useState<null | (typeof mentors)[number]>(null);
 
   const allExpertise = useMemo(() => Array.from(new Set(mentors.flatMap((m) => m.expertise))).sort(), [mentors]);
 
@@ -446,30 +452,172 @@ function MentorDirectory({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((m) => (
-          <div key={m.id} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>
-                {countryToFlag(m.country)} {m.country}
-              </span>
-              {m.ftc_region && <span>· {m.ftc_region}</span>}
-            </div>
-
-            <div className="mt-1 font-display text-lg font-semibold">
-              #{m.team_number} {m.team_name}
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {m.expertise.map((e) => (
-                <span key={e} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                  {e}
+        {filtered.map((m) => {
+          const isOwn = currentTeamId === m.id;
+          const canRequest = !!email && !isOwn;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              disabled={!canRequest}
+              onClick={() => canRequest && setActiveMentor(m)}
+              className={`text-left rounded-2xl border border-border bg-card p-5 transition ${
+                canRequest ? "hover:border-primary/60 hover:shadow-md cursor-pointer" : "cursor-default opacity-90"
+              }`}
+              aria-label={canRequest ? `Request ${m.team_name} as a mentor` : m.team_name}
+            >
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>
+                  {countryToFlag(m.country)} {m.country}
                 </span>
+                {m.ftc_region && <span>· {m.ftc_region}</span>}
+              </div>
+
+              <div className="mt-1 font-display text-lg font-semibold">
+                #{m.team_number} {m.team_name}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {m.expertise.map((e) => (
+                  <span key={e} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    {e}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-4 text-xs font-medium text-primary">
+                {isOwn
+                  ? "This is your team"
+                  : email
+                    ? "Click to request as mentor →"
+                    : "Sign in to request this mentor"}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <DirectRequestDialog
+        mentor={activeMentor}
+        email={email}
+        onClose={() => setActiveMentor(null)}
+      />
+    </div>
+  );
+}
+
+function DirectRequestDialog({
+  mentor,
+  email,
+  onClose,
+}: {
+  mentor: null | { id: string; team_number: string; team_name: string; expertise: string[] };
+  email: string | null;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const requestFn = useServerFn(requestSpecificMentor);
+  const [message, setMessage] = useState("");
+  const [topics, setTopics] = useState<string[]>([]);
+  const [customTopic, setCustomTopic] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mentor) {
+      setMessage("");
+      setTopics([]);
+      setCustomTopic("");
+      setError(null);
+    }
+  }, [mentor?.id]);
+
+  const toggleTopic = (t: string) =>
+    setTopics((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
+
+  const submit = async () => {
+    if (!email || !mentor) return;
+    setBusy(true);
+    setError(null);
+    const finalTopics = [...topics];
+    if (customTopic.trim()) finalTopics.push(customTopic.trim());
+    try {
+      const res = await requestFn({
+        data: { email, mentor_team_id: mentor.id, topics: finalTopics, message },
+      });
+      if (!res.ok) {
+        setError(res.error ?? "Could not send request.");
+      } else {
+        qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+        qc.invalidateQueries({ queryKey: ["team-requests", email] });
+        onClose();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send request.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={!!mentor} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            Request #{mentor?.team_number} {mentor?.team_name} as mentor
+          </DialogTitle>
+        </DialogHeader>
+        {mentor && mentor.expertise.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs text-muted-foreground">Topics you'd like help with</p>
+            <div className="flex flex-wrap gap-1.5">
+              {mentor.expertise.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => toggleTopic(t)}
+                  className={`rounded-full px-3 py-1 text-xs transition ${
+                    topics.includes(t)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-primary/10 text-primary hover:bg-primary/20"
+                  }`}
+                >
+                  {t}
+                </button>
               ))}
             </div>
           </div>
-        ))}
-      </div>
-    </div>
+        )}
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">Add another topic (optional)</p>
+          <Input
+            value={customTopic}
+            onChange={(e) => setCustomTopic(e.target.value)}
+            placeholder="e.g. Swerve tuning"
+            maxLength={60}
+          />
+        </div>
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">Note to the mentor team</p>
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Briefly describe what kind of mentorship you're looking for."
+            rows={4}
+            maxLength={1000}
+          />
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button onClick={submit} disabled={busy || !email}>
+            <Send className="mr-2 h-4 w-4" /> Send request
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
