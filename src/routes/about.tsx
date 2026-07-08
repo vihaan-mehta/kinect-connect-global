@@ -69,8 +69,7 @@ function AboutPage() {
       <Section className="border-b border-border/60 bg-card/30">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Expanding connections beyond the local community,{" "}
-            <span className="text-gradient">created by FTC students.</span>
+            Expanding connections worldwide, <span className="text-gradient">created by FTC students.</span>
           </h1>
           <p className="mt-6 text-base text-muted-foreground sm:text-lg">
             Kinect was started by team #31257 KinetIQ to bring the global FTC community together. By providing easy
