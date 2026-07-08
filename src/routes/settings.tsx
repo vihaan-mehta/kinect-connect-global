@@ -126,7 +126,7 @@ function SettingsPage() {
               </Field>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Used to power the live “Students Reached” counter on the Impact page.
+              Used to power the live “Students Reached” counter across the site.
             </p>
           </Group>
 
