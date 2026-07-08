@@ -17,7 +17,6 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
 import { Route as JoinRouteImport } from './routes/join'
-import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -67,11 +66,6 @@ const MentorshipRoute = MentorshipRouteImport.update({
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ImpactRoute = ImpactRouteImport.update({
-  id: '/impact',
-  path: '/impact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -133,7 +127,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
-  '/impact': typeof ImpactRoute
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
@@ -154,7 +147,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
-  '/impact': typeof ImpactRoute
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
@@ -176,7 +168,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
-  '/impact': typeof ImpactRoute
   '/join': typeof JoinRoute
   '/mentorship': typeof MentorshipRoute
   '/network': typeof NetworkRoute
@@ -199,7 +190,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/events'
-    | '/impact'
     | '/join'
     | '/mentorship'
     | '/network'
@@ -220,7 +210,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/events'
-    | '/impact'
     | '/join'
     | '/mentorship'
     | '/network'
@@ -241,7 +230,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/events'
-    | '/impact'
     | '/join'
     | '/mentorship'
     | '/network'
@@ -263,7 +251,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   EventsRoute: typeof EventsRoute
-  ImpactRoute: typeof ImpactRoute
   JoinRoute: typeof JoinRoute
   MentorshipRoute: typeof MentorshipRoute
   NetworkRoute: typeof NetworkRoute
@@ -334,13 +321,6 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/impact': {
-      id: '/impact'
-      path: '/impact'
-      fullPath: '/impact'
-      preLoaderRoute: typeof ImpactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -423,7 +403,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   EventsRoute: EventsRoute,
-  ImpactRoute: ImpactRoute,
   JoinRoute: JoinRoute,
   MentorshipRoute: MentorshipRoute,
   NetworkRoute: NetworkRoute,

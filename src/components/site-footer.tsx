@@ -43,7 +43,7 @@ export function SiteFooter() {
             links={[
               { to: "/about", label: "What is Kinect" },
               { to: "/about", label: "Mission" },
-              { to: "/impact", label: "Our Impact" },
+              
             ]}
           />
           <FooterCol

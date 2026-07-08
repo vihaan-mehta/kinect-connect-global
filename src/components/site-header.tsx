@@ -9,7 +9,7 @@ import { useCurrentTeam } from "@/hooks/use-team";
 const nav = [
   { to: "/about", label: "About" },
   { to: "/network", label: "Network" },
-  { to: "/impact", label: "Impact" },
+  
   { to: "/mentorship", label: "Mentorship" },
   { to: "/events", label: "Events" },
 ] as const;
