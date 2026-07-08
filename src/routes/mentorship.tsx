@@ -161,7 +161,7 @@ function MentorshipPage() {
 
       <Section>
         <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
-        <MentorDirectory mentors={mentors} />
+        <MentorDirectory mentors={mentors} currentTeamId={team?.id ?? null} email={email ?? null} />
       </Section>
 
       <Section>
