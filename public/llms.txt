@@ -10,7 +10,7 @@ Kinect is a platform built by FTC teams for FTC teams. It helps robotics teams a
 - [About](/about): Mission, values, and the story behind Kinect.
 - [Join the Network](/join): Application form for FTC teams to join the Kinect network.
 - [Our Network](/network): Searchable directory of approved Kinect teams with an interactive world map.
-- [Impact](/impact): Live statistics on teams reached, students impacted, countries, and mentorship hours.
+
 - [Events](/events): Browse upcoming community events and register to participate.
 - [Mentorship](/mentorship): Mentor directory and request help from experienced teams.
 - [Stories](/stories): Outreach stories and impact highlights from the Kinect community.
