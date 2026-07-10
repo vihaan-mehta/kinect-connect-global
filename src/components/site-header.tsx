@@ -35,9 +35,10 @@ export function SiteHeader() {
             <img
               src={kinectLogoAsset.url}
               alt="Kinect logo"
-              className="h-5 w-5 object-contain"
+              className="h-7 w-7 object-contain"
             />
           </div>
+
           <span className="font-display text-lg font-bold tracking-tight">Kinect</span>
         </Link>
 
