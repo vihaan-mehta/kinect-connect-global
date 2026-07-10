@@ -85,24 +85,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Kinect is a student-led global initiative that empowers FIRST Tech Challenge teams through mentorship, collaboration, and shared technical knowledge.",
+          "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge.",
       },
       { name: "author", content: "FTC Team KinetIQ" },
       { property: "og:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
       {
         property: "og:description",
         content:
-          "A global network of FIRST Tech Challenge teams sharing mentorship, knowledge, and support.",
+          "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Kinect" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
-      { name: "description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
-      { property: "og:description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
-      { name: "twitter:description", content: "Kinect connects FIRST Tech Challenge teams globally, offering resources, mentorship, and collaboration." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4c49cd82-e01b-4e1d-97fa-69b6355773ef" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4c49cd82-e01b-4e1d-97fa-69b6355773ef" },
+      { name: "description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
+      { property: "og:description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
+      { name: "twitter:description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/866e4760-e877-4004-b0c0-6242c3104da3" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/866e4760-e877-4004-b0c0-6242c3104da3" },
     ],
     links: [
       {
