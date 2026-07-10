@@ -56,7 +56,7 @@ function NetworkPage() {
   const [country, setCountry] = useState("all");
   const [region, setRegion] = useState("all");
   const [expertise, setExpertise] = useState("all");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const countries = useMemo(() => Array.from(new Set(teams.map((t) => t.country))).sort(), [teams]);
   const regions = useMemo(
