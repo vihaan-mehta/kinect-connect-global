@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useCurrentTeam } from "@/hooks/use-team";
+import kinectLogoAsset from "@/assets/kinect-logo.png.asset.json";
+
 
 const nav = [
   { to: "/about", label: "About" },
@@ -30,10 +32,15 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2 group">
           <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-[image:var(--gradient-primary)] shadow-glow">
-            <Zap className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
+            <img
+              src={kinectLogoAsset.url}
+              alt="Kinect logo"
+              className="h-5 w-5 object-contain"
+            />
           </div>
           <span className="font-display text-lg font-bold tracking-tight">Kinect</span>
         </Link>
+
 
         <nav className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => (
