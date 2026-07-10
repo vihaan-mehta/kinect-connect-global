@@ -177,7 +177,7 @@ function NetworkPage() {
                 <Link
                   to="/teams/$teamNumber"
                   params={{ teamNumber: t.team_number }}
-                  onMouseEnter={() => setSelectedId(t.id)}
+                  onMouseEnter={() => setSelectedIds([t.id])}
                   className="group block cursor-pointer rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
                 >
                   <div className="flex items-start justify-between gap-3">
