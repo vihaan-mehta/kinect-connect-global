@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Zap, Instagram, Youtube, Github } from "lucide-react";
+import { Instagram, Youtube, Github } from "lucide-react";
+import kinectLogoAsset from "@/assets/kinect-logo.png.asset.json";
 
 const DiscordIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
