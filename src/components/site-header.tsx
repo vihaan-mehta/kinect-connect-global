@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Zap, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, LogIn, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useCurrentTeam } from "@/hooks/use-team";
+import kinectLogoAsset from "@/assets/kinect-logo.png.asset.json";
+
 
 const nav = [
   { to: "/about", label: "About" },
