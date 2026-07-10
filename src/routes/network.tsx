@@ -77,17 +77,26 @@ function NetworkPage() {
     return matchesQ && matchesC && matchesR && matchesE;
   });
 
-  const pins: Pin[] = filtered
-    .filter((t) => t.latitude != null && t.longitude != null)
-    .map((t) => ({
-      id: t.id,
-      lat: t.latitude!,
-      lon: t.longitude!,
-      label: `#${t.team_number} ${t.team_name}`,
-      sub: [t.city, t.country].filter(Boolean).join(", "),
-    }));
+  const teamsWithCoords = filtered.filter((t) => t.latitude != null && t.longitude != null);
+  const coordKey = (lat: number, lon: number) => `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  const groups = new Map<string, typeof teamsWithCoords>();
+  for (const t of teamsWithCoords) {
+    const k = coordKey(t.latitude!, t.longitude!);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(t);
+  }
+  const pins: Pin[] = Array.from(groups.entries()).map(([k, ts]) => {
+    const first = ts[0];
+    return {
+      id: k,
+      lat: first.latitude!,
+      lon: first.longitude!,
+      label: ts.length === 1 ? `#${first.team_number} ${first.team_name}` : `${ts.length} teams here`,
+      sub: [first.city, first.country].filter(Boolean).join(", "),
+    };
+  });
 
-  const selected = teams.find((t) => t.id === selectedId);
+  const selectedTeams = teams.filter((t) => selectedIds.includes(t.id));
 
   return (
     <>
