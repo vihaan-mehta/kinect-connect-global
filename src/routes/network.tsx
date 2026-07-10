@@ -219,43 +219,62 @@ function NetworkPage() {
         <SectionHeader title="Get more info on teams by clicking their pins." />
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6">
           <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
-          <WorldMap className="w-full" pins={pins} onPinClick={(p) => setSelectedId(p.id)} />
+          <WorldMap
+            className="w-full"
+            pins={pins}
+            onPinClick={(p) => {
+              const ts = groups.get(p.id) ?? [];
+              setSelectedIds(ts.map((t) => t.id));
+            }}
+          />
           <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5" />
-            {pins.length} team{pins.length === 1 ? "" : "s"} on map · {countries.length}{" "}
+            {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} on map · {countries.length}{" "}
             {countries.length === 1 ? "country" : "countries"} represented
           </div>
-          {selected && (
+          {selectedTeams.length > 0 && (
             <div className="mt-6 rounded-2xl border border-border bg-background p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    Team #{selected.team_number}
-                  </div>
-                  <h3 className="mt-1 font-display text-lg font-semibold">{selected.team_name}</h3>
-                  <div className="mt-1 text-sm text-muted-foreground">
-                    {[selected.city, selected.country].filter(Boolean).join(", ")}
-                    {selected.ftc_region && ` · ${selected.ftc_region}`}
-                  </div>
-                  {selected.expertise && selected.expertise.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {selected.expertise.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+              <div className="mb-3 flex items-center justify-between">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} at this location
                 </div>
                 <button
-                  onClick={() => setSelectedId(null)}
+                  onClick={() => setSelectedIds([])}
                   className="text-xs text-muted-foreground hover:text-foreground"
                 >
                   Close
                 </button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {selectedTeams.map((s) => (
+                  <Link
+                    key={s.id}
+                    to="/teams/$teamNumber"
+                    params={{ teamNumber: s.team_number }}
+                    className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                  >
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Team #{s.team_number}
+                    </div>
+                    <h3 className="mt-1 font-display text-base font-semibold">{s.team_name}</h3>
+                    <div className="mt-1 text-sm text-muted-foreground">
+                      {[s.city, s.country].filter(Boolean).join(", ")}
+                      {s.ftc_region && ` · ${s.ftc_region}`}
+                    </div>
+                    {s.expertise && s.expertise.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {s.expertise.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </Link>
+                ))}
               </div>
             </div>
           )}
