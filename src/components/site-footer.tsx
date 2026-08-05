@@ -16,17 +16,13 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[image:var(--gradient-primary)]">
-                <img
-                  src={kinectLogoAsset.url}
-                  alt="Kinect logo"
-                  className="h-7 w-7 object-contain"
-                />
+                <img src={kinectLogoAsset.url} alt="Kinect logo" className="h-7 w-7 object-contain" />
               </div>
               <span className="font-display text-lg font-bold">Kinect</span>
             </div>
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">Building a connected FTC community.</p>
             <div className="mt-6 flex gap-2">
-              {[{ href: "https://instagram.com/kinectftc", Icon: Instagram, label: "Instagram" }].map(
+              {[{ href: "https://instagram.com/ftc.kinetiq", Icon: Instagram, label: "Instagram" }].map(
                 ({ href, Icon, label }) => (
                   <a
                     key={label}
@@ -48,7 +44,6 @@ export function SiteFooter() {
             links={[
               { to: "/about", label: "What is Kinect" },
               { to: "/about", label: "Mission" },
-              
             ]}
           />
           <FooterCol
