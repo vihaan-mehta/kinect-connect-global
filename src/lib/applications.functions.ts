@@ -423,11 +423,8 @@ async function assertAdmin(ctx: { supabase: ReturnType<typeof publicClient>; use
 export const adminListApplications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    // Verify admin role as the caller (RLS applies), then read full rows with the
-    // trusted server client: contact columns are no longer readable by `authenticated`.
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await context.supabase
       .from("kinect_applications")
       .select("*")
       .order("created_at", { ascending: false });
