@@ -1,0 +1,1 @@
+GRANT SELECT (discord, website) ON public.kinect_applications TO anon, authenticated;
