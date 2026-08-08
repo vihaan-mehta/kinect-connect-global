@@ -1,15 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { Search, Users, Globe2, MapPin } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Section, SectionHeader } from "@/components/section";
 import { WorldMap, type MapPin as Pin } from "@/components/world-map";
 import { getNetwork } from "@/lib/applications.functions";
 import { countryToFlag } from "@/lib/country-flag";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
+import s from "./network.module.css";
 
 export const Route = createFileRoute("/network")({
   head: () => ({
@@ -32,14 +30,14 @@ export const Route = createFileRoute("/network")({
   }),
   component: NetworkPage,
   errorComponent: ({ error }) => (
-    <Section>
-      <p className="text-center text-muted-foreground">{error.message}</p>
-    </Section>
+    <section className="k-band">
+      <p className="k-shell k-text">{error.message}</p>
+    </section>
   ),
   notFoundComponent: () => (
-    <Section>
-      <p>No teams found.</p>
-    </Section>
+    <section className="k-band">
+      <p className="k-shell k-text">No teams found.</p>
+    </section>
   ),
 });
 
@@ -100,186 +98,165 @@ function NetworkPage() {
 
   return (
     <>
-      <Section>
-        <SectionHeader
-          as="h1"
-          title="A worldwide community of FTC teams."
-          description="Connect with teams beyond your local area. See what other teams are working on and find mentorship for your team."
-        />
-
-        <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search team, number, or city"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              className="pl-9"
-            />
+      <section className={s.head}>
+        <div className={`k-shell ${s.headGrid}`}>
+          <div>
+            <span className="k-eyebrow">Directory</span>
+            <h1 className={s.title}>Every team in the Kinect network.</h1>
           </div>
-          <select
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="all">All countries</option>
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="all">All FTC regions</option>
-            {regions.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-          <select
-            value={expertise}
-            onChange={(e) => setExpertise(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="all">All expertise</option>
-            {expertiseList.map((i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
-            ))}
-          </select>
+          <p className={s.intro}>
+            Search by team, city, region, or what a team can help with. Team pages list contact details the team
+            chose to publish.
+          </p>
         </div>
+      </section>
 
-        {isLoading ? (
-          <p className="text-center text-muted-foreground">Loading teams…</p>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-border p-12 text-center">
-            <Users className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">
-              {teams.length === 0 ? "No teams have joined yet. Be the first!" : "No teams match those filters."}
-            </p>
+      <div className={s.controls}>
+        <div className="k-shell">
+          <div className={s.controlRow}>
+            <div className={s.search}>
+              <Search size={15} />
+              <input
+                className="k-field"
+                placeholder="Search team, number, or city"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                aria-label="Search teams"
+              />
+            </div>
+            <select className="k-field" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country">
+              <option value="all">All countries</option>
+              {countries.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <select className="k-field" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="FTC region">
+              <option value="all">All regions</option>
+              {regions.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+            <select
+              className="k-field"
+              value={expertise}
+              onChange={(e) => setExpertise(e.target.value)}
+              aria-label="Expertise"
+            >
+              <option value="all">All expertise</option>
+              {expertiseList.map((i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ))}
+            </select>
           </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((t, i) => (
-              <motion.div
-                key={t.id}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(i * 0.04, 0.4), duration: 0.4 }}
-              >
+          <div className={s.count}>
+            {isLoading ? "Loading" : `${filtered.length} of ${teams.length} teams`}
+          </div>
+        </div>
+      </div>
+
+      <section className={s.index}>
+        <div className="k-shell">
+          {isLoading ? (
+            <p className={s.empty}>Loading teams…</p>
+          ) : filtered.length === 0 ? (
+            <p className={s.empty}>
+              {teams.length === 0
+                ? "No teams have registered yet. Yours can be the first."
+                : "No teams match those filters."}
+            </p>
+          ) : (
+            <div className={s.rows}>
+              {filtered.map((t) => (
                 <Link
+                  key={t.id}
                   to="/teams/$teamNumber"
                   params={{ teamNumber: t.team_number }}
                   onMouseEnter={() => setSelectedIds([t.id])}
-                  className="group block cursor-pointer rounded-sm border border-border bg-card p-5 transition-all hover:border-primary/40"
+                  className={s.row}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Team #{t.team_number}
-                      </div>
-                      <h3 className="mt-1 font-display text-lg font-semibold leading-tight">{t.team_name}</h3>
-                    </div>
-                    <div className="text-2xl leading-none" title={t.country}>
-                      {countryToFlag(t.country)}
-                    </div>
+                  <span className={s.num}>#{t.team_number}</span>
+                  <div>
+                    <h2 className={s.name}>{t.team_name}</h2>
+                    <p className={s.place}>
+                      <span aria-hidden="true">{countryToFlag(t.country)}</span>{" "}
+                      {[t.city, t.country].filter(Boolean).join(", ")}
+                      {t.ftc_region ? ` · ${t.ftc_region}` : ""}
+                    </p>
                   </div>
-                  <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {[t.city, t.country].filter(Boolean).join(", ")}
-                  </div>
-                  {t.ftc_region && <div className="mt-1 text-xs text-muted-foreground">{t.ftc_region}</div>}
                   {t.expertise && t.expertise.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
+                    <div className={s.tags}>
                       {t.expertise.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                        >
+                        <span key={tag} className="k-tag">
                           {tag}
                         </span>
                       ))}
                     </div>
                   )}
                 </Link>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </Section>
-
-      <Section>
-        <SectionHeader title="Get more info on teams by clicking their pins." />
-        <div className="relative overflow-hidden rounded-sm border border-border bg-card p-6">
-          <div className="absolute inset-0 -z-10 bg-primary opacity-5" />
-          <WorldMap
-            className="w-full"
-            pins={pins}
-            onPinClick={(p) => {
-              const ts = groups.get(p.id) ?? [];
-              setSelectedIds(ts.map((t) => t.id));
-            }}
-          />
-          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-            <Globe2 className="h-3.5 w-3.5" />
-            {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} on map · {countries.length}{" "}
-            {countries.length === 1 ? "country" : "countries"} represented
-          </div>
-          {selectedTeams.length > 0 && (
-            <div className="mt-6 rounded-sm border border-border bg-background p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} at this location
-                </div>
-                <button
-                  onClick={() => setSelectedIds([])}
-                  className="text-xs text-muted-foreground hover:text-foreground"
-                >
-                  Close
-                </button>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {selectedTeams.map((s) => (
-                  <Link
-                    key={s.id}
-                    to="/teams/$teamNumber"
-                    params={{ teamNumber: s.team_number }}
-                    className="block rounded-sm border border-border bg-card p-4 transition-colors hover:border-primary/40"
-                  >
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                      Team #{s.team_number}
-                    </div>
-                    <h3 className="mt-1 font-display text-base font-semibold">{s.team_name}</h3>
-                    <div className="mt-1 text-sm text-muted-foreground">
-                      {[s.city, s.country].filter(Boolean).join(", ")}
-                      {s.ftc_region && ` · ${s.ftc_region}`}
-                    </div>
-                    {s.expertise && s.expertise.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {s.expertise.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </Link>
-                ))}
-              </div>
+              ))}
             </div>
           )}
         </div>
-      </Section>
+      </section>
+
+      <section className={s.mapBand}>
+        <div className="k-shell">
+          <span className="k-eyebrow">Geography</span>
+          <h2 className="k-h2" style={{ marginTop: "var(--k-3)" }}>
+            Where the network is. Select a marker to see the teams there.
+          </h2>
+
+          <div className={s.mapLayout}>
+            <div>
+              <WorldMap
+                className="w-full"
+                pins={pins}
+                onPinClick={(p) => setSelectedIds((groups.get(p.id) ?? []).map((t) => t.id))}
+              />
+              <p className={s.mapCaption}>
+                {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} mapped ·{" "}
+                {countries.length} {countries.length === 1 ? "country" : "countries"}
+              </p>
+            </div>
+
+            {selectedTeams.length > 0 && (
+              <div className={s.selected}>
+                <div className={s.selectedHead}>
+                  <span className="k-eyebrow">
+                    {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} here
+                  </span>
+                  <button type="button" className={s.closeBtn} onClick={() => setSelectedIds([])}>
+                    Clear
+                  </button>
+                </div>
+                <div className={s.selectedList}>
+                  {selectedTeams.map((t) => (
+                    <Link
+                      key={t.id}
+                      to="/teams/$teamNumber"
+                      params={{ teamNumber: t.team_number }}
+                      className={s.selectedItem}
+                    >
+                      <span className={s.num}>#{t.team_number}</span>
+                      <h3 className={s.name}>{t.team_name}</h3>
+                      <p className={s.place}>
+                        {[t.city, t.country].filter(Boolean).join(", ")}
+                        {t.ftc_region ? ` · ${t.ftc_region}` : ""}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
