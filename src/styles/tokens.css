@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Kinect design tokens
+   Palette: Ink & Signal Blue. Warm paper neutrals, deep ink, one signal blue.
+   No gradients. Restrained radii. Borders and type carry hierarchy.
+   ========================================================================== */
+
+:root {
+  /* --- Neutrals (warm paper) --- */
+  --k-paper: #f4f2ed;
+  --k-paper-raised: #faf9f6;
+  --k-paper-sunk: #ebe8e1;
+  --k-rule: #ddd8ce;
+  --k-rule-strong: #c6c0b3;
+
+  /* --- Ink --- */
+  --k-ink: #1b2430;
+  --k-ink-2: #47505d;
+  --k-ink-3: #6f7885;
+
+  /* --- Signal (single accent) --- */
+  --k-signal: #2f5bd0;
+  --k-signal-ink: #22409a;
+  --k-signal-wash: #e6eafa;
+  --k-on-signal: #f7f8fc;
+
+  /* --- Support (status only, never decoration) --- */
+  --k-warn: #8a5a12;
+  --k-warn-wash: #f6eeda;
+  --k-danger: #a03225;
+
+  /* --- Type --- */
+  --k-font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --k-font-text: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --k-font-mono: ui-monospace, "SFMono-Regular", "Menlo", monospace;
+
+  --k-t-micro: 0.6875rem;   /* 11px  labels, metadata */
+  --k-t-small: 0.8125rem;   /* 13px  secondary text */
+  --k-t-body: 0.9375rem;    /* 15px  base reading */
+  --k-t-body-lg: 1.0625rem; /* 17px  lede */
+  --k-t-h4: 1.0625rem;
+  --k-t-h3: 1.3125rem;
+  --k-t-h2: 1.75rem;
+  --k-t-h1: 2.375rem;
+
+  --k-lh-tight: 1.12;
+  --k-lh-snug: 1.3;
+  --k-lh-body: 1.6;
+
+  --k-track-tight: -0.02em;
+  --k-track-label: 0.08em;
+
+  /* --- Measure --- */
+  --k-measure: 62ch;
+  --k-measure-short: 44ch;
+
+  /* --- Space (4px base) --- */
+  --k-1: 0.25rem;
+  --k-2: 0.5rem;
+  --k-3: 0.75rem;
+  --k-4: 1rem;
+  --k-5: 1.5rem;
+  --k-6: 2rem;
+  --k-7: 3rem;
+  --k-8: 4rem;
+  --k-9: 6rem;
+
+  /* --- Radius (restrained) --- */
+  --k-r-0: 0px;
+  --k-r-1: 2px;
+  --k-r-2: 4px;
+
+  /* --- Lines --- */
+  --k-hair: 1px solid var(--k-rule);
+  --k-hair-strong: 1px solid var(--k-rule-strong);
+  --k-ink-line: 1px solid var(--k-ink);
+
+  /* --- Layout --- */
+  --k-shell: 76rem;
+  --k-gutter: 1.25rem;
+
+  --k-focus: 2px solid var(--k-signal);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --k-t-h1: 3.25rem;
+    --k-t-h2: 2.125rem;
+    --k-t-h3: 1.4375rem;
+    --k-gutter: 2rem;
+  }
+}
+
+.dark {
+  --k-paper: #14181f;
+  --k-paper-raised: #1b2028;
+  --k-paper-sunk: #101419;
+  --k-rule: #2b323c;
+  --k-rule-strong: #3d4652;
+
+  --k-ink: #ecebe6;
+  --k-ink-2: #b0b6be;
+  --k-ink-3: #858d98;
+
+  --k-signal: #7d9cf2;
+  --k-signal-ink: #a8bdf7;
+  --k-signal-wash: #1c2740;
+  --k-on-signal: #101725;
+
+  --k-warn: #d5aa62;
+  --k-warn-wash: #2a2418;
+  --k-danger: #e08a7e;
+}
