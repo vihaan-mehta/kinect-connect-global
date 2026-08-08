@@ -1,16 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { motion } from "framer-motion";
 import { AnimatedCounter } from "@/components/animated-counter";
 import { getSiteStats } from "@/lib/applications.functions";
 import { useNetworkRealtime } from "@/hooks/use-network-realtime";
-
+import s from "./stat-banner.module.css";
 
 const labels = [
-  { key: "teams_connected", label: "Teams Connected" },
-  { key: "countries_connected", label: "Countries Connected" },
-  { key: "workshops_hosted", label: "Workshops Hosted" },
-  { key: "students_impacted", label: "Students Impacted" },
+  { key: "teams_connected", label: "Teams registered" },
+  { key: "countries_connected", label: "Countries represented" },
+  { key: "workshops_hosted", label: "Events hosted" },
+  { key: "students_impacted", label: "Students on those teams" },
 ] as const;
 
 export function StatBanner() {
@@ -23,27 +22,18 @@ export function StatBanner() {
   });
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-4">
-      {labels.map((s, i) => {
-        const value = (data?.[s.key] as number | undefined) ?? 0;
-        return (
-          <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
-            className="bg-card p-6 text-center sm:p-8"
-          >
-            <div className="text-3xl font-bold tracking-tight text-primary sm:text-4xl md:text-5xl">
-              <AnimatedCounter to={value} />
+    <div>
+      <div className={s.banner}>
+        {labels.map((stat) => (
+          <div key={stat.label} className={s.cell}>
+            <div className="k-figure">
+              <AnimatedCounter to={(data?.[stat.key] as number | undefined) ?? 0} />
             </div>
-            <div className="mt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:text-sm">
-              {s.label}
-            </div>
-          </motion.div>
-        );
-      })}
+            <span className={s.label}>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+      <p className={s.note}>Counted directly from registered teams. Updates as teams join.</p>
     </div>
   );
 }
