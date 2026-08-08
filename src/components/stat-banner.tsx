@@ -23,7 +23,7 @@ export function StatBanner() {
   });
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-4">
       {labels.map((s, i) => {
         const value = (data?.[s.key] as number | undefined) ?? 0;
         return (
@@ -35,7 +35,7 @@ export function StatBanner() {
             transition={{ delay: i * 0.1, duration: 0.5 }}
             className="bg-card p-6 text-center sm:p-8"
           >
-            <div className="text-3xl font-bold tracking-tight text-gradient sm:text-4xl md:text-5xl">
+            <div className="text-3xl font-bold tracking-tight text-primary sm:text-4xl md:text-5xl">
               <AnimatedCounter to={value} />
             </div>
             <div className="mt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:text-sm">

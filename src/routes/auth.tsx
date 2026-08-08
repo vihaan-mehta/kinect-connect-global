@@ -44,7 +44,7 @@ function AuthPage() {
 
   return (
     <Section>
-      <div className="mx-auto max-w-md rounded-3xl border border-border bg-card p-8">
+      <div className="mx-auto max-w-md rounded-sm border border-border bg-card p-8">
         <h1 className="text-2xl font-bold">{mode === "signin" ? "Sign in" : "Create account"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Admin access for Kinect organizers.
@@ -59,7 +59,7 @@ function AuthPage() {
             <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" disabled={loading} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+          <Button type="submit" disabled={loading} className="w-full bg-primary text-primary-foreground">
             {loading ? "…" : mode === "signin" ? "Sign in" : "Sign up"}
           </Button>
         </form>

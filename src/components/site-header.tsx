@@ -31,7 +31,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-[image:var(--gradient-primary)] shadow-glow">
+          <div className="relative flex h-9 w-9 items-center justify-center rounded-sm bg-primary">
             <img
               src={kinectLogoAsset.url}
               alt="Kinect logo"
@@ -84,7 +84,7 @@ export function SiteHeader() {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/signin"><LogIn className="mr-1 h-4 w-4" /> Sign in</Link>
               </Button>
-              <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground hover:opacity-90 shadow-elegant">
+              <Button asChild className="bg-primary text-primary-foreground hover:opacity-90">
                 <Link to="/join">Join Kinect</Link>
               </Button>
             </>
@@ -139,7 +139,7 @@ export function SiteHeader() {
               <Button asChild variant="outline" className="w-full">
                 <Link to="/signin" onClick={() => setOpen(false)}>Sign in</Link>
               </Button>
-              <Button asChild className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <Button asChild className="w-full bg-primary text-primary-foreground">
                 <Link to="/join" onClick={() => setOpen(false)}>Join Kinect</Link>
               </Button>
             </div>

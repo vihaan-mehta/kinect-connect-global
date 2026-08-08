@@ -158,7 +158,7 @@ function NetworkPage() {
         {isLoading ? (
           <p className="text-center text-muted-foreground">Loading teams…</p>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+          <div className="rounded-sm border border-dashed border-border p-12 text-center">
             <Users className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="mt-3 text-sm text-muted-foreground">
               {teams.length === 0 ? "No teams have joined yet. Be the first!" : "No teams match those filters."}
@@ -178,7 +178,7 @@ function NetworkPage() {
                   to="/teams/$teamNumber"
                   params={{ teamNumber: t.team_number }}
                   onMouseEnter={() => setSelectedIds([t.id])}
-                  className="group block cursor-pointer rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-elegant"
+                  className="group block cursor-pointer rounded-sm border border-border bg-card p-5 transition-all hover:border-primary/40"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -217,8 +217,8 @@ function NetworkPage() {
 
       <Section>
         <SectionHeader title="Get more info on teams by clicking their pins." />
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6">
-          <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
+        <div className="relative overflow-hidden rounded-sm border border-border bg-card p-6">
+          <div className="absolute inset-0 -z-10 bg-primary opacity-5" />
           <WorldMap
             className="w-full"
             pins={pins}
@@ -233,7 +233,7 @@ function NetworkPage() {
             {countries.length === 1 ? "country" : "countries"} represented
           </div>
           {selectedTeams.length > 0 && (
-            <div className="mt-6 rounded-2xl border border-border bg-background p-5">
+            <div className="mt-6 rounded-sm border border-border bg-background p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div className="text-xs uppercase tracking-wider text-muted-foreground">
                   {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} at this location
@@ -251,7 +251,7 @@ function NetworkPage() {
                     key={s.id}
                     to="/teams/$teamNumber"
                     params={{ teamNumber: s.team_number }}
-                    className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="block rounded-sm border border-border bg-card p-4 transition-colors hover:border-primary/40"
                   >
                     <div className="text-xs uppercase tracking-wider text-muted-foreground">
                       Team #{s.team_number}

@@ -73,7 +73,7 @@ function AdminPage() {
   if (!authorized) {
     return (
       <Section>
-        <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="mx-auto max-w-md rounded-sm border border-border bg-card p-8 text-center">
           <h1 className="text-xl font-bold">Not authorized</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Your account isn't an admin yet. Ask an existing admin to grant access.
@@ -179,7 +179,7 @@ function AdminDashboard() {
               <Download className="mr-1 h-4 w-4" /> Export CSV
             </Button>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-sm border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                 <tr>
@@ -291,7 +291,7 @@ function AdminDashboard() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-sm border border-border bg-card p-5">
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-2 text-3xl font-bold">{value}</div>
     </div>
@@ -300,7 +300,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-sm border border-border bg-card p-5">
       <h3 className="mb-3 font-display text-lg font-semibold">{title}</h3>
       {children}
     </div>
@@ -322,7 +322,7 @@ function StatsEditor({
     { key: "students_impacted", label: "Students Impacted" },
   ];
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
+    <div className="rounded-sm border border-border bg-card p-6">
       <h3 className="font-display text-lg font-semibold">Homepage counters</h3>
       <p className="mt-1 text-sm text-muted-foreground">These values appear on the homepage stat banner.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -411,7 +411,7 @@ function EventsAdmin() {
       </div>
       <div className="grid gap-3">
         {events.map((e) => (
-          <div key={e.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+          <div key={e.id} className="flex items-center justify-between rounded-sm border border-border bg-card p-4">
             <div className="flex items-start gap-3">
               <div className="rounded-md bg-primary/10 p-2 text-primary"><Calendar className="h-4 w-4" /></div>
               <div>
@@ -437,7 +437,7 @@ function EventsAdmin() {
           </div>
         ))}
         {events.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-sm border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             No events yet. Create your first one.
           </div>
         )}
@@ -534,7 +534,7 @@ function RegeocodeButton() {
   const [msg, setMsg] = useState<string | null>(null);
   const qc = useQueryClient();
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-sm">
+    <div className="mt-3 flex items-center gap-3 rounded-sm border border-border bg-card p-3 text-sm">
       <span className="text-muted-foreground">Update all map locations from current city/region/country:</span>
       <Button size="sm" variant="outline" disabled={busy} onClick={async () => {
         setBusy(true); setMsg(null);
@@ -587,7 +587,7 @@ function MentorshipAdmin({ apps }: { apps: AppRow[] }) {
         {requests.length === 0 ? (
           <p className="text-sm text-muted-foreground">No requests yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-sm border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                 <tr>
@@ -632,7 +632,7 @@ function MentorshipAdmin({ apps }: { apps: AppRow[] }) {
         <div className="grid gap-2">
           {mentors.length === 0 && <p className="text-sm text-muted-foreground">No active mentor teams.</p>}
           {mentors.map((m) => (
-            <div key={m.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-3">
+            <div key={m.id} className="flex items-center justify-between rounded-sm border border-border bg-card p-3">
               <div>
                 <div className="font-medium">#{m.team_number} {m.team_name}</div>
                 <div className="text-xs text-muted-foreground">{m.country} · {m.ftc_region ?? ""}</div>
@@ -648,7 +648,7 @@ function MentorshipAdmin({ apps }: { apps: AppRow[] }) {
         <div className="grid gap-2">
           {seeking.length === 0 && <p className="text-sm text-muted-foreground">No teams marked seeking.</p>}
           {seeking.map((m) => (
-            <div key={m.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-3">
+            <div key={m.id} className="flex items-center justify-between rounded-sm border border-border bg-card p-3">
               <div>
                 <div className="font-medium">#{m.team_number} {m.team_name}</div>
                 <div className="text-xs text-muted-foreground">{(m.seeking_help ?? []).join(", ") || "—"}</div>
@@ -682,12 +682,12 @@ function PendingEventsAdmin() {
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">{pending.length} pending submission(s)</div>
       {pending.length === 0 && (
-        <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-sm border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           No community-submitted events awaiting approval.
         </div>
       )}
       {pending.map((e) => (
-        <div key={e.id} className="rounded-xl border border-border p-4">
+        <div key={e.id} className="rounded-sm border border-border p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="font-semibold">{e.title}</div>

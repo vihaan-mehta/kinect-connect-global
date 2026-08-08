@@ -41,13 +41,13 @@ export const Route = createFileRoute("/dashboard")({
 function SignInPrompt() {
   return (
     <Section>
-      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+      <div className="mx-auto max-w-md rounded-sm border border-border bg-card p-6 text-center">
         <h1 className="font-display text-2xl font-bold">Please verify your team email to access this area.</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           We'll send a one-click magic link to the email you registered with Kinect.
         </p>
         <div className="mt-5 flex flex-col gap-2">
-          <Button asChild className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+          <Button asChild className="w-full bg-primary text-primary-foreground">
             <Link to="/signin" search={{ redirect: "/dashboard", verify: "1" }}>Verify email</Link>
           </Button>
           <Button asChild variant="outline" className="w-full">
@@ -128,7 +128,7 @@ function PortalTabs({ tab, setTab, email }: { tab: Tab; setTab: (t: Tab) => void
   const { data: notifs = [] } = useQuery({ queryKey: ["notifs", email], queryFn: () => notifFn({ data: { email } }) });
   const unread = notifs.filter((n) => !n.read).length;
   return (
-    <div className="mt-6 flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1 text-sm">
+    <div className="mt-6 flex flex-wrap gap-1 rounded-sm border border-border bg-card p-1 text-sm">
       <TabBtn cur={tab} val="dashboard" onClick={setTab} icon={LayoutDashboard} label="Dashboard" />
       <TabBtn cur={tab} val="outreach" onClick={setTab} icon={HandHeart} label="Outreach" />
       <TabBtn cur={tab} val="initiatives" onClick={setTab} icon={FileText} label="Initiatives" />
@@ -147,8 +147,8 @@ function TabBtn({
   const active = cur === val;
   return (
     <button onClick={() => onClick(val)}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 transition-colors ${
-        active ? "bg-[image:var(--gradient-primary)] text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+      className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-2 transition-colors ${
+        active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
       }`}>
       <Icon className="h-4 w-4" /> {label}
       {badge != null && badge > 0 && (
@@ -189,7 +189,7 @@ function DashboardTab({ email, team }: { email: string; team: NonNullable<Return
       <Stat label="Events registered" value={String(regs.length)} />
       <Stat label="Unread notifications" value={String(unread)} />
 
-      <div className="rounded-2xl border border-border bg-card p-6 md:col-span-2 lg:col-span-4">
+      <div className="rounded-sm border border-border bg-card p-6 md:col-span-2 lg:col-span-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold">Mentorship</h2>
           <Button asChild size="sm" variant="outline"><Link to="/mentorship">Manage</Link></Button>
@@ -245,7 +245,7 @@ function OutreachTab({ email }: { email: string }) {
       ) : (
         <div className="grid gap-3">
           {entries.map((e) => (
-            <div key={e.id} className="rounded-xl border border-border bg-card p-4">
+            <div key={e.id} className="rounded-sm border border-border bg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="font-medium">{e.title}</div>
@@ -401,7 +401,7 @@ function InitiativesTab({ email }: { email: string }) {
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {entries.map((it) => (
-            <div key={it.id} className="rounded-xl border border-border bg-card p-4">
+            <div key={it.id} className="rounded-sm border border-border bg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="font-medium">{it.name}</div>
@@ -585,7 +585,7 @@ function EventList({
       <h3 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
       <div className="grid gap-2">
         {events.map((e) => (
-          <div key={e.id} className="rounded-xl border border-border bg-card p-4">
+          <div key={e.id} className="rounded-sm border border-border bg-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="font-medium">{e.title}</div>
@@ -720,7 +720,7 @@ function NotificationsTab({ email }: { email: string }) {
       ) : (
         <ul className="space-y-2">
           {data.map((n) => (
-            <li key={n.id} className={`rounded-xl border bg-card p-4 ${n.read ? "border-border" : "border-primary/40"}`}>
+            <li key={n.id} className={`rounded-sm border bg-card p-4 ${n.read ? "border-border" : "border-primary/40"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-medium">{n.title}</div>
@@ -747,7 +747,7 @@ function NotificationsTab({ email }: { email: string }) {
 /* ============ Reusable bits ============ */
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-sm border border-border bg-card p-4">
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1 text-xl font-semibold">{value}</div>
     </div>
@@ -765,7 +765,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{children}</div>;
+  return <div className="rounded-sm border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 function PhotoUploader({ email, photos, onChange }: { email: string; photos: string[]; onChange: (p: string[]) => void }) {
@@ -896,7 +896,7 @@ function OutreachCharts({ entries }: { entries: OutreachEntry[] }) {
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div className="rounded-sm border border-border bg-card p-4">
       <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</div>
       {children}
     </div>

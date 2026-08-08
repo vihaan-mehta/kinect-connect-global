@@ -69,7 +69,7 @@ function AboutPage() {
       <Section className="border-b border-border/60 bg-card/30">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Expanding connections worldwide. <span className="text-gradient">By FTC students.</span>
+            Expanding connections worldwide. <span className="text-primary">By FTC students.</span>
           </h1>
           <p className="mt-6 text-base text-muted-foreground sm:text-lg">
             Kinect was started by team #31257 KinetIQ to bring the global FTC community together, providing easy access
@@ -88,9 +88,9 @@ function AboutPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="rounded-2xl border border-border bg-card p-8"
+              className="rounded-sm border border-border bg-card p-8"
             >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-sm bg-primary text-primary-foreground">
                 <m.icon className="h-6 w-6" />
               </div>
               <h3 className="font-display text-xl font-semibold">{m.title}</h3>
@@ -104,7 +104,7 @@ function AboutPage() {
         <SectionHeader title="Our values" align="center" />
         <div className="grid gap-6 md:grid-cols-3">
           {values.map((v) => (
-            <div key={v.title} className="rounded-2xl border border-border bg-background p-6">
+            <div key={v.title} className="rounded-sm border border-border bg-background p-6">
               <v.icon className="h-7 w-7 text-primary" />
               <h3 className="mt-4 font-display text-lg font-semibold">{v.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{v.desc}</p>
@@ -114,12 +114,12 @@ function AboutPage() {
       </Section>
 
       <Section>
-        <div className="rounded-3xl border border-border bg-card p-10 text-center sm:p-14">
+        <div className="rounded-sm border border-border bg-card p-10 text-center sm:p-14">
           <h2 className="text-2xl font-bold sm:text-3xl">Ready to be a part of it?</h2>
           <p className="mt-3 text-muted-foreground">
             Join the Kinect community and connect with FTC teams from around the world.
           </p>
-          <Button asChild size="lg" className="mt-6 bg-[image:var(--gradient-primary)] text-primary-foreground">
+          <Button asChild size="lg" className="mt-6 bg-primary text-primary-foreground">
             <Link to="/join">Join Kinect</Link>
           </Button>
         </div>

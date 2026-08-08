@@ -90,7 +90,7 @@ function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-border/60">
       <div className="absolute inset-0 grid-bg opacity-60" />
-      <div className="absolute inset-x-0 top-0 h-[600px] bg-[image:var(--gradient-hero)]" />
+      <div className="absolute inset-x-0 top-0 h-[600px] " />
 
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pt-24">
         <motion.div
@@ -100,7 +100,7 @@ function Hero() {
           className="flex flex-col justify-center"
         >
           <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
-            Connecting FTC Teams <span className="text-gradient">Across the Globe</span>
+            Connecting FTC Teams <span className="text-primary">Across the Globe</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
@@ -112,7 +112,7 @@ function Hero() {
             <Button
               asChild
               size="lg"
-              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+              className="bg-primary text-primary-foreground hover:opacity-90"
             >
               <Link to="/join">
                 Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
@@ -131,7 +131,7 @@ function Hero() {
           transition={{ duration: 0.9, delay: 0.2 }}
           className="relative flex items-center justify-center"
         >
-          <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-20 blur-3xl" />
+          <div className="absolute inset-0 -z-10 rounded-sm bg-primary opacity-20 blur-3xl" />
           <WorldMap className="w-full" />
         </motion.div>
       </div>
@@ -155,9 +155,9 @@ function AboutTeaser() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.08, duration: 0.4 }}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/40 hover:shadow-elegant"
+            className="group relative overflow-hidden rounded-sm border border-border bg-card p-6 transition-all hover:border-primary/40"
           >
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-sm bg-primary text-primary-foreground">
               <mission.icon className="h-5 w-5" />
             </div>
 
@@ -173,8 +173,8 @@ function AboutTeaser() {
 function JoinMovement() {
   return (
     <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-14">
-        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-5" />
+      <div className="relative overflow-hidden rounded-sm border border-border bg-card p-10 sm:p-14">
+        <div className="absolute inset-0 -z-10 bg-primary opacity-5" />
 
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our mission</h2>
@@ -188,7 +188,7 @@ function JoinMovement() {
             <Button
               asChild
               size="lg"
-              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+              className="bg-primary text-primary-foreground hover:opacity-90"
             >
               <Link to="/join">
                 Join Kinect <ArrowRight className="ml-1 h-4 w-4" />
@@ -208,8 +208,8 @@ function JoinMovement() {
 function FinalCta() {
   return (
     <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 sm:p-16">
-        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-primary)] opacity-10" />
+      <div className="relative overflow-hidden rounded-sm border border-border bg-card p-10 sm:p-16">
+        <div className="absolute inset-0 -z-10 bg-primary opacity-10" />
         <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
         <div className="absolute -bottom-20 -left-20 -z-10 h-64 w-64 rounded-full bg-primary-glow/30 blur-3xl" />
 
@@ -224,7 +224,7 @@ function FinalCta() {
             <Button
               asChild
               size="lg"
-              className="bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+              className="bg-primary text-primary-foreground hover:opacity-90"
             >
               <Link to="/join">
                 Join Kinect <ArrowRight className="ml-1 h-4 w-4" />

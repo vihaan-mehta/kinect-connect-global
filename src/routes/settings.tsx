@@ -104,7 +104,7 @@ function SettingsPage() {
           Signed in as <span className="font-medium">{email}</span>. Changes save to your team profile immediately.
         </p>
 
-        <form onSubmit={save} className="mt-8 space-y-6 rounded-2xl border border-border bg-card p-6">
+        <form onSubmit={save} className="mt-8 space-y-6 rounded-sm border border-border bg-card p-6">
           <Group title="Contact">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Contact Name"><Input value={form.contact_name} onChange={(e) => set("contact_name", e.target.value)} /></Field>
@@ -204,7 +204,7 @@ function SettingsPage() {
           </Group>
 
           {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-          <Button type="submit" disabled={saving} className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground">
+          <Button type="submit" disabled={saving} className="w-full bg-primary text-primary-foreground">
             <Save className="mr-1 h-4 w-4" /> {saving ? "Saving…" : "Save changes"}
           </Button>
         </form>
@@ -233,7 +233,7 @@ function Chips({ options, value, onToggle }: { options: string[]; value: string[
           <button type="button" key={o} onClick={() => onToggle(o)}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
               active
-                ? "border-primary bg-[image:var(--gradient-primary)] text-primary-foreground"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
             }`}>
             {o}

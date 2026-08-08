@@ -200,7 +200,7 @@ function PublicProfilePage() {
               <Card title="Public Initiatives">
                 <div className="space-y-3">
                   {initiatives.map((i) => (
-                    <div key={i.id} className="rounded-lg border border-border bg-background p-4">
+                    <div key={i.id} className="rounded-sm border border-border bg-background p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-medium">{i.name}</div>
                         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{i.status}</span>
@@ -242,7 +242,7 @@ function PublicProfilePage() {
               <Card title="Public Outreach">
                 <div className="space-y-3">
                   {outreach.map((o) => (
-                    <div key={o.id} className="rounded-lg border border-border bg-background p-4">
+                    <div key={o.id} className="rounded-sm border border-border bg-background p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-medium">{o.title}</div>
                         <span className="text-xs text-muted-foreground">
@@ -353,7 +353,7 @@ function PublicProfilePage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
+    <div className="rounded-sm border border-border bg-card p-6">
       <h2 className="font-display text-lg font-semibold">{title}</h2>
       <div className="mt-4">{children}</div>
     </div>
@@ -369,9 +369,9 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 function PublicStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-sm border border-border bg-card p-5">
       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 text-3xl font-bold tracking-tight text-gradient">{value}</div>
+      <div className="mt-1 text-3xl font-bold tracking-tight text-primary">{value}</div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export function SiteFooter() {
         <div className="grid gap-12 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[image:var(--gradient-primary)]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary">
                 <img src={kinectLogoAsset.url} alt="Kinect logo" className="h-7 w-7 object-contain" />
               </div>
               <span className="font-display text-lg font-bold">Kinect</span>
@@ -30,7 +30,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-sm border border-border bg-background text-muted-foreground transition-all hover:border-primary hover:text-primary"
                   >
                     <Icon className="h-4 w-4" />
                   </a>

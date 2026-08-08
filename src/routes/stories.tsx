@@ -31,7 +31,7 @@ function StoriesPage() {
           Coming Soon
         </div>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Team stories, <span className="text-gradient">straight from the source.</span>
+          Team stories, <span className="text-primary">straight from the source.</span>
         </h1>
         <p className="mt-4 text-muted-foreground sm:text-lg">
           We're collecting real stories from teams in the Kinect network. Once teams share them with us
