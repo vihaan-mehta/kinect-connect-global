@@ -73,7 +73,7 @@ function SignInPage() {
 
   return (
     <Section>
-      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6">
+      <div className="mx-auto max-w-md rounded-sm border border-border bg-card p-6">
         <div className="text-center">
           <div className="text-xs font-semibold uppercase tracking-wider text-primary">Team Sign In</div>
           <h1 className="mt-1 font-display text-2xl font-bold">Verify your team email</h1>
@@ -119,7 +119,7 @@ function SignInPage() {
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button
               type="submit"
-              className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground"
               disabled={busy || !value}
             >
               <LogIn className="mr-1 h-4 w-4" /> {busy ? "Sending…" : "Send magic link"}

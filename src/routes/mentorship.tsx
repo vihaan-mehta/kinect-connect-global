@@ -113,7 +113,7 @@ function MentorshipPage() {
               Kinect Mentorship Network
             </div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-              Learn from teams who've <span className="text-gradient">been there.</span>
+              Learn from teams who've <span className="text-primary">been there.</span>
             </h1>
             <p className="mt-6 text-muted-foreground sm:text-lg">
               Talk with teams from around the world and get advice for outreach, code, build, and everything in between.
@@ -122,7 +122,7 @@ function MentorshipPage() {
               <Button
                 asChild
                 size="lg"
-                className="mt-8 bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant"
+                className="mt-8 bg-primary text-primary-foreground"
               >
                 <Link to="/join">
                   <HandHeart className="mr-2 h-4 w-4" /> Join Kinect to request a mentor
@@ -132,8 +132,8 @@ function MentorshipPage() {
           </div>
 
           <div className="relative">
-            <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-15 blur-3xl" />
-            <div className="rounded-3xl border border-border bg-card p-8">
+            <div className="absolute inset-0 -z-10 rounded-sm bg-primary opacity-15 blur-3xl" />
+            <div className="rounded-sm border border-border bg-card p-8">
               <div className="space-y-4">
                 {[
                   { label: "Teams seeking mentorship", value: String(stats?.seeking ?? 0) },
@@ -146,7 +146,7 @@ function MentorshipPage() {
                     className="flex items-baseline justify-between border-b border-border pb-3 last:border-0"
                   >
                     <span className="text-sm text-muted-foreground">{s.label}</span>
-                    <span className="text-2xl font-bold tracking-tight text-gradient">{s.value}</span>
+                    <span className="text-2xl font-bold tracking-tight text-primary">{s.value}</span>
                   </div>
                 ))}
               </div>
@@ -173,9 +173,9 @@ function MentorshipPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
-              className="rounded-2xl border border-border bg-card p-6"
+              className="rounded-sm border border-border bg-card p-6"
             >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-sm bg-primary text-primary-foreground">
                 <f.icon className="h-5 w-5" />
               </div>
               <h3 className="font-display text-lg font-semibold">{f.title}</h3>
@@ -247,7 +247,7 @@ function RequestMentorBlock({
   return (
     <Section className="border-y border-border/60 bg-muted/20">
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="rounded-sm border border-border bg-card p-6">
           <div className="text-xs font-semibold uppercase tracking-wider text-primary">Request a Mentor</div>
           <h2 className="mt-1 font-display text-2xl font-semibold">Tell us what you need</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -279,7 +279,7 @@ function RequestMentorBlock({
             <Button
               type="submit"
               disabled={busy}
-              className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground"
             >
               <Send className="mr-1 h-4 w-4" /> {busy ? "Sending…" : "Submit request"}
             </Button>
@@ -287,7 +287,7 @@ function RequestMentorBlock({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-sm border border-border bg-card p-6">
             <div className="text-xs font-semibold uppercase tracking-wider text-primary">Become a Mentor</div>
             <p className="mt-2 text-sm text-muted-foreground">
               Toggle this to appear in the public Mentor Directory. We’ll surface your team to teams seeking help in
@@ -295,7 +295,7 @@ function RequestMentorBlock({
             </p>
             <button
               onClick={toggleMentor}
-              className="mt-4 flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-3 text-sm hover:bg-accent"
+              className="mt-4 flex w-full items-center justify-between rounded-sm border border-border bg-background px-4 py-3 text-sm hover:bg-accent"
             >
               <span className="font-medium">Available to mentor other teams</span>
               {team.available_to_mentor ? (
@@ -306,7 +306,7 @@ function RequestMentorBlock({
             </button>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-sm border border-border bg-card p-6">
             <h3 className="font-display text-lg font-semibold">Your requests</h3>
             {requests.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No requests yet.</p>
@@ -460,7 +460,7 @@ function MentorDirectory({
               type="button"
               disabled={!canRequest}
               onClick={() => canRequest && setActiveMentor(m)}
-              className={`text-left rounded-2xl border border-border bg-card p-5 transition ${
+              className={`text-left rounded-sm border border-border bg-card p-5 transition ${
                 canRequest ? "hover:border-primary/60 hover:shadow-md cursor-pointer" : "cursor-default opacity-90"
               }`}
               aria-label={canRequest ? `Request ${m.team_name} as a mentor` : m.team_name}
@@ -686,7 +686,7 @@ function MentorInbox({ email }: { email: string }) {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : requests.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-sm border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <Inbox className="mx-auto mb-2 h-6 w-6" />
           No open requests right now. Check back soon.
         </div>
@@ -696,7 +696,7 @@ function MentorInbox({ email }: { email: string }) {
             const claimedByMe = r.fulfilled_by_team_number != null && r.status !== "open";
 
             return (
-              <li key={r.id} className="rounded-2xl border border-border bg-card p-5">
+              <li key={r.id} className="rounded-sm border border-border bg-card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="font-display text-lg font-semibold">

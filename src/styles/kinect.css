@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Kinect shared component layer (hand-written, token-driven)
+   Prefix: k-  |  Page-specific composition lives in *.module.css
+   ========================================================================== */
+
+/* --- Layout primitives ------------------------------------------------- */
+
+.k-shell {
+  width: 100%;
+  max-width: var(--k-shell);
+  margin-inline: auto;
+  padding-inline: var(--k-gutter);
+}
+
+.k-shell--wide {
+  max-width: 88rem;
+}
+
+.k-band {
+  padding-block: var(--k-8);
+}
+
+.k-band--tight {
+  padding-block: var(--k-6);
+}
+
+.k-band--tall {
+  padding-block: var(--k-9);
+}
+
+.k-band--sunk {
+  background: var(--k-paper-sunk);
+}
+
+.k-band--ruled {
+  border-top: var(--k-hair);
+}
+
+.k-band--ruled-bottom {
+  border-bottom: var(--k-hair);
+}
+
+/* --- Typography -------------------------------------------------------- */
+
+.k-eyebrow {
+  display: block;
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-micro);
+  font-weight: 500;
+  letter-spacing: var(--k-track-label);
+  text-transform: uppercase;
+  color: var(--k-ink-3);
+}
+
+.k-eyebrow--signal {
+  color: var(--k-signal);
+}
+
+.k-display {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-h1);
+  font-weight: 600;
+  line-height: var(--k-lh-tight);
+  letter-spacing: var(--k-track-tight);
+  color: var(--k-ink);
+  margin: 0;
+  max-width: 18ch;
+}
+
+.k-h2 {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-h2);
+  font-weight: 600;
+  line-height: var(--k-lh-snug);
+  letter-spacing: var(--k-track-tight);
+  color: var(--k-ink);
+  margin: 0;
+  max-width: 24ch;
+}
+
+.k-h3 {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-h3);
+  font-weight: 600;
+  line-height: var(--k-lh-snug);
+  letter-spacing: var(--k-track-tight);
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.k-h4 {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-h4);
+  font-weight: 600;
+  line-height: var(--k-lh-snug);
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.k-lede {
+  font-size: var(--k-t-body-lg);
+  line-height: var(--k-lh-body);
+  color: var(--k-ink-2);
+  max-width: var(--k-measure);
+  margin: 0;
+}
+
+.k-text {
+  font-size: var(--k-t-body);
+  line-height: var(--k-lh-body);
+  color: var(--k-ink-2);
+  max-width: var(--k-measure);
+  margin: 0;
+}
+
+.k-small {
+  font-size: var(--k-t-small);
+  line-height: 1.5;
+  color: var(--k-ink-3);
+  margin: 0;
+}
+
+.k-meta {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--k-ink-3);
+}
+
+.k-figure {
+  font-family: var(--k-font-display);
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--k-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Buttons: three deliberate levels ---------------------------------- */
+
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-2);
+  border: 1px solid transparent;
+  border-radius: var(--k-r-1);
+  padding: 0.625rem 1rem;
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-small);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear;
+}
+
+.k-btn:focus-visible {
+  outline: var(--k-focus);
+  outline-offset: 2px;
+}
+
+/* 1. Primary — one per view */
+.k-btn--primary {
+  background: var(--k-signal);
+  color: var(--k-on-signal);
+}
+.k-btn--primary:hover {
+  background: var(--k-signal-ink);
+}
+
+/* 2. Secondary — outlined, equal weight action */
+.k-btn--outline {
+  border-color: var(--k-rule-strong);
+  color: var(--k-ink);
+  background: transparent;
+}
+.k-btn--outline:hover {
+  border-color: var(--k-ink);
+}
+
+/* 3. Quiet — inline text action */
+.k-btn--quiet {
+  padding-inline: 0;
+  color: var(--k-signal);
+  background: none;
+  border-bottom: 1px solid var(--k-rule-strong);
+  border-radius: 0;
+  padding-bottom: 0.25rem;
+}
+.k-btn--quiet:hover {
+  border-bottom-color: var(--k-signal);
+}
+
+.k-btn--small {
+  padding: 0.4375rem 0.75rem;
+  font-size: var(--k-t-micro);
+}
+
+/* --- Tags: only for real categories ------------------------------------ */
+
+.k-tag {
+  display: inline-block;
+  border: var(--k-hair);
+  border-radius: var(--k-r-1);
+  padding: 0.125rem 0.375rem;
+  font-size: var(--k-t-micro);
+  letter-spacing: 0.02em;
+  color: var(--k-ink-2);
+  background: var(--k-paper-raised);
+}
+
+/* --- Fields ------------------------------------------------------------ */
+
+.k-field {
+  width: 100%;
+  border: var(--k-hair-strong);
+  border-radius: var(--k-r-1);
+  background: var(--k-paper-raised);
+  color: var(--k-ink);
+  font-family: inherit;
+  font-size: var(--k-t-body);
+  padding: 0.5625rem 0.75rem;
+}
+
+.k-field::placeholder {
+  color: var(--k-ink-3);
+}
+
+.k-field:focus-visible {
+  outline: var(--k-focus);
+  outline-offset: -1px;
+}
+
+.k-label {
+  display: block;
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-micro);
+  letter-spacing: var(--k-track-label);
+  text-transform: uppercase;
+  color: var(--k-ink-3);
+  margin-bottom: var(--k-2);
+}
+
+/* --- Links ------------------------------------------------------------- */
+
+.k-link {
+  color: var(--k-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--k-rule-strong);
+  padding-bottom: 1px;
+}
+.k-link:hover {
+  border-bottom-color: var(--k-signal);
+  color: var(--k-signal);
+}
+
+/* --- Section header: left-aligned, ruled, never centered --------------- */
+
+.k-section-head {
+  display: grid;
+  gap: var(--k-3);
+  border-top: var(--k-ink-line);
+  padding-top: var(--k-3);
+  margin-bottom: var(--k-6);
+}
+
+@media (min-width: 56rem) {
+  .k-section-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    column-gap: var(--k-7);
+  }
+}

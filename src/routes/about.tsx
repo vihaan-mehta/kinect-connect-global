@@ -1,8 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { BookOpen, Globe, Lightbulb, Megaphone, Target, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Section, SectionHeader } from "@/components/section";
+import s from "./about.module.css";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -22,108 +19,110 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
-const missions = [
+const aims = [
   {
-    icon: Users,
-    title: "Connect Teams",
-    desc: "Allow teams to build connections and get input from FTC teams around the globe.",
+    title: "Connect teams",
+    desc: "Allow teams to build connections and get input from FTC teams around the globe, not just the ones at their own qualifier.",
   },
   {
-    icon: BookOpen,
-    title: "Share Knowledge",
-    desc: "Make CAD designs, code, and strategy that are creative and effective easily accessible for teams.",
+    title: "Share knowledge",
+    desc: "Make CAD designs, code, and strategy that are creative and effective easily accessible for teams who would otherwise start from nothing.",
   },
   {
-    icon: Lightbulb,
-    title: "Inspire Innovation",
-    desc: "Foster connection and collaboration that combines perspectives from across the world to create new ideas.",
+    title: "Inspire innovation",
+    desc: "Foster collaboration that combines perspectives from across the world, so a solution found in one region doesn't stay there.",
   },
   {
-    icon: Megaphone,
-    title: "Expand STEM Access",
+    title: "Expand STEM access",
     desc: "Make helpful advice and resources more available for struggling or brand-new FTC teams.",
   },
 ];
 
 const values = [
   {
-    icon: Globe,
     title: "Connection for all",
-    desc: "This initiative is designed to help every single team that joins, no matter the region, language, or budget.",
+    desc: "Designed to help every team that joins, regardless of region, language, or budget.",
   },
   {
-    icon: Target,
     title: "Led by students, for students",
-    desc: "Events are planned and led by students just like you, with firsthand experience in FTC.",
+    desc: "Events are planned and run by students with firsthand FTC experience.",
   },
   {
-    icon: Users,
     title: "Achievement over validation",
-    desc: "We’re here to learn and innovate, not to get medals and trophies.",
+    desc: "We're here to learn and build, not to collect medals and trophies.",
   },
 ];
 
 function AboutPage() {
   return (
     <>
-      <Section className="border-b border-border/60 bg-card/30">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Expanding connections worldwide. <span className="text-gradient">By FTC students.</span>
-          </h1>
-          <p className="mt-6 text-base text-muted-foreground sm:text-lg">
-            Kinect was started by team #31257 KinetIQ to bring the global FTC community together, providing easy access
-            to mentorship, workshops, and new ideas.
+      <section className={s.lede}>
+        <div className={`k-shell ${s.ledeGrid}`}>
+          <div>
+            <span className="k-eyebrow">About Kinect</span>
+            <h1 className={s.title}>Expanding connections worldwide, by FTC students.</h1>
+          </div>
+          <p className={s.intro}>
+            Kinect was started by team #31257 KinetIQ to bring the global FTC community together, providing access to
+            mentorship, workshops, and new ideas without a gatekeeper in between.
           </p>
         </div>
-      </Section>
+      </section>
 
-      <Section>
-        <SectionHeader title="Four goals that lead our initiative." />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {missions.map((m, i) => (
-            <motion.div
-              key={m.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              className="rounded-2xl border border-border bg-card p-8"
-            >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground">
-                <m.icon className="h-6 w-6" />
-              </div>
-              <h3 className="font-display text-xl font-semibold">{m.title}</h3>
-              <p className="mt-2 text-muted-foreground">{m.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </Section>
-
-      <Section className="border-y border-border/60 bg-card/30">
-        <SectionHeader title="Our values" align="center" />
-        <div className="grid gap-6 md:grid-cols-3">
-          {values.map((v) => (
-            <div key={v.title} className="rounded-2xl border border-border bg-background p-6">
-              <v.icon className="h-7 w-7 text-primary" />
-              <h3 className="mt-4 font-display text-lg font-semibold">{v.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{v.desc}</p>
+      <section className={s.aims}>
+        <div className="k-shell">
+          <div className="k-section-head">
+            <div>
+              <span className="k-eyebrow">Mandate</span>
+              <h2 className="k-h2">Four goals that lead the initiative.</h2>
             </div>
-          ))}
-        </div>
-      </Section>
+            <p className="k-text">
+              Each goal came out of a gap we hit ourselves during a season, not from a list of things a community
+              site is supposed to have.
+            </p>
+          </div>
 
-      <Section>
-        <div className="rounded-3xl border border-border bg-card p-10 text-center sm:p-14">
-          <h2 className="text-2xl font-bold sm:text-3xl">Ready to be a part of it?</h2>
-          <p className="mt-3 text-muted-foreground">
-            Join the Kinect community and connect with FTC teams from around the world.
-          </p>
-          <Button asChild size="lg" className="mt-6 bg-[image:var(--gradient-primary)] text-primary-foreground">
-            <Link to="/join">Join Kinect</Link>
-          </Button>
+          <div className={s.aimList}>
+            {aims.map((aim) => (
+              <div key={aim.title} className={s.aim}>
+                <h3 className="k-h3">{aim.title}</h3>
+                <p className={s.aimText}>{aim.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </Section>
+      </section>
+
+      <section className={s.values}>
+        <div className="k-shell">
+          <span className="k-eyebrow">How we operate</span>
+          <h2 className="k-h2" style={{ marginTop: "var(--k-3)" }}>
+            Three commitments we hold ourselves to.
+          </h2>
+          <div className={s.valueGrid}>
+            {values.map((v) => (
+              <div key={v.title} className={s.value}>
+                <h3 className="k-h4">{v.title}</h3>
+                <p className={s.valueText}>{v.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={s.close}>
+        <div className={`k-shell ${s.closeInner}`}>
+          <div>
+            <h2 className="k-h3">Register your team and get listed in the directory.</h2>
+            <p className="k-small" style={{ marginTop: "var(--k-2)" }}>
+              Free, takes a few minutes, and puts your team in front of every other team in the network.
+            </p>
+          </div>
+          <Link to="/join" className="k-btn k-btn--primary">
+            Register your team
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

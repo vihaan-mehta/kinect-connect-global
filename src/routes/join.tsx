@@ -199,7 +199,7 @@ function JoinPage() {
             Join the Network
           </div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Let's get your team <span className="text-gradient">connected.</span>
+            Let's get your team <span className="text-primary">connected.</span>
           </h1>
           <p className="mt-4 text-muted-foreground sm:text-lg">
             Tell us about your team and join a global community of FTC teams building together.
@@ -221,8 +221,8 @@ function JoinPage() {
         </div>
 
         <div className="relative">
-          <div className="absolute inset-0 -z-10 rounded-3xl bg-[image:var(--gradient-primary)] opacity-10 blur-3xl" />
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <div className="absolute inset-0 -z-10 rounded-sm bg-primary opacity-10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-sm border border-border bg-card p-6 sm:p-8">
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
@@ -236,7 +236,7 @@ function JoinPage() {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-                    className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[image:var(--gradient-primary)] shadow-glow"
+                    className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary"
                   >
                     <Check className="h-8 w-8 text-primary-foreground" strokeWidth={3} />
                   </motion.div>
@@ -248,7 +248,7 @@ function JoinPage() {
                     sign-in link to access your team dashboard.
                   </p>
 
-                  <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-2xl border border-border bg-background p-4 text-left text-sm">
+                  <dl className="mx-auto mt-6 grid max-w-md gap-2 rounded-sm border border-border bg-background p-4 text-left text-sm">
                     <Row label="Team" value={`#${submitted.team_number} ${submitted.team_name}`} />
                     <Row label="Location" value={`${submitted.city}, ${submitted.country}`} />
                     <Row label="FTC Region" value={submitted.ftc_region} />
@@ -258,7 +258,7 @@ function JoinPage() {
                   </dl>
 
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
-                    <Button asChild className="bg-[image:var(--gradient-primary)] text-primary-foreground">
+                    <Button asChild className="bg-primary text-primary-foreground">
                       <Link to="/dashboard">
                         <LayoutDashboard className="mr-1 h-4 w-4" /> Open Team Dashboard
                       </Link>
@@ -444,7 +444,7 @@ function JoinPage() {
                     type="submit"
                     size="lg"
                     disabled={loading}
-                    className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground shadow-elegant hover:opacity-90"
+                    className="w-full bg-primary text-primary-foreground hover:opacity-90"
                   >
                     {loading ? "Submitting…" : "Join Kinect"}
                   </Button>
@@ -533,7 +533,7 @@ function ChipGroup({
             onClick={() => onToggle(i)}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
               active
-                ? "border-primary bg-[image:var(--gradient-primary)] text-primary-foreground"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
             }`}
           >

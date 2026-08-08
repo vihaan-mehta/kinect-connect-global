@@ -88,7 +88,7 @@ function EventsPage() {
             Events
           </div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Global Events & <span className="text-gradient">Workshops.</span>
+            Global Events & <span className="text-primary">Workshops.</span>
           </h1>
           <p className="mt-6 text-base text-muted-foreground sm:text-lg">
             Online sessions made to fit any time zone. Free, actually helpful, and student-led.
@@ -101,7 +101,7 @@ function EventsPage() {
         {isLoading ? (
           <p className="text-muted-foreground">Loading events…</p>
         ) : upcoming.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
+          <div className="rounded-sm border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
             No upcoming events yet. Check back soon.
           </div>
         ) : (
@@ -138,7 +138,7 @@ function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: idx * 0.06 }}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant ${past ? "opacity-70" : ""}`}
+      className={`group flex flex-col overflow-hidden rounded-sm border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 ${past ? "opacity-70" : ""}`}
     >
       <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3">
         <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
@@ -207,7 +207,7 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm" className="mt-5 bg-[image:var(--gradient-primary)] text-primary-foreground">
+        <Button size="sm" className="mt-5 bg-primary text-primary-foreground">
           Register
         </Button>
       </DialogTrigger>
@@ -251,7 +251,7 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[image:var(--gradient-primary)] text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground"
             >
               {loading ? "Registering…" : "Confirm registration"}
             </Button>

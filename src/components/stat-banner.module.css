@@ -1,0 +1,37 @@
+.banner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--k-ink);
+}
+
+.cell {
+  padding: var(--k-4) var(--k-4) var(--k-5) 0;
+  border-bottom: var(--k-hair);
+}
+
+.cell + .cell {
+  padding-left: var(--k-4);
+  border-left: var(--k-hair);
+}
+
+.label {
+  display: block;
+  margin-top: var(--k-2);
+  font-size: var(--k-t-small);
+  color: var(--k-ink-2);
+}
+
+.note {
+  margin-top: var(--k-3);
+  font-size: var(--k-t-micro);
+  color: var(--k-ink-3);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cell {
+    border-bottom: none;
+  }
+}
