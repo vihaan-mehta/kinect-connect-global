@@ -1,0 +1,231 @@
+.head {
+  border-bottom: 1px solid var(--k-ink);
+  padding-block: var(--k-7) var(--k-6);
+}
+
+.headGrid {
+  display: grid;
+  gap: var(--k-5);
+}
+
+.title {
+  font-family: var(--k-font-display);
+  font-size: clamp(2rem, 4.2vw, 2.875rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: var(--k-3) 0 0;
+  max-width: 18ch;
+}
+
+.intro {
+  font-size: var(--k-t-body);
+  line-height: 1.6;
+  color: var(--k-ink-2);
+  max-width: 50ch;
+  margin: 0;
+}
+
+/* --- Controls: a toolbar, not a card ----------------------------------- */
+
+.controls {
+  position: sticky;
+  top: 4rem;
+  z-index: 20;
+  background: var(--k-paper);
+  border-bottom: var(--k-hair);
+  padding-block: var(--k-3);
+}
+
+.controlRow {
+  display: grid;
+  gap: var(--k-2);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search svg {
+  position: absolute;
+  left: 0.625rem;
+  color: var(--k-ink-3);
+}
+
+.search input {
+  padding-left: 2rem;
+}
+
+.count {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-ink-3);
+  padding-top: var(--k-2);
+}
+
+/* --- Directory: a table-like index, not a card grid -------------------- */
+
+.index {
+  padding-block: var(--k-5) var(--k-8);
+}
+
+.rows {
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: var(--k-4);
+  row-gap: var(--k-1);
+  align-items: baseline;
+  border-bottom: var(--k-hair);
+  padding-block: var(--k-4);
+  text-decoration: none;
+  color: inherit;
+}
+
+.row:first-child {
+  border-top: 1px solid var(--k-ink);
+}
+
+.row:hover {
+  background: var(--k-paper-raised);
+}
+
+.row:hover .name {
+  color: var(--k-signal);
+}
+
+.num {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  color: var(--k-ink-3);
+}
+
+.name {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-h4);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.place {
+  font-size: var(--k-t-small);
+  color: var(--k-ink-2);
+  margin: var(--k-1) 0 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: var(--k-2);
+}
+
+.empty {
+  border-top: 1px solid var(--k-ink);
+  padding-block: var(--k-7);
+  font-size: var(--k-t-small);
+  color: var(--k-ink-3);
+}
+
+/* --- Map band ----------------------------------------------------------- */
+
+.mapBand {
+  border-top: 1px solid var(--k-ink);
+  background: var(--k-paper-sunk);
+  padding-block: var(--k-7) var(--k-8);
+}
+
+.mapLayout {
+  display: grid;
+  gap: var(--k-5);
+  margin-top: var(--k-5);
+}
+
+.mapCaption {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-ink-3);
+  border-top: var(--k-hair);
+  padding-top: var(--k-2);
+  margin-top: var(--k-3);
+}
+
+.selected {
+  align-content: start;
+  display: grid;
+  gap: var(--k-3);
+}
+
+.selectedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--k-3);
+  border-top: 1px solid var(--k-ink);
+  padding-top: var(--k-2);
+}
+
+.selectedList {
+  display: grid;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.selectedItem {
+  border-bottom: var(--k-hair);
+  padding-block: var(--k-3);
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.selectedItem:hover .name {
+  color: var(--k-signal);
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--k-t-micro);
+  color: var(--k-ink-3);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (min-width: 40rem) {
+  .controlRow {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: var(--k-2);
+  }
+  .row {
+    grid-template-columns: 5rem minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .row .tags {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 56rem) {
+  .headGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--k-8);
+    align-items: end;
+  }
+  .mapLayout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--k-7);
+  }
+}
