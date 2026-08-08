@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Section } from "@/components/section";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import s from "./about.module.css";
 
 export const Route = createFileRoute("/stories")({
   head: () => ({
@@ -25,19 +25,24 @@ export const Route = createFileRoute("/stories")({
 
 function StoriesPage() {
   return (
-    <Section>
-      <div className="mx-auto max-w-2xl text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">
-          Coming Soon
+    <section className={s.lede}>
+      <div className={`k-shell ${s.ledeGrid}`}>
+        <div>
+          <span className="k-eyebrow k-eyebrow--signal">Not published yet</span>
+          <h1 className={s.title}>Team stories, straight from the source.</h1>
         </div>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Team stories, <span className="text-primary">straight from the source.</span>
-        </h1>
-        <p className="mt-4 text-muted-foreground sm:text-lg">
-          We're collecting real stories from teams in the Kinect network. Once teams share them with us
-          (and give us permission to publish), they'll appear here.
-        </p>
+        <div>
+          <p className={s.intro}>
+            We're collecting outreach and build stories from teams in the network. Nothing is written here until a
+            team sends us theirs and agrees to have it published — so this page stays empty until it isn't.
+          </p>
+          <p style={{ marginTop: "var(--k-5)" }}>
+            <Link to="/join" className="k-btn k-btn--quiet">
+              Register your team to contribute one
+            </Link>
+          </p>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
