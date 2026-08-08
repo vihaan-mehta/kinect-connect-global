@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { WORLD_LAND_PATH } from "@/lib/world-path";
 
 // Equirectangular projection, viewBox 0 0 1000 500.
