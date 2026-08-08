@@ -1,0 +1,143 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--k-paper);
+  border-bottom: var(--k-hair);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-5);
+  height: 4rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--k-ink);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--k-ink);
+  border-radius: var(--k-r-1);
+}
+
+.mark img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+}
+
+.wordmark {
+  font-family: var(--k-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: none;
+  align-items: center;
+  gap: var(--k-5);
+  margin-right: auto;
+  margin-left: var(--k-7);
+}
+
+.navLink {
+  font-size: var(--k-t-small);
+  color: var(--k-ink-2);
+  text-decoration: none;
+  padding-block: 0.25rem;
+  border-bottom: 1px solid transparent;
+}
+
+.navLink:hover {
+  color: var(--k-ink);
+}
+
+.navActive {
+  color: var(--k-ink);
+  border-bottom-color: var(--k-ink);
+}
+
+.actions {
+  display: none;
+  align-items: center;
+  gap: var(--k-4);
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: var(--k-r-1);
+  background: none;
+  color: var(--k-ink-2);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  border-color: var(--k-rule);
+  color: var(--k-ink);
+}
+
+.mobileBar {
+  display: flex;
+  align-items: center;
+  gap: var(--k-2);
+}
+
+.panel {
+  border-top: var(--k-hair);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 180ms ease;
+}
+
+.panelOpen {
+  max-height: 34rem;
+}
+
+.panelInner {
+  display: grid;
+  padding-block: var(--k-3) var(--k-5);
+}
+
+.panelLink {
+  padding-block: 0.625rem;
+  border-bottom: var(--k-hair);
+  font-size: var(--k-t-body);
+  color: var(--k-ink-2);
+  text-decoration: none;
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-2);
+  margin-top: var(--k-4);
+}
+
+@media (min-width: 60rem) {
+  .nav,
+  .actions {
+    display: flex;
+  }
+  .mobileBar {
+    display: none;
+  }
+  .panel {
+    display: none;
+  }
+}
