@@ -74,51 +74,37 @@ export function WorldMap({
             const dy = c.y - hub.y;
             const dr = Math.sqrt(dx * dx + dy * dy) * 1.4;
             return (
-              <motion.path
+              <path
                 key={c.name}
                 d={`M ${hub.x} ${hub.y} A ${dr} ${dr} 0 0 1 ${c.x} ${c.y}`}
                 fill="none"
                 stroke="var(--k-rule-strong)"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 2, delay: i * 0.15, ease: "easeInOut" }}
+                strokeWidth="1"
               />
             );
           })}
 
         {!usePins &&
-          DECORATIVE_COUNTRIES.map((c, i) => (
-            <motion.g
-              key={c.name}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.4 + i * 0.08, type: "spring", stiffness: 200 }}
-            >
-              
-              <circle cx={c.x} cy={c.y} r="3" fill="var(--k-signal)" />
-            </motion.g>
+          DECORATIVE_COUNTRIES.map((c) => (
+            <circle key={c.name} cx={c.x} cy={c.y} r="3" fill="var(--k-signal)" />
           ))}
 
         {usePins &&
-          pins!.map((p, i) => {
+          pins!.map((p) => {
             const { x, y } = projectLatLon(p.lat, p.lon);
             return (
-              <motion.g
+              <g
                 key={p.id}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: Math.min(i * 0.02, 0.6), type: "spring", stiffness: 200 }}
                 onClick={() => onPinClick?.(p)}
                 style={{ cursor: onPinClick ? "pointer" : "default" }}
               >
                 <circle cx={x} cy={y} r="7" fill="transparent" />
                 <circle cx={x} cy={y} r="3" fill="var(--k-signal)" />
                 <title>{`${p.label}${p.sub ? " — " + p.sub : ""}`}</title>
-              </motion.g>
+              </g>
             );
           })}
+
       </svg>
     </div>
   );
