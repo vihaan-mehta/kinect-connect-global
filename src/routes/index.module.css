@@ -1,0 +1,196 @@
+/* Home page composition — asymmetric, ruled, editorial */
+
+.masthead {
+  border-bottom: 1px solid var(--k-ink);
+  padding-block: var(--k-7) var(--k-8);
+}
+
+.mastheadGrid {
+  display: grid;
+  gap: var(--k-6);
+}
+
+.statement {
+  max-width: 22ch;
+  font-family: var(--k-font-display);
+  font-size: clamp(2.25rem, 5.2vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--k-ink);
+  margin: var(--k-4) 0 0;
+}
+
+.statement em {
+  font-style: normal;
+  color: var(--k-signal);
+}
+
+.standfirst {
+  margin-top: var(--k-5);
+  max-width: 52ch;
+  font-size: var(--k-t-body-lg);
+  line-height: 1.55;
+  color: var(--k-ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-4);
+  margin-top: var(--k-6);
+}
+
+.mapCol {
+  align-self: end;
+  border-left: none;
+  padding-left: 0;
+}
+
+.mapFrame {
+  border-top: var(--k-hair);
+  padding-top: var(--k-3);
+}
+
+.mapCaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--k-4);
+  margin-top: var(--k-3);
+  font-size: var(--k-t-micro);
+  color: var(--k-ink-3);
+}
+
+/* --- Measures band ------------------------------------------------------ */
+
+.measures {
+  padding-block: var(--k-6) var(--k-7);
+}
+
+/* --- Programme: numbered editorial list, not cards ---------------------- */
+
+.programme {
+  padding-block: var(--k-8);
+  border-top: var(--k-hair);
+}
+
+.programmeGrid {
+  display: grid;
+  gap: var(--k-6);
+}
+
+.aim {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--k-3);
+  border-top: var(--k-hair);
+  padding-top: var(--k-4);
+}
+
+.aimIndex {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  color: var(--k-signal);
+  padding-top: 0.25rem;
+}
+
+.aimBody {
+  font-size: var(--k-t-small);
+  line-height: 1.6;
+  color: var(--k-ink-2);
+  margin: var(--k-2) 0 0;
+  max-width: 40ch;
+}
+
+/* --- Origin: split editorial ------------------------------------------- */
+
+.origin {
+  padding-block: var(--k-8);
+  border-top: 1px solid var(--k-ink);
+  background: var(--k-paper-sunk);
+}
+
+.originGrid {
+  display: grid;
+  gap: var(--k-5);
+}
+
+.originAside {
+  display: grid;
+  gap: var(--k-4);
+  align-content: start;
+}
+
+.factRow {
+  border-top: var(--k-hair);
+  padding-top: var(--k-2);
+}
+
+.factLabel {
+  display: block;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-ink-3);
+}
+
+.factValue {
+  font-family: var(--k-font-display);
+  font-size: var(--k-t-body);
+  color: var(--k-ink);
+}
+
+/* --- Next steps: two routes, unequal weight ----------------------------- */
+
+.paths {
+  padding-block: var(--k-8);
+  border-top: var(--k-hair);
+}
+
+.pathGrid {
+  display: grid;
+  gap: var(--k-6);
+}
+
+.path {
+  border-top: 1px solid var(--k-ink);
+  padding-top: var(--k-4);
+}
+
+.pathText {
+  margin: var(--k-3) 0 var(--k-5);
+  font-size: var(--k-t-small);
+  line-height: 1.6;
+  color: var(--k-ink-2);
+  max-width: 42ch;
+}
+
+@media (min-width: 56rem) {
+  .mastheadGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--k-8);
+    align-items: end;
+  }
+  .programmeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--k-8);
+    row-gap: var(--k-6);
+  }
+  .originGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--k-8);
+  }
+  .pathGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--k-8);
+  }
+}
+
+@media (min-width: 72rem) {
+  .programmeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--k-5);
+  }
+}
