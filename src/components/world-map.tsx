@@ -45,17 +45,6 @@ export function WorldMap({
   return (
     <div className={className}>
       <svg viewBox="0 0 1000 500" className="h-full w-full">
-        <defs>
-          <linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.1" />
-            <stop offset="50%" stopColor="var(--primary-glow)" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.1" />
-          </linearGradient>
-          <radialGradient id="dot-glow">
-            <stop offset="0%" stopColor="var(--primary-glow)" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="var(--primary-glow)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
         {Array.from({ length: 25 }).map((_, row) =>
           Array.from({ length: 50 }).map((_, col) => (
             <circle
@@ -64,17 +53,17 @@ export function WorldMap({
               cy={row * 20 + 10}
               r="0.6"
               fill="currentColor"
-              className="text-foreground/10"
+              style={{ color: "var(--k-rule)" }}
             />
           )),
         )}
         <path
           d={WORLD_LAND_PATH}
           fill="currentColor"
-          className="text-foreground/[0.10]"
+          style={{ color: "var(--k-rule)" }}
           stroke="currentColor"
           strokeWidth="0.5"
-          strokeOpacity="0.25"
+          strokeOpacity="0.6"
         />
 
         {!usePins &&
@@ -89,7 +78,7 @@ export function WorldMap({
                 key={c.name}
                 d={`M ${hub.x} ${hub.y} A ${dr} ${dr} 0 0 1 ${c.x} ${c.y}`}
                 fill="none"
-                stroke="url(#arc-grad)"
+                stroke="var(--k-rule-strong)"
                 strokeWidth="1.2"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
@@ -107,8 +96,8 @@ export function WorldMap({
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.4 + i * 0.08, type: "spring", stiffness: 200 }}
             >
-              <circle cx={c.x} cy={c.y} r="14" fill="url(#dot-glow)" />
-              <circle cx={c.x} cy={c.y} r="3" fill="var(--primary-glow)" />
+              
+              <circle cx={c.x} cy={c.y} r="3" fill="var(--k-signal)" />
             </motion.g>
           ))}
 
@@ -124,8 +113,8 @@ export function WorldMap({
                 onClick={() => onPinClick?.(p)}
                 style={{ cursor: onPinClick ? "pointer" : "default" }}
               >
-                <circle cx={x} cy={y} r="10" fill="url(#dot-glow)" />
-                <circle cx={x} cy={y} r="3.5" fill="var(--primary-glow)" />
+                <circle cx={x} cy={y} r="7" fill="transparent" />
+                <circle cx={x} cy={y} r="3" fill="var(--k-signal)" />
                 <title>{`${p.label}${p.sub ? " — " + p.sub : ""}`}</title>
               </motion.g>
             );
