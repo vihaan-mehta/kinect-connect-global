@@ -7,7 +7,7 @@ import kinectLogoAsset from "@/assets/kinect-logo.png.asset.json";
 import s from "./site-header.module.css";
 
 const nav = [
-  { to: "/about", label: "About" },
+  { to: "/", label: "About" },
   { to: "/network", label: "Network" },
   { to: "/mentorship", label: "Mentorship" },
   { to: "/events", label: "Events" },
@@ -27,12 +27,12 @@ export function SiteHeader() {
   return (
     <header className={s.header}>
       <div className={`k-shell ${s.bar}`}>
-        <Link to="/" className={s.brand}>
+        <span className={s.brand}>
           <span className={s.mark}>
-            <img src={kinectLogoAsset.url} alt="" />
+            <img src={kinectLogoAsset.url} alt="Kinect logo" />
           </span>
           <span className={s.wordmark}>Kinect</span>
-        </Link>
+        </span>
 
         <nav className={s.nav} aria-label="Primary">
           {nav.map((item) => (
@@ -40,6 +40,7 @@ export function SiteHeader() {
               key={item.to}
               to={item.to}
               className={s.navLink}
+              activeOptions={{ exact: item.to === "/" }}
               activeProps={{ className: `${s.navLink} ${s.navActive}` }}
             >
               {item.label}

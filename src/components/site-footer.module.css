@@ -27,7 +27,8 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  background: var(--k-ink);
+  background: #ffffff;
+  border: 1px solid var(--k-rule);
   border-radius: var(--k-r-1);
 }
 
@@ -107,6 +108,11 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
     column-gap: var(--k-8);
   }
+}
+
+:global(.dark) .mark {
+  background: #000000;
+  border-color: #000000;
 }
 
 :global(.dark) .mark img {

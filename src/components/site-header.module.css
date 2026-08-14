@@ -27,7 +27,8 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  background: var(--k-ink);
+  background: #ffffff;
+  border: 1px solid var(--k-rule);
   border-radius: var(--k-r-1);
 }
 
@@ -140,6 +141,11 @@
   .panel {
     display: none;
   }
+}
+
+:global(.dark) .mark {
+  background: #000000;
+  border-color: #000000;
 }
 
 :global(.dark) .mark img {

@@ -7,7 +7,7 @@ const columns = [
   {
     title: "The initiative",
     links: [
-      { to: "/about", label: "What Kinect is" },
+      { to: "/", label: "What Kinect is" },
       { to: "/network", label: "Team directory" },
       { to: "/events", label: "Events calendar" },
     ],
@@ -26,12 +26,12 @@ export function SiteFooter() {
     <footer className={s.footer}>
       <div className={`k-shell ${s.grid}`}>
         <div className={s.colophon}>
-          <Link to="/" className={s.brand}>
+          <span className={s.brand}>
             <span className={s.mark}>
-              <img src={kinectLogoAsset.url} alt="" />
+              <img src={kinectLogoAsset.url} alt="Kinect logo" />
             </span>
             <span className={s.wordmark}>Kinect</span>
-          </Link>
+          </span>
           <p className={s.blurb}>
             A student-run network for FIRST Tech Challenge teams. Built and maintained by FTC Team #31257 KinetIQ.
           </p>

@@ -165,11 +165,6 @@ function Origin() {
             exchange, the events calendar — was built because we needed it during our own season and couldn't find it
             anywhere else. It is run by students, in season, alongside a robot.
           </p>
-          <p style={{ marginTop: "var(--k-5)" }}>
-            <Link to="/about" className="k-btn k-btn--quiet">
-              Read how Kinect started
-            </Link>
-          </p>
         </div>
 
         <aside className={s.originAside}>
