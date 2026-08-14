@@ -108,3 +108,7 @@
     column-gap: var(--k-8);
   }
 }
+
+:global(.dark) .mark img {
+  filter: invert(1);
+}

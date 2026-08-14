@@ -141,3 +141,7 @@
     display: none;
   }
 }
+
+:global(.dark) .mark img {
+  filter: invert(1);
+}
