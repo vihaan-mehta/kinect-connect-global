@@ -12,7 +12,56 @@ export type MapPin = {
   lon: number;
   label: string;
   sub?: string;
+  count?: number;
 };
+
+type Cluster = {
+  ids: string[];
+  x: number;
+  y: number;
+  count: number;
+  labels: string[];
+};
+
+function radiusFor(count: number) {
+  return Math.min(11, 3 + Math.sqrt(Math.max(0, count - 1)) * 2.2);
+}
+
+// Merge pins whose circles touch, growing the merged circle with the team count.
+function clusterPins(pins: MapPin[]): Cluster[] {
+  let clusters: Cluster[] = pins.map((p) => {
+    const { x, y } = projectLatLon(p.lat, p.lon);
+    return { ids: [p.id], x, y, count: p.count ?? 1, labels: [p.label] };
+  });
+
+  let merged = true;
+  while (merged) {
+    merged = false;
+    outer: for (let i = 0; i < clusters.length; i++) {
+      for (let j = i + 1; j < clusters.length; j++) {
+        const a = clusters[i];
+        const b = clusters[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d <= radiusFor(a.count) + radiusFor(b.count)) {
+          const total = a.count + b.count;
+          const next: Cluster = {
+            ids: [...a.ids, ...b.ids],
+            x: (a.x * a.count + b.x * b.count) / total,
+            y: (a.y * a.count + b.y * b.count) / total,
+            count: total,
+            labels: [...a.labels, ...b.labels],
+          };
+          clusters = clusters.filter((_, k) => k !== i && k !== j).concat(next);
+          merged = true;
+          break outer;
+        }
+      }
+    }
+  }
+
+  return clusters;
+}
+
 
 const DECORATIVE_COUNTRIES = [
   { name: "USA", x: 286, y: 142 },
