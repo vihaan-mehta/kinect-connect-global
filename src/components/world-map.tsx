@@ -83,12 +83,17 @@ export function WorldMap({
   className,
   pins,
   onPinClick,
+  onSelect,
 }: {
   className?: string;
   pins?: MapPin[];
   onPinClick?: (pin: MapPin) => void;
+  onSelect?: (pinIds: string[]) => void;
 }) {
   const usePins = pins !== undefined;
+  const clusters = usePins ? clusterPins(pins!) : [];
+  const clickable = Boolean(onSelect || onPinClick);
+
 
   return (
     <div className={className}>
