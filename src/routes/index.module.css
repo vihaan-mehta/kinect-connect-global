@@ -142,31 +142,6 @@
   color: var(--k-ink);
 }
 
-/* --- Next steps: two routes, unequal weight ----------------------------- */
-
-.paths {
-  padding-block: var(--k-8);
-  border-top: var(--k-hair);
-}
-
-.pathGrid {
-  display: grid;
-  gap: var(--k-6);
-}
-
-.path {
-  border-top: 1px solid var(--k-ink);
-  padding-top: var(--k-4);
-}
-
-.pathText {
-  margin: var(--k-3) 0 var(--k-5);
-  font-size: var(--k-t-small);
-  line-height: 1.6;
-  color: var(--k-ink-2);
-  max-width: 42ch;
-}
-
 @media (min-width: 56rem) {
   .mastheadGrid {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
@@ -180,10 +155,6 @@
   }
   .originGrid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    column-gap: var(--k-8);
-  }
-  .pathGrid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--k-8);
   }
 }
