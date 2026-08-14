@@ -190,39 +190,3 @@ function Origin() {
     </section>
   );
 }
-
-function Paths() {
-  return (
-    <section className={s.paths}>
-      <div className={`k-shell ${s.pathGrid}`}>
-        <div className={s.path}>
-          <span className="k-eyebrow k-eyebrow--signal">For teams not yet listed</span>
-          <h2 className="k-h2" style={{ marginTop: "var(--k-3)" }}>
-            Put your team on the map.
-          </h2>
-          <p className={s.pathText}>
-            Registration takes a few minutes: team number, location, what you can help with, and what you'd like help
-            with. Your team then appears in the directory and can use the portal.
-          </p>
-          <Link to="/join" className="k-btn k-btn--primary">
-            Register your team
-          </Link>
-        </div>
-
-        <div className={s.path}>
-          <span className="k-eyebrow">Already registered</span>
-          <h3 className="k-h3" style={{ marginTop: "var(--k-3)" }}>
-            Ask for help on something specific.
-          </h3>
-          <p className={s.pathText}>
-            Post a mentorship request, or message a mentor team directly about the subsystem, code, or outreach
-            problem you're working through.
-          </p>
-          <Link to="/mentorship" className="k-btn k-btn--outline">
-            Open the mentorship exchange
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
