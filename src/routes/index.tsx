@@ -78,7 +78,6 @@ function Index() {
 
       <Programme />
       <Origin />
-      <Paths />
     </>
   );
 }
