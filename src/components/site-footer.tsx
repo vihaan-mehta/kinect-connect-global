@@ -17,7 +17,6 @@ const columns = [
     links: [
       { to: "/join", label: "Register your team" },
       { to: "/mentorship", label: "Mentorship exchange" },
-      { to: "/signin", label: "Team portal" },
     ],
   },
 ] as const;
