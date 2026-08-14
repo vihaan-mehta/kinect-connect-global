@@ -40,6 +40,7 @@ export function SiteHeader() {
               key={item.to}
               to={item.to}
               className={s.navLink}
+              activeOptions={{ exact: item.to === "/" }}
               activeProps={{ className: `${s.navLink} ${s.navActive}` }}
             >
               {item.label}
