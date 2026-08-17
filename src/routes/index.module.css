@@ -68,6 +68,17 @@
   padding-block: var(--k-6) var(--k-7);
 }
 
+.measuresInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.measuresInner > div {
+  width: 100%;
+}
+
 /* --- Programme: numbered editorial list, not cards ---------------------- */
 
 .programme {
