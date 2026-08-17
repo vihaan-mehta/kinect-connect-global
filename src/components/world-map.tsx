@@ -143,20 +143,45 @@ export function WorldMap({
           ))}
 
         {usePins &&
-          pins!.map((p) => {
-            const { x, y } = projectLatLon(p.lat, p.lon);
+          clusters.map((c) => {
+            const r = radiusFor(c.count);
+            const title =
+              c.count === 1
+                ? c.labels[0]
+                : `${c.count} teams — ${c.labels.slice(0, 4).join("; ")}${c.labels.length > 4 ? "…" : ""}`;
             return (
               <g
-                key={p.id}
-                onClick={() => onPinClick?.(p)}
-                style={{ cursor: onPinClick ? "pointer" : "default" }}
+                key={c.ids.join("|")}
+                onClick={() => {
+                  if (onSelect) onSelect(c.ids);
+                  else if (onPinClick) {
+                    const p = pins!.find((pin) => pin.id === c.ids[0]);
+                    if (p) onPinClick(p);
+                  }
+                }}
+                style={{ cursor: clickable ? "pointer" : "default" }}
               >
-                <circle cx={x} cy={y} r="7" fill="transparent" />
-                <circle cx={x} cy={y} r="3" fill="var(--k-signal)" />
-                <title>{`${p.label}${p.sub ? " — " + p.sub : ""}`}</title>
+                <circle cx={c.x} cy={c.y} r={r + 4} fill="transparent" />
+                <circle cx={c.x} cy={c.y} r={r} fill="var(--k-signal)" />
+                {c.count > 1 && (
+                  <text
+                    x={c.x}
+                    y={c.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={Math.max(5, r * 1.05)}
+                    fontWeight="600"
+                    fill="var(--k-bg)"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {c.count}
+                  </text>
+                )}
+                <title>{title}</title>
               </g>
             );
           })}
+
 
       </svg>
     </div>
