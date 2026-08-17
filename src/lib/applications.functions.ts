@@ -394,11 +394,13 @@ export const getSiteStats = createServerFn({ method: "GET" }).handler(async () =
 
   const [statsRes, teamsRes] = await Promise.all([
     supabase.from("site_stats").select("workshops_hosted, students_impacted").eq("id", 1).maybeSingle(),
-    supabase.from("public_network_teams").select("country, team_size"),
+    supabase.from("public_network_teams").select("country, ftc_region, team_size"),
   ]);
 
   const teams = teamsRes.data ?? [];
-  const countries = new Set(teams.map((t) => (t.country ?? "").trim().toLowerCase()).filter(Boolean));
+  const regions = new Set(
+    teams.map((t) => ((t as { ftc_region?: string | null }).ftc_region ?? "").trim().toLowerCase()).filter(Boolean),
+  );
   const studentsFromTeams = teams.reduce(
     (sum, t) => sum + (typeof t.team_size === "number" && t.team_size > 0 ? t.team_size : 0),
     0,
@@ -406,7 +408,7 @@ export const getSiteStats = createServerFn({ method: "GET" }).handler(async () =
 
   return {
     teams_connected: teams.length,
-    countries_connected: countries.size,
+    countries_connected: regions.size,
     workshops_hosted: statsRes.data?.workshops_hosted ?? 0,
     students_impacted: studentsFromTeams || (statsRes.data?.students_impacted ?? 0),
   };
