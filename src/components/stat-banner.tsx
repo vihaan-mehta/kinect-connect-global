@@ -7,8 +7,7 @@ import s from "./stat-banner.module.css";
 
 const labels = [
   { key: "teams_connected", label: "Teams registered" },
-  { key: "countries_connected", label: "Countries represented" },
-  { key: "workshops_hosted", label: "Events hosted" },
+  { key: "countries_connected", label: "Regions represented" },
   { key: "students_impacted", label: "Students on those teams" },
 ] as const;
 
