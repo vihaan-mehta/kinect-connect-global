@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { StatBanner } from "@/components/stat-banner";
-import { WorldMap } from "@/components/world-map";
+import { WorldMap, type MapPin } from "@/components/world-map";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { getNetwork } from "@/lib/applications.functions";
 import s from "./index.module.css";
 
 export const Route = createFileRoute("/")({
@@ -82,6 +86,38 @@ function Index() {
   );
 }
 
+function NetworkMap() {
+  const fetchNetwork = useServerFn(getNetwork);
+  const { data: teams = [] } = useQuery({ queryKey: ["network"], queryFn: () => fetchNetwork() });
+
+  const pins = useMemo<MapPin[]>(() => {
+    const groups = new Map<string, { lat: number; lon: number; names: string[]; place: string }>();
+    for (const t of teams) {
+      if (t.latitude == null || t.longitude == null) continue;
+      const k = `${t.latitude.toFixed(3)},${t.longitude.toFixed(3)}`;
+      const g = groups.get(k) ?? {
+        lat: t.latitude,
+        lon: t.longitude,
+        names: [],
+        place: [t.city, t.country].filter(Boolean).join(", "),
+      };
+      g.names.push(`#${t.team_number} ${t.team_name}`);
+      groups.set(k, g);
+    }
+    return Array.from(groups.entries()).map(([k, g]) => ({
+      id: k,
+      lat: g.lat,
+      lon: g.lon,
+      label: g.names.length === 1 ? g.names[0] : `${g.names.length} teams here`,
+      sub: g.place,
+      count: g.names.length,
+    }));
+  }, [teams]);
+
+  if (pins.length === 0) return <WorldMap />;
+  return <WorldMap pins={pins} />;
+}
+
 function Masthead() {
   return (
     <section className={s.masthead}>
@@ -107,7 +143,7 @@ function Masthead() {
 
         <div className={s.mapCol}>
           <div className={s.mapFrame}>
-            <WorldMap />
+            <NetworkMap />
           </div>
           <div className={s.mapCaption}>
             <span>Teams on the Kinect map</span>
