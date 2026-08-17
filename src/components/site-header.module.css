@@ -27,8 +27,8 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  background: #ffffff;
-  border: 1px solid var(--k-rule);
+  background: var(--k-signal);
+  border: 1px solid var(--k-signal);
   border-radius: var(--k-r-1);
 }
 
@@ -143,11 +143,3 @@
   }
 }
 
-:global(.dark) .mark {
-  background: #000000;
-  border-color: #000000;
-}
-
-:global(.dark) .mark img {
-  filter: invert(1);
-}
