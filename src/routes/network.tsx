@@ -91,6 +91,7 @@ function NetworkPage() {
       lon: first.longitude!,
       label: ts.length === 1 ? `#${first.team_number} ${first.team_name}` : `${ts.length} teams here`,
       sub: [first.city, first.country].filter(Boolean).join(", "),
+      count: ts.length,
     };
   });
 
@@ -217,7 +218,7 @@ function NetworkPage() {
               <WorldMap
                 className="w-full"
                 pins={pins}
-                onPinClick={(p) => setSelectedIds((groups.get(p.id) ?? []).map((t) => t.id))}
+                onSelect={(ids) => setSelectedIds(ids.flatMap((k) => (groups.get(k) ?? []).map((t) => t.id)))}
               />
               <p className={s.mapCaption}>
                 {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} mapped ·{" "}
