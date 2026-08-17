@@ -75,13 +75,12 @@ function Index() {
       <Masthead />
 
       <section className={s.measures}>
-        <div className="k-shell">
+        <div className={`k-shell ${s.measuresInner}`}>
           <StatBanner />
         </div>
       </section>
 
       <Programme />
-      <Origin />
     </>
   );
 }
