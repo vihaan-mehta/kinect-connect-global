@@ -182,38 +182,3 @@ function Programme() {
     </section>
   );
 }
-
-function Origin() {
-  return (
-    <section className={s.origin}>
-      <div className={`k-shell ${s.originGrid}`}>
-        <div>
-          <span className="k-eyebrow">Who runs it</span>
-          <h2 className="k-h2" style={{ marginTop: "var(--k-3)" }}>
-            Built by a competing team, for competing teams.
-          </h2>
-          <p className="k-text" style={{ marginTop: "var(--k-4)" }}>
-            Kinect was started by FTC Team #31257 KinetIQ. Every part of it — the directory, the mentorship
-            exchange, the events calendar — was built because we needed it during our own season and couldn't find it
-            anywhere else. It is run by students, in season, alongside a robot.
-          </p>
-        </div>
-
-        <aside className={s.originAside}>
-          <div className={s.factRow}>
-            <span className={s.factLabel}>Founded by</span>
-            <span className={s.factValue}>FTC #31257 KinetIQ</span>
-          </div>
-          <div className={s.factRow}>
-            <span className={s.factLabel}>Run by</span>
-            <span className={s.factValue}>Students on active FTC teams</span>
-          </div>
-          <div className={s.factRow}>
-            <span className={s.factLabel}>Cost to join</span>
-            <span className={s.factValue}>None</span>
-          </div>
-        </aside>
-      </div>
-    </section>
-  );
-}
