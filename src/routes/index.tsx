@@ -166,9 +166,6 @@ function Programme() {
             <span className="k-eyebrow">What we work on</span>
             <h2 className="k-h2">Four aims, and nothing beyond them.</h2>
           </div>
-          <p className="k-text">
-            Kinect is deliberately narrow. Everything on this site exists to serve one of these four aims.
-          </p>
         </div>
 
         <div className={s.programmeGrid}>
