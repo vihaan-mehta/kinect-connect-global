@@ -122,7 +122,7 @@ function Masthead() {
     <section className={s.masthead}>
       <div className={`k-shell ${s.mastheadGrid}`}>
         <div>
-          <span className="k-eyebrow">Student-led · FIRST Tech Challenge</span>
+          <span className="k-eyebrow">For FIRST Tech Challenge teams</span>
           <h1 className={s.statement}>
             A working network for FTC teams, <em>across every region</em>.
           </h1>
