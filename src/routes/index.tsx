@@ -163,7 +163,7 @@ function Programme() {
         <div className="k-section-head">
           <div>
             <span className="k-eyebrow">What we work on</span>
-            <h2 className="k-h2">Four aims, and nothing beyond them.</h2>
+            <h2 className="k-h2">Our Four Goals for Kinect</h2>
           </div>
         </div>
 
