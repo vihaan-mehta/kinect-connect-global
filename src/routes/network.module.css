@@ -234,8 +234,4 @@
     column-gap: var(--k-8);
     align-items: end;
   }
-  .mapLayout {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    column-gap: var(--k-7);
-  }
 }
