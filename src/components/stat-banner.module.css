@@ -38,13 +38,20 @@
   .banner {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
   .cell {
     border-bottom: none;
   }
+
   .cell:nth-child(3) {
     grid-column: auto;
     border-left: var(--k-hair);
     padding-left: var(--k-4);
+    text-align: center;
+  }
+
+  .cell:nth-child(3) .k-figure,
+  .cell:nth-child(3) .label {
     text-align: center;
   }
 }
