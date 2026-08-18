@@ -212,50 +212,51 @@ function NetworkPage() {
           <h2 className="k-h2" style={{ marginTop: "var(--k-3)" }}>
             Where the network is. Select a marker to see the teams there.
           </h2>
+        </div>
 
-          <div className={s.mapLayout}>
-            <div>
-              <WorldMap
-                className="w-full"
-                pins={pins}
-                onSelect={(ids) => setSelectedIds(ids.flatMap((k) => (groups.get(k) ?? []).map((t) => t.id)))}
-              />
-              <p className={s.mapCaption}>
-                {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} mapped ·{" "}
-                {countries.length} {countries.length === 1 ? "country" : "countries"}
-              </p>
-            </div>
+        <div className={s.mapFull}>
+          <WorldMap
+            className="w-full"
+            pins={pins}
+            onSelect={(ids) => setSelectedIds(ids.flatMap((k) => (groups.get(k) ?? []).map((t) => t.id)))}
+          />
+        </div>
 
-            {selectedTeams.length > 0 && (
-              <div className={s.selected}>
-                <div className={s.selectedHead}>
-                  <span className="k-eyebrow">
-                    {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} here
-                  </span>
-                  <button type="button" className={s.closeBtn} onClick={() => setSelectedIds([])}>
-                    Clear
-                  </button>
-                </div>
-                <div className={s.selectedList}>
-                  {selectedTeams.map((t) => (
-                    <Link
-                      key={t.id}
-                      to="/teams/$teamNumber"
-                      params={{ teamNumber: t.team_number }}
-                      className={s.selectedItem}
-                    >
-                      <span className={s.num}>#{t.team_number}</span>
-                      <h3 className={s.name}>{t.team_name}</h3>
-                      <p className={s.place}>
-                        {[t.city, t.country].filter(Boolean).join(", ")}
-                        {t.ftc_region ? ` · ${t.ftc_region}` : ""}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
+        <div className="k-shell">
+          <p className={s.mapCaption}>
+            {teamsWithCoords.length} team{teamsWithCoords.length === 1 ? "" : "s"} mapped ·{" "}
+            {countries.length} {countries.length === 1 ? "country" : "countries"}
+          </p>
+
+          {selectedTeams.length > 0 && (
+            <div className={s.selected}>
+              <div className={s.selectedHead}>
+                <span className="k-eyebrow">
+                  {selectedTeams.length} team{selectedTeams.length === 1 ? "" : "s"} here
+                </span>
+                <button type="button" className={s.closeBtn} onClick={() => setSelectedIds([])}>
+                  Clear
+                </button>
               </div>
-            )}
-          </div>
+              <div className={s.selectedList}>
+                {selectedTeams.map((t) => (
+                  <Link
+                    key={t.id}
+                    to="/teams/$teamNumber"
+                    params={{ teamNumber: t.team_number }}
+                    className={s.selectedItem}
+                  >
+                    <span className={s.num}>#{t.team_number}</span>
+                    <h3 className={s.name}>{t.team_name}</h3>
+                    <p className={s.place}>
+                      {[t.city, t.country].filter(Boolean).join(", ")}
+                      {t.ftc_region ? ` · ${t.ftc_region}` : ""}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>
