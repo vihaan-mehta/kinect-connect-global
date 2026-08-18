@@ -45,6 +45,6 @@
     grid-column: auto;
     border-left: var(--k-hair);
     padding-left: var(--k-4);
-    text-align: left;
+    text-align: center;
   }
 }
