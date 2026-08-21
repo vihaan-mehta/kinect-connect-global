@@ -160,6 +160,7 @@ export type Database = {
           registration_link: string | null
           registration_open: boolean
           status: string
+          timezone: string | null
           title: string
           updated_at: string
         }
@@ -180,6 +181,7 @@ export type Database = {
           registration_link?: string | null
           registration_open?: boolean
           status?: string
+          timezone?: string | null
           title: string
           updated_at?: string
         }
@@ -200,6 +202,7 @@ export type Database = {
           registration_link?: string | null
           registration_open?: boolean
           status?: string
+          timezone?: string | null
           title?: string
           updated_at?: string
         }
