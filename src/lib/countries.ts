@@ -7,6 +7,6 @@ export const COUNTRIES = [
   "Netherlands", "New Zealand", "Norway", "Pakistan", "Peru", "Philippines", "Poland",
   "Portugal", "Qatar", "Romania", "Russia", "Saudi Arabia", "Singapore", "Slovakia",
   "South Africa", "Spain", "Sweden", "Switzerland", "Taiwan", "Thailand", "Turkey",
-  "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Vietnam",
+  "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Venezuela", "Vietnam",
   "Other",
 ];
