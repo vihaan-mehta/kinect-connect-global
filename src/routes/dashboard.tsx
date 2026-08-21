@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { toLocalInputValue, localTimeZone } from "@/lib/event-time";
+import { toLocalInputValue, localTimeZone, formatEventDate, formatEventTimeRange } from "@/lib/event-time";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
@@ -591,7 +591,7 @@ function EventList({
               <div>
                 <div className="font-medium">{e.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {new Date(e.event_date).toLocaleString()} · {e.event_type}
+                  {formatEventDate(e.event_date, e.timezone)} · {formatEventTimeRange(e.event_date, e.end_date, e.timezone)} · {e.event_type}
                   {e.location ? ` · ${e.location}` : ""}
                 </div>
               </div>
