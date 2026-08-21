@@ -337,6 +337,7 @@ export type PortalEvent = {
   event_date: string;
   end_date: string | null;
   event_time: string | null;
+  timezone: string | null;
   capacity: number | null;
   registration_open: boolean;
   registration_link: string | null;
@@ -357,6 +358,7 @@ const SubmitEventSchema = z.object({
   event_date: z.string().min(1),
   end_date: z.string().optional().or(z.literal("")),
   event_time: z.string().trim().max(40).optional().or(z.literal("")),
+  timezone: z.string().trim().max(64).optional().or(z.literal("")),
   registration_link: z.string().trim().max(500).optional().or(z.literal("")),
   capacity: z.number().int().min(0).nullable().optional(),
 });
@@ -380,6 +382,7 @@ export const submitCommunityEvent = createServerFn({ method: "POST" })
       event_date: new Date(data.event_date).toISOString(),
       end_date: data.end_date ? new Date(data.end_date).toISOString() : null,
       event_time: data.event_time || null,
+      timezone: data.timezone || null,
       registration_link: data.registration_link || null,
       capacity: data.capacity ?? null,
       registration_open: true,
@@ -443,6 +446,7 @@ export const editMyEvent = createServerFn({ method: "POST" })
         description: p.description === "" ? null : p.description,
         location: p.location === "" ? null : p.location,
         event_time: p.event_time === "" ? null : p.event_time,
+      timezone: p.timezone === "" ? null : p.timezone,
         registration_link: p.registration_link === "" ? null : p.registration_link,
         event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
         end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),
@@ -462,6 +466,7 @@ export const editMyEvent = createServerFn({ method: "POST" })
       description: p.description === "" ? null : p.description,
       location: p.location === "" ? null : p.location,
       event_time: p.event_time === "" ? null : p.event_time,
+      timezone: p.timezone === "" ? null : p.timezone,
       registration_link: p.registration_link === "" ? null : p.registration_link,
       event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
       end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),

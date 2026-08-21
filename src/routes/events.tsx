@@ -5,12 +5,14 @@ import { motion } from "framer-motion";
 import { Calendar, Clock, MapPin, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Section, SectionHeader } from "@/components/section";
-import { listEvents, registerForEvent, type KinectEvent } from "@/lib/events.functions";
+import { listEvents, registerTeamForEvent, type KinectEvent } from "@/lib/events.functions";
+import { useCurrentTeam } from "@/hooks/use-team";
+import { formatEventDate, formatEventTimeRange } from "@/lib/event-time";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/events")({
   loader: async () => {
@@ -128,9 +130,8 @@ function EventsPage() {
 }
 
 function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past?: boolean }) {
-  const date = new Date(event.event_date);
-  const dateLabel = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const timeLabel = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+  const dateLabel = formatEventDate(event.event_date, event.timezone);
+  const timeLabel = formatEventTimeRange(event.event_date, event.end_date, event.timezone);
 
   return (
     <motion.div
@@ -168,12 +169,9 @@ function EventCard({ event, idx, past }: { event: KinectEvent; idx: number; past
 }
 
 function RegisterDialog({ event }: { event: KinectEvent }) {
-  const register = useServerFn(registerForEvent);
+  const register = useServerFn(registerTeamForEvent);
+  const { team, email, isLoading } = useCurrentTeam();
   const [open, setOpen] = useState(false);
-  const [team_number, setTN] = useState("");
-  const [team_name, setName] = useState("");
-  const [contact_name, setContact] = useState("");
-  const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -184,12 +182,11 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
     setError(null);
     setLoading(true);
     try {
-      const res = await register({ data: { event_id: event.id, team_number, team_name, contact_name, email, notes } });
-      if (res.ok) {
-        setDone(true);
-      } else {
-        setError(res.error);
-      }
+      const res = await register({ data: { event_id: event.id, email: email!, notes } });
+      if (res.ok) setDone(true);
+      else setError(res.error);
+    } catch {
+      setError("Could not complete registration. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -215,44 +212,53 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
         <DialogHeader>
           <DialogTitle>Register for {event.title}</DialogTitle>
         </DialogHeader>
-        {done ? (
+        {isLoading ? (
+          <p className="py-4 text-sm text-muted-foreground">Checking your session…</p>
+        ) : !team ? (
+          <div className="space-y-3 py-2">
+            <p className="text-sm text-muted-foreground">
+              Sign in with your team account to register — we'll use your team details automatically.
+            </p>
+            <Button asChild className="w-full bg-primary text-primary-foreground">
+              <Link to="/auth">Sign in</Link>
+            </Button>
+          </div>
+        ) : done ? (
           <div className="py-4 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Check className="h-6 w-6" />
             </div>
             <p className="mt-3 font-medium">You're registered.</p>
-            <p className="mt-1 text-sm text-muted-foreground">We'll send event details to {email}.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              A confirmation with the registration link was sent to your team notifications.
+            </p>
+            {event.registration_link && (
+              <a
+                href={event.registration_link}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-block text-sm text-primary underline"
+              >
+                Open registration link
+              </a>
+            )}
           </div>
         ) : (
           <form onSubmit={onSubmit} className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>Team Number</Label>
-                <Input required value={team_number} onChange={(e) => setTN(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Team Name</Label>
-                <Input required value={team_name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Contact Name</Label>
-                <Input required value={contact_name} onChange={(e) => setContact(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Email</Label>
-                <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-            </div>
+            <p className="text-sm text-muted-foreground">
+              Registering as <strong>{team.team_number} {team.team_name}</strong> ({email}).
+            </p>
             <div className="space-y-1.5">
-              <Label>Notes (optional)</Label>
-              <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Label>Anything else the host should know? (optional)</Label>
+              <Textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="How many students are attending, questions, accessibility needs…"
+              />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-primary text-primary-foreground"
-            >
+            <Button type="submit" disabled={loading} className="w-full bg-primary text-primary-foreground">
               {loading ? "Registering…" : "Confirm registration"}
             </Button>
           </form>

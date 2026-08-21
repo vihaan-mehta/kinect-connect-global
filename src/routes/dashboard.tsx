@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { toLocalInputValue, localTimeZone, formatEventDate, formatEventTimeRange } from "@/lib/event-time";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
@@ -590,7 +591,7 @@ function EventList({
               <div>
                 <div className="font-medium">{e.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {new Date(e.event_date).toLocaleString()} · {e.event_type}
+                  {formatEventDate(e.event_date, e.timezone)} · {formatEventTimeRange(e.event_date, e.end_date, e.timezone)} · {e.event_type}
                   {e.location ? ` · ${e.location}` : ""}
                 </div>
               </div>
@@ -636,8 +637,8 @@ function EventSubmitDialog({
     description: event?.description ?? "",
     event_type: event?.event_type ?? "Workshop",
     location: event?.location ?? "",
-    event_date: event ? new Date(event.event_date).toISOString().slice(0, 16) : "",
-    end_date: event?.end_date ? new Date(event.end_date).toISOString().slice(0, 16) : "",
+    event_date: event ? toLocalInputValue(event.event_date) : "",
+    end_date: event?.end_date ? toLocalInputValue(event.end_date) : "",
     event_time: event?.event_time ?? "",
     registration_link: event?.registration_link ?? "",
     capacity: event?.capacity ?? null as number | null,
@@ -647,10 +648,10 @@ function EventSubmitDialog({
     setSaving(true); setErr(null);
     try {
       if (event) {
-        const r = await edit({ data: { email, id: event.id, patch: { ...form } } });
+        const r = await edit({ data: { email, id: event.id, patch: { ...form, timezone: localTimeZone() ?? "" } } });
         if (!r.ok) { setErr(r.error || "Failed to save event."); setSaving(false); return; }
       } else {
-        const r = await submit({ data: { ...form, email } });
+        const r = await submit({ data: { ...form, email, timezone: localTimeZone() ?? "" } });
         if (!r.ok) { setErr(r.error || "Failed to submit event."); setSaving(false); return; }
       }
       setSaving(false); setOpen(false); onSaved();
