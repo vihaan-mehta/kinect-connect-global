@@ -491,10 +491,7 @@ export const editMyEvent = createServerFn({ method: "POST" })
     return { ok: true as const, requeued };
   });
 
-    const { error } = await sb.from("events").update(patch).eq("id", data.id);
-    if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, requeued: false };
-  });
+
 
 export const withdrawMyEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
