@@ -17,6 +17,12 @@ const NAME_TO_ISO: Record<string, string> = {
   "greece": "GR", "hungary": "HU", "pakistan": "PK", "bangladesh": "BD",
   "taiwan": "TW", "hong kong": "HK",
   "venezuela": "VE",
+  "kazakhstan": "KZ",
+  "moldova": "MD", "republic of moldova": "MD",
+  "libya": "LY",
+  "lebanon": "LB", "qatar": "QA", "estonia": "EE", "iceland": "IS",
+  "slovakia": "SK", "belgium": "BE", "chile": "CL", "peru": "PE",
+  "korea, south": "KR", "south korea ": "KR",
 };
 
 export function countryToFlag(name: string): string {
