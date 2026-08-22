@@ -157,6 +157,8 @@ function MentorshipPage() {
 
       {team && <RequestMentorBlock email={email!} team={team} />}
       {team?.available_to_mentor && <MentorInbox email={email!} />}
+      {team?.available_to_mentor && <TeamsSeekingHelp email={email!} />}
+
 
       <Section>
         <SectionHeader eyebrow="Mentor Directory" title="Teams available to mentor." />
