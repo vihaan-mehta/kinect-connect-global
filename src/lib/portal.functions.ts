@@ -463,39 +463,34 @@ export const editMyEvent = createServerFn({ method: "POST" })
     if (!existing || existing.host_team_id !== teamId) {
       return { ok: false as const, error: "Event not found." };
     }
-    if (existing.status === "approved") {
-      // Pull it back to pending so an admin re-approves the edit.
-      const p = data.patch;
-      const patch = {
-        ...p,
-        description: p.description === "" ? null : p.description,
-        location: p.location === "" ? null : p.location,
-        event_time: p.event_time === "" ? null : p.event_time,
-      timezone: p.timezone === "" ? null : p.timezone,
-        registration_link: p.registration_link === "" ? null : p.registration_link,
-        event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
-        end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),
-        status: "pending" as const,
-        admin_feedback: null,
-      };
-      const { error } = await sb.from("events").update(patch).eq("id", data.id);
-      if (error) return { ok: false as const, error: error.message };
-      return { ok: true as const, requeued: true };
-    }
-    if (existing.status !== "pending") {
+    if (existing.status !== "pending" && existing.status !== "approved") {
       return { ok: false as const, error: "Only pending or approved events can be edited." };
     }
+    const { data: hostTeam } = await sb
+      .from("kinect_applications")
+      .select("latitude, longitude")
+      .eq("id", teamId)
+      .maybeSingle();
+    const tz = await teamTimezone(hostTeam ?? {}, data.patch.timezone);
     const p = data.patch;
+    const requeued = existing.status === "approved";
     const patch = {
       ...p,
       description: p.description === "" ? null : p.description,
       location: p.location === "" ? null : p.location,
       event_time: p.event_time === "" ? null : p.event_time,
-      timezone: p.timezone === "" ? null : p.timezone,
+      timezone: tz,
       registration_link: p.registration_link === "" ? null : p.registration_link,
-      event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
-      end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),
+      event_date: p.event_date ? zonedToUtcISO(p.event_date, tz) : undefined,
+      end_date: p.end_date ? zonedToUtcISO(p.end_date, tz) : (p.end_date === "" ? null : undefined),
+      // An edit to a live event goes back through admin review.
+      ...(requeued ? { status: "pending" as const, admin_feedback: null } : {}),
     };
+    const { error } = await sb.from("events").update(patch).eq("id", data.id);
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const, requeued };
+  });
+
     const { error } = await sb.from("events").update(patch).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const, requeued: false };
