@@ -822,3 +822,59 @@ function MentorInbox({ email }: { email: string }) {
     </Section>
   );
 }
+
+function TeamsSeekingHelp({ email }: { email: string }) {
+  const seekingFn = useServerFn(listTeamsSeekingHelp);
+  const { data, isLoading } = useQuery({
+    queryKey: ["teams-seeking-help", email],
+    queryFn: () => seekingFn({ data: { email } }),
+  });
+
+  if (!data?.allowed) return null;
+  const teams = data.teams;
+
+  return (
+    <Section className="border-b border-border/60">
+      <SectionHeader
+        eyebrow="Teams open to mentorship"
+        title="What teams say they need help with"
+        description="Every team that opted into mentorship, and the areas they flagged. Reach out directly from the directory below."
+      />
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : teams.length === 0 ? (
+        <div className="rounded-sm border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          <Wrench className="mx-auto mb-2 h-6 w-6" />
+          No teams have opted into mentorship yet.
+        </div>
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {teams.map((t) => (
+            <li key={t.id} className="rounded-sm border border-border bg-card p-5">
+              <Link to="/teams/$teamNumber" params={{ teamNumber: t.team_number }} className="font-display text-lg font-semibold hover:text-primary">
+                {t.team_number ? `#${t.team_number} ` : ""}
+                {t.team_name}
+              </Link>
+              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+                {countryToFlag(t.country)} {t.ftc_region ?? t.country}
+              </div>
+              {t.seeking_help.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {t.seeking_help.map((s) => (
+                    <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-muted-foreground">No specific areas listed.</p>
+              )}
+              {t.bio && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{t.bio}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
