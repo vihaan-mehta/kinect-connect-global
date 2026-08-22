@@ -45,6 +45,45 @@ export const listMentors = createServerFn({ method: "GET" }).handler(async (): P
   }));
 });
 
+export type SeekingTeam = {
+  id: string;
+  team_number: string;
+  team_name: string;
+  country: string;
+  ftc_region: string | null;
+  seeking_help: string[];
+  bio: string | null;
+};
+
+/** Teams that opted into mentorship, with what they need help with. Mentors only. */
+export const listTeamsSeekingHelp = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ email: z.string().email().toLowerCase() }).parse(d))
+  .handler(async ({ data }): Promise<{ allowed: boolean; teams: SeekingTeam[] }> => {
+    const mentor = await requireMentorTeam(data.email);
+    if (!mentor) return { allowed: false, teams: [] };
+    const supabase = publicClient();
+    const { data: rows } = await supabase
+      .from("public_network_teams")
+      .select("id, team_number, team_name, country, ftc_region, seeking_help, bio, interested_mentorship")
+      .eq("interested_mentorship", true)
+      .order("created_at", { ascending: false });
+    return {
+      allowed: true,
+      teams: (rows ?? [])
+        .filter((r) => r.id !== mentor.id)
+        .map((r) => ({
+          id: r.id as string,
+          team_number: r.team_number ?? "",
+          team_name: r.team_name ?? "",
+          country: r.country ?? "",
+          ftc_region: r.ftc_region ?? null,
+          seeking_help: r.seeking_help ?? [],
+          bio: r.bio ?? null,
+        })),
+    };
+  });
+
+
 export const getMentorshipStats = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = publicClient();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
