@@ -637,8 +637,9 @@ function EventSubmitDialog({
     description: event?.description ?? "",
     event_type: event?.event_type ?? "Workshop",
     location: event?.location ?? "",
-    event_date: event ? toLocalInputValue(event.event_date) : "",
-    end_date: event?.end_date ? toLocalInputValue(event.end_date) : "",
+    event_date: event ? utcToZonedInputValue(event.event_date, event.timezone) : "",
+    end_date: event?.end_date ? utcToZonedInputValue(event.end_date, event.timezone) : "",
+
     event_time: event?.event_time ?? "",
     registration_link: event?.registration_link ?? "",
     capacity: event?.capacity ?? null as number | null,
