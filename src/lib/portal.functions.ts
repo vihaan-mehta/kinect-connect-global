@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { zonedToUtcISO } from "@/lib/tz";
+
 
 const BUCKET = "team-uploads";
 const SIGN_TTL = 60 * 60; // 1 hour
@@ -363,26 +365,48 @@ const SubmitEventSchema = z.object({
   capacity: z.number().int().min(0).nullable().optional(),
 });
 
+/** Time zone of a team, derived from the coordinates saved at registration. */
+async function teamTimezone(
+  team: { latitude?: number | null; longitude?: number | null },
+  fallback?: string | null,
+): Promise<string | null> {
+  if (team.latitude != null && team.longitude != null) {
+    try {
+      const res = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${team.latitude}&longitude=${team.longitude}&timezone=auto&forecast_days=1`,
+      );
+      if (res.ok) {
+        const json = (await res.json()) as { timezone?: string };
+        if (json.timezone) return json.timezone;
+      }
+    } catch {
+      /* fall through to the client-provided zone */
+    }
+  }
+  return fallback || null;
+}
+
 export const submitCommunityEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SubmitEventSchema.parse(d))
   .handler(async ({ data }) => {
     const sb = await admin();
     const { data: team } = await sb
       .from("kinect_applications")
-      .select("id, team_number, team_name")
+      .select("id, team_number, team_name, latitude, longitude")
       .eq("email", data.email)
       .eq("status", "approved")
       .maybeSingle();
     if (!team) return { ok: false as const, error: "Only registered teams can submit events." };
+    const tz = await teamTimezone(team, data.timezone);
     const row = {
       title: data.title,
       description: data.description || null,
       event_type: data.event_type,
       location: data.location || null,
-      event_date: new Date(data.event_date).toISOString(),
-      end_date: data.end_date ? new Date(data.end_date).toISOString() : null,
+      event_date: zonedToUtcISO(data.event_date, tz),
+      end_date: data.end_date ? zonedToUtcISO(data.end_date, tz) : null,
       event_time: data.event_time || null,
-      timezone: data.timezone || null,
+      timezone: tz,
       registration_link: data.registration_link || null,
       capacity: data.capacity ?? null,
       registration_open: true,
@@ -397,11 +421,12 @@ export const submitCommunityEvent = createServerFn({ method: "POST" })
       "event_submitted",
       `New event submitted: ${data.title}`,
       `${team.team_number ?? ""} ${team.team_name ?? ""}`.trim() +
-        ` submitted "${data.title}" (${data.event_type}) for ${new Date(data.event_date).toLocaleString()}. Review it in the admin panel.`,
+        ` submitted "${data.title}" (${data.event_type}) for ${data.event_date.replace("T", " ")}${tz ? ` (${tz})` : ""}. Review it in the admin panel.`,
       "/admin",
     );
     return { ok: true as const };
   });
+
 
 
 export const listMyEvents = createServerFn({ method: "GET" })
@@ -438,43 +463,35 @@ export const editMyEvent = createServerFn({ method: "POST" })
     if (!existing || existing.host_team_id !== teamId) {
       return { ok: false as const, error: "Event not found." };
     }
-    if (existing.status === "approved") {
-      // Pull it back to pending so an admin re-approves the edit.
-      const p = data.patch;
-      const patch = {
-        ...p,
-        description: p.description === "" ? null : p.description,
-        location: p.location === "" ? null : p.location,
-        event_time: p.event_time === "" ? null : p.event_time,
-      timezone: p.timezone === "" ? null : p.timezone,
-        registration_link: p.registration_link === "" ? null : p.registration_link,
-        event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
-        end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),
-        status: "pending" as const,
-        admin_feedback: null,
-      };
-      const { error } = await sb.from("events").update(patch).eq("id", data.id);
-      if (error) return { ok: false as const, error: error.message };
-      return { ok: true as const, requeued: true };
-    }
-    if (existing.status !== "pending") {
+    if (existing.status !== "pending" && existing.status !== "approved") {
       return { ok: false as const, error: "Only pending or approved events can be edited." };
     }
+    const { data: hostTeam } = await sb
+      .from("kinect_applications")
+      .select("latitude, longitude")
+      .eq("id", teamId)
+      .maybeSingle();
+    const tz = await teamTimezone(hostTeam ?? {}, data.patch.timezone);
     const p = data.patch;
+    const requeued = existing.status === "approved";
     const patch = {
       ...p,
       description: p.description === "" ? null : p.description,
       location: p.location === "" ? null : p.location,
       event_time: p.event_time === "" ? null : p.event_time,
-      timezone: p.timezone === "" ? null : p.timezone,
+      timezone: tz,
       registration_link: p.registration_link === "" ? null : p.registration_link,
-      event_date: p.event_date ? new Date(p.event_date).toISOString() : undefined,
-      end_date: p.end_date ? new Date(p.end_date).toISOString() : (p.end_date === "" ? null : undefined),
+      event_date: p.event_date ? zonedToUtcISO(p.event_date, tz) : undefined,
+      end_date: p.end_date ? zonedToUtcISO(p.end_date, tz) : (p.end_date === "" ? null : undefined),
+      // An edit to a live event goes back through admin review.
+      ...(requeued ? { status: "pending" as const, admin_feedback: null } : {}),
     };
     const { error } = await sb.from("events").update(patch).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, requeued: false };
+    return { ok: true as const, requeued };
   });
+
+
 
 export const withdrawMyEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
