@@ -13,6 +13,7 @@ function publicClient() {
 }
 
 type GeoResult = {
+  name?: string;
   latitude: number;
   longitude: number;
   country?: string;
@@ -33,23 +34,24 @@ function regionTokens(region: string): string[] {
   return cleaned.split(/\s+/).map((t) => norm(t)).filter((t) => t.length >= 3);
 }
 
-function score(r: GeoResult, country: string, region: string) {
+function score(r: GeoResult, country: string, region: string, city = "") {
   let s = 0;
   if (norm(r.country) === norm(country)) s += 10;
+  if (city && norm(r.name) === norm(city)) s += 6;
   const a1 = norm(r.admin1);
   const a2 = norm(r.admin2);
   const nr = norm(region);
-  if (a1 && nr && (a1 === nr || a1.includes(nr) || nr.includes(a1))) s += 8;
+  if (a1 && nr && (a1 === nr || a1.includes(nr) || nr.includes(a1))) s += 20;
   else for (const t of regionTokens(region)) {
-    if (a1 && a1.includes(t)) { s += 5; break; }
-    if (a2 && a2.includes(t)) { s += 3; break; }
+    if (a1 && a1.includes(t)) { s += 12; break; }
+    if (a2 && a2.includes(t)) { s += 6; break; }
   }
   return s;
 }
 
 export async function geocode(city: string, country: string, region: string) {
   try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=100&language=en&format=json`;
     const r = await fetch(url);
     if (!r.ok) return { lat: null as number | null, lon: null as number | null };
     const j: { results?: GeoResult[] } = await r.json();
@@ -57,12 +59,15 @@ export async function geocode(city: string, country: string, region: string) {
     if (!results.length) return { lat: null, lon: null };
     const inCountry = results.filter((x) => norm(x.country) === norm(country));
     const pool = inCountry.length ? inCountry : results;
-    const ranked = [...pool].sort((a, b) => score(b, country, region) - score(a, country, region));
+    const ranked = [...pool].sort(
+      (a, b) => score(b, country, region, city) - score(a, country, region, city),
+    );
     return { lat: ranked[0].latitude, lon: ranked[0].longitude };
   } catch {
     return { lat: null, lon: null };
   }
 }
+
 
 export type TeamProfile = {
   id: string;
