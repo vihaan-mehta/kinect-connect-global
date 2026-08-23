@@ -234,6 +234,7 @@ export const lookupFtcTeam = createServerFn({ method: "POST" })
   });
 
 type GeoResult = {
+  name?: string;
   latitude: number;
   longitude: number;
   country?: string;
