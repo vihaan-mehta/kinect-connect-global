@@ -36,6 +36,7 @@ import {
   cancelMentorshipRequest,
   requestSpecificMentor,
   listTeamsSeekingHelp,
+  offerMentorship,
 
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
