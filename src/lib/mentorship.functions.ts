@@ -351,6 +351,102 @@ export const requestSpecificMentor = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+// ============ Mentor-initiated offers ============
+
+const OfferSchema = z.object({
+  email: z.string().email().toLowerCase(),
+  team_id: z.string().uuid(),
+  topics: z.array(z.string().max(60)).max(20).default([]),
+  message: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+/** A mentor team offers to mentor a specific team that opted into mentorship. */
+export const offerMentorship = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => OfferSchema.parse(d))
+  .handler(async ({ data }) => {
+    const mentor = await requireMentorTeam(data.email);
+    if (!mentor) {
+      return { ok: false as const, error: "Only teams marked 'Available to mentor' can offer mentorship." };
+    }
+    if (mentor.id === data.team_id) {
+      return { ok: false as const, error: "You can't offer mentorship to your own team." };
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: target } = await supabaseAdmin
+      .from("kinect_applications")
+      .select("id, team_number, team_name, email, contact_name, status, interested_mentorship")
+      .eq("id", data.team_id)
+      .maybeSingle();
+    if (!target || target.status !== "approved" || !target.interested_mentorship) {
+      return { ok: false as const, error: "That team isn't open to mentorship right now." };
+    }
+
+    // Avoid duplicate active offers from the same mentor to the same team
+    const { data: dupe } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("id")
+      .eq("email", target.email)
+      .eq("fulfilled_by_team_id", mentor.id)
+      .neq("status", "fulfilled")
+      .maybeSingle();
+    if (dupe) {
+      return { ok: false as const, error: "You already have an active offer with this team." };
+    }
+
+    const nowIso = new Date().toISOString();
+    const { error } = await supabaseAdmin.from("mentorship_requests").insert({
+      email: target.email,
+      team_number: target.team_number,
+      team_name: target.team_name,
+      topics: data.topics,
+      message: data.message || null,
+      status: "matched",
+      requested_team_id: mentor.id,
+      fulfilled_by_team_id: mentor.id,
+      fulfilled_by_team_number: mentor.team_number,
+      fulfilled_by_team_name: mentor.team_name,
+      claimed_at: nowIso,
+    });
+    if (error) return { ok: false as const, error: error.message };
+
+    const { data: mentorFull } = await supabaseAdmin
+      .from("kinect_applications")
+      .select("email, contact_name")
+      .eq("id", mentor.id)
+      .maybeSingle();
+
+    const topicsText = data.topics.length ? data.topics.join(", ") : "mentorship";
+    const mentorLabel = `Team ${mentor.team_number ?? ""} ${mentor.team_name ?? ""}`.trim();
+
+    await supabaseAdmin.from("team_notifications").insert([
+      {
+        team_id: target.id,
+        kind: "mentorship_offer",
+        title: `${mentorLabel} offered to mentor your team`,
+        body: `They can help with: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Contact${mentorFull?.contact_name ? ` ${mentorFull.contact_name}` : ""} at ${mentorFull?.email ?? data.email} to get started, or remove the request from your dashboard if you'd rather not.`,
+        link: "/dashboard?tab=mentorship",
+      },
+      {
+        team_id: mentor.id,
+        kind: "mentorship_offer_sent",
+        title: `You offered to mentor Team ${target.team_number ?? ""} ${target.team_name ?? ""}`.trim(),
+        body: `Topics: ${topicsText}. Reach out${target.contact_name ? ` to ${target.contact_name}` : ""} at ${target.email}. Mark it fulfilled from your mentor inbox when you're done.`,
+        link: "/mentorship",
+      },
+    ]);
+
+    const { notifyAdminTeam } = await import("@/lib/portal.functions");
+    await notifyAdminTeam(
+      "mentorship_offer",
+      `${mentorLabel} offered to mentor ${target.team_number ?? ""} ${target.team_name ?? ""}`.trim(),
+      `Topics: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""}`,
+      "/admin",
+    );
+    return { ok: true as const };
+  });
+
+
+
 
 export const claimMentorshipRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>

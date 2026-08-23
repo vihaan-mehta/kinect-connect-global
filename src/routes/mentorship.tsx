@@ -36,6 +36,7 @@ import {
   cancelMentorshipRequest,
   requestSpecificMentor,
   listTeamsSeekingHelp,
+  offerMentorship,
 
 } from "@/lib/mentorship.functions";
 import { updateTeamProfile } from "@/lib/team.functions";
@@ -831,6 +832,12 @@ function TeamsSeekingHelp({ email }: { email: string }) {
     queryKey: ["teams-seeking-help", email],
     queryFn: () => seekingFn({ data: { email } }),
   });
+  const [target, setTarget] = useState<null | {
+    id: string;
+    team_number: string;
+    team_name: string;
+    seeking_help: string[];
+  }>(null);
 
   if (!data?.allowed) return null;
   const teams = data.teams;
@@ -840,7 +847,7 @@ function TeamsSeekingHelp({ email }: { email: string }) {
       <SectionHeader
         eyebrow="Teams open to mentorship"
         title="What teams say they need help with"
-        description="Every team that opted into mentorship, and the areas they flagged. Reach out directly from the directory below."
+        description="Every team that opted into mentorship, and the areas they flagged. Offer to mentor a team directly and they'll get a notification with your contact details."
       />
 
       {isLoading ? (
@@ -853,7 +860,7 @@ function TeamsSeekingHelp({ email }: { email: string }) {
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {teams.map((t) => (
-            <li key={t.id} className="rounded-sm border border-border bg-card p-5">
+            <li key={t.id} className="flex flex-col rounded-sm border border-border bg-card p-5">
               <Link to="/teams/$teamNumber" params={{ teamNumber: t.team_number }} className="font-display text-lg font-semibold hover:text-primary">
                 {t.team_number ? `#${t.team_number} ` : ""}
                 {t.team_name}
@@ -873,10 +880,144 @@ function TeamsSeekingHelp({ email }: { email: string }) {
                 <p className="mt-3 text-xs text-muted-foreground">No specific areas listed.</p>
               )}
               {t.bio && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{t.bio}</p>}
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4 self-start"
+                onClick={() =>
+                  setTarget({
+                    id: t.id,
+                    team_number: t.team_number,
+                    team_name: t.team_name,
+                    seeking_help: t.seeking_help,
+                  })
+                }
+              >
+                <HandHeart className="mr-2 h-4 w-4" />
+                Offer to mentor
+              </Button>
             </li>
           ))}
         </ul>
       )}
+
+      <OfferMentorshipDialog target={target} email={email} onClose={() => setTarget(null)} />
     </Section>
+  );
+}
+
+function OfferMentorshipDialog({
+  target,
+  email,
+  onClose,
+}: {
+  target: null | { id: string; team_number: string; team_name: string; seeking_help: string[] };
+  email: string;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const offerFn = useServerFn(offerMentorship);
+  const [topics, setTopics] = useState<string[]>([]);
+  const [customTopic, setCustomTopic] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (target) {
+      setTopics([]);
+      setCustomTopic("");
+      setMessage("");
+      setError(null);
+    }
+  }, [target?.id]);
+
+  const toggleTopic = (t: string) =>
+    setTopics((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
+
+  const submit = async () => {
+    if (!target) return;
+    setBusy(true);
+    setError(null);
+    const finalTopics = [...topics];
+    if (customTopic.trim()) finalTopics.push(customTopic.trim());
+    try {
+      const res = await offerFn({
+        data: { email, team_id: target.id, topics: finalTopics, message },
+      });
+      if (!res.ok) {
+        setError(res.error ?? "Could not send offer.");
+      } else {
+        qc.invalidateQueries({ queryKey: ["mentor-stats"] });
+        qc.invalidateQueries({ queryKey: ["mentor-inbox", email] });
+        onClose();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send offer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={!!target} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            Offer to mentor #{target?.team_number} {target?.team_name}
+          </DialogTitle>
+        </DialogHeader>
+        {target && target.seeking_help.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs text-muted-foreground">What you can help them with</p>
+            <div className="flex flex-wrap gap-1.5">
+              {target.seeking_help.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => toggleTopic(t)}
+                  className={`rounded-full px-3 py-1 text-xs transition ${
+                    topics.includes(t)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-primary/10 text-primary hover:bg-primary/20"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">Add another topic (optional)</p>
+          <Input
+            value={customTopic}
+            onChange={(e) => setCustomTopic(e.target.value)}
+            placeholder="e.g. CAD workflow"
+            maxLength={60}
+          />
+        </div>
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">Note to the team</p>
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={4}
+            maxLength={1000}
+            placeholder="Introduce your team and how you can help."
+          />
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button onClick={submit} disabled={busy}>
+            <Send className="mr-2 h-4 w-4" />
+            {busy ? "Sending…" : "Send offer"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
