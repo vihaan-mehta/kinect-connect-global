@@ -234,6 +234,7 @@ export const lookupFtcTeam = createServerFn({ method: "POST" })
   });
 
 type GeoResult = {
+  name?: string;
   latitude: number;
   longitude: number;
   country?: string;
@@ -261,23 +262,24 @@ function regionTokens(region: string): string[] {
     .filter((t) => t.length >= 3);
 }
 
-function scoreResult(r: GeoResult, country: string, region: string): number {
+function scoreResult(r: GeoResult, country: string, region: string, city = ""): number {
   let score = 0;
   const nc = normalize(country);
   if (normalize(r.country) === nc) score += 10;
+  if (city && normalize(r.name) === normalize(city)) score += 6;
   const admin1 = normalize(r.admin1);
   const admin2 = normalize(r.admin2);
   const nRegion = normalize(region);
   if (admin1 && nRegion && (admin1 === nRegion || admin1.includes(nRegion) || nRegion.includes(admin1))) {
-    score += 8;
+    score += 20;
   } else {
     for (const tok of regionTokens(region)) {
       if (admin1 && admin1.includes(tok)) {
-        score += 5;
+        score += 12;
         break;
       }
       if (admin2 && admin2.includes(tok)) {
-        score += 3;
+        score += 6;
         break;
       }
     }
@@ -293,7 +295,7 @@ async function geocode(
   try {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
       city,
-    )}&count=10&language=en&format=json`;
+    )}&count=100&language=en&format=json`;
     const r = await fetch(url);
     if (!r.ok) return { lat: null, lon: null };
     const j: { results?: GeoResult[] } = await r.json();
@@ -301,13 +303,16 @@ async function geocode(
     if (!results.length) return { lat: null, lon: null };
     const inCountry = results.filter((x) => normalize(x.country) === normalize(country));
     const pool = inCountry.length ? inCountry : results;
-    const ranked = [...pool].sort((a, b) => scoreResult(b, country, region) - scoreResult(a, country, region));
+    const ranked = [...pool].sort(
+      (a, b) => scoreResult(b, country, region, city) - scoreResult(a, country, region, city),
+    );
     const best = ranked[0];
     return { lat: best.latitude, lon: best.longitude };
   } catch {
     return { lat: null, lon: null };
   }
 }
+
 
 export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => ApplicationSchema.parse(data))
