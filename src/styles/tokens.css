@@ -18,10 +18,10 @@
   --k-ink-3: #6f7885;
 
   /* --- Signal (single accent) --- */
-  --k-signal: #2f5bd0;
-  --k-signal-ink: #22409a;
+  --k-signal: #7d9cf2;
+  --k-signal-ink: #a8bdf7;
   --k-signal-wash: #e6eafa;
-  --k-on-signal: #f7f8fc;
+  --k-on-signal: #101725;
 
   /* --- Support (status only, never decoration) --- */
   --k-warn: #8a5a12;
