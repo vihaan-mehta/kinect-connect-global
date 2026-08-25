@@ -218,7 +218,6 @@ function NetworkPage() {
                   key={t.id}
                   to="/teams/$teamNumber"
                   params={{ teamNumber: t.team_number }}
-                  onMouseEnter={() => setSelectedIds([t.id])}
                   className={s.row}
                 >
                   <span className={s.num}>#{t.team_number}</span>
