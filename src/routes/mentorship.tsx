@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Section, SectionHeader } from "@/components/section";
+import { AnimatedCounter } from "@/components/animated-counter";
 import { useCurrentTeam } from "@/hooks/use-team";
 import {
   getMentorshipStats,
