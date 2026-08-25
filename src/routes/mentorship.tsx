@@ -139,17 +139,20 @@ function MentorshipPage() {
             <div className="rounded-sm border border-border bg-card p-8">
               <div className="space-y-4">
                 {[
-                  { label: "Teams seeking mentorship", value: String(stats?.seeking ?? 0) },
-                  { label: "Active mentor teams", value: String(stats?.mentors ?? 0) },
-                  { label: "Mentorship requests", value: String(stats?.requests ?? 0) },
-                  { label: "Requests fulfilled", value: String(stats?.fulfilled ?? 0) },
+                  { label: "Teams seeking mentorship", value: stats?.seeking ?? 0 },
+                  { label: "Active mentor teams", value: stats?.mentors ?? 0 },
+                  { label: "Mentorship requests", value: stats?.requests ?? 0 },
+                  { label: "Requests fulfilled", value: stats?.fulfilled ?? 0 },
                 ].map((s) => (
                   <div
                     key={s.label}
                     className="flex items-baseline justify-between border-b border-border pb-3 last:border-0"
                   >
                     <span className="text-sm text-muted-foreground">{s.label}</span>
-                    <span className="text-2xl font-bold tracking-tight text-primary">{s.value}</span>
+                    <AnimatedCounter
+                      to={s.value}
+                      className="text-2xl font-bold tracking-tight text-primary"
+                    />
                   </div>
                 ))}
               </div>
