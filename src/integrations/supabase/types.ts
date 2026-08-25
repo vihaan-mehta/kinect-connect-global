@@ -646,7 +646,6 @@ export type Database = {
           city: string | null
           country: string | null
           created_at: string | null
-          discord: string | null
           expertise: string[] | null
           ftc_region: string | null
           id: string | null
@@ -657,12 +656,10 @@ export type Database = {
           longitude: number | null
           organization: string | null
           seeking_help: string[] | null
-          show_contact_publicly: boolean | null
           status: string | null
           team_name: string | null
           team_number: string | null
           team_size: number | null
-          website: string | null
         }
         Insert: {
           available_to_mentor?: boolean | null
@@ -670,7 +667,6 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string | null
-          discord?: never
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
@@ -681,12 +677,10 @@ export type Database = {
           longitude?: number | null
           organization?: string | null
           seeking_help?: string[] | null
-          show_contact_publicly?: boolean | null
           status?: string | null
           team_name?: string | null
           team_number?: string | null
           team_size?: number | null
-          website?: never
         }
         Update: {
           available_to_mentor?: boolean | null
@@ -694,7 +688,6 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string | null
-          discord?: never
           expertise?: string[] | null
           ftc_region?: string | null
           id?: string | null
@@ -705,12 +698,10 @@ export type Database = {
           longitude?: number | null
           organization?: string | null
           seeking_help?: string[] | null
-          show_contact_publicly?: boolean | null
           status?: string | null
           team_name?: string | null
           team_number?: string | null
           team_size?: number | null
-          website?: never
         }
         Relationships: []
       }
