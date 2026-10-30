@@ -31,7 +31,7 @@ export const Route = createFileRoute("/network")({
   component: NetworkPage,
   errorComponent: ({ error }) => (
     <section className="k-band">
-      <p className="k-shell k-text">{error.message}</p>
+      <p className="k-shell k-text">{error instanceof Error ? error.message : String(error)}</p>
     </section>
   ),
   notFoundComponent: () => (
