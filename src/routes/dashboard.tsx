@@ -702,46 +702,105 @@ function EventSubmitDialog({
 }
 
 /* ============ Notifications tab ============ */
+function isExternalLink(link: string | null): link is string {
+  return !!link && /^https?:\/\//i.test(link);
+}
+
 function NotificationsTab({ email }: { email: string }) {
   const qc = useQueryClient();
   const listFn = useServerFn(listMyNotifications);
   const markFn = useServerFn(markNotificationRead);
-  const { data = [] } = useQuery({ queryKey: ["notifs", email], queryFn: () => listFn({ data: { email } }) });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["notifs", email] });
+  const { data = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["notifs", email],
+    queryFn: () => listFn({ data: { email } }),
+  });
+  const [markError, setMarkError] = useState<string | null>(null);
+
+  const markRead = async (id?: string) => {
+    setMarkError(null);
+    // Optimistically clear the unread highlight.
+    qc.setQueryData<typeof data>(["notifs", email], (prev) =>
+      (prev ?? []).map((n) => (!id || n.id === id ? { ...n, read: true } : n)),
+    );
+    try {
+      const res = await markFn({ data: id ? { email, id } : { email, all: true } });
+      if (!res.ok) setMarkError(res.error);
+    } catch {
+      setMarkError("Couldn't update notification. Please try again.");
+    } finally {
+      qc.invalidateQueries({ queryKey: ["notifs", email] });
+    }
+  };
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading notifications…</p>;
+  if (isError) {
+    return (
+      <div className="rounded-sm border border-destructive/40 bg-card p-4 text-sm">
+        <p className="text-destructive">We couldn't load your notifications.</p>
+        <Button size="sm" variant="outline" className="mt-3" onClick={() => refetch()}>Try again</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold">Notifications</h2>
         {data.some((n) => !n.read) && (
-          <Button size="sm" variant="outline" onClick={async () => { await markFn({ data: { email, all: true } }); refresh(); }}>
-            Mark all read
-          </Button>
+          <Button size="sm" variant="outline" onClick={() => markRead()}>Mark all read</Button>
         )}
       </div>
+      {markError && <p className="text-sm text-destructive">{markError}</p>}
       {data.length === 0 ? (
         <Empty>No notifications yet.</Empty>
       ) : (
         <ul className="space-y-2">
-          {data.map((n) => (
-            <li key={n.id} className={`rounded-sm border bg-card p-4 ${n.read ? "border-border" : "border-primary/40"}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-medium">{n.title}</div>
-                  {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>}
-                  <div className="mt-1 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</div>
+          {data.map((n) => {
+            const joinLink = n.kind.startsWith("event") && isExternalLink(n.link) ? n.link : null;
+            return (
+              <li
+                key={n.id}
+                onClick={() => { if (!n.read) markRead(n.id); }}
+                className={`rounded-sm border p-4 transition-colors ${
+                  n.read ? "border-border bg-card" : "cursor-pointer border-primary bg-primary/5"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
+                      <div className={n.read ? "font-medium" : "font-semibold"}>{n.title}</div>
+                    </div>
+                    {n.body && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{n.body}</p>}
+                    <div className="mt-1 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {joinLink ? (
+                      <Button asChild size="sm" className="bg-primary text-primary-foreground">
+                        <a
+                          href={joinLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => { e.stopPropagation(); if (!n.read) markRead(n.id); }}
+                        >
+                          Join Event
+                        </a>
+                      </Button>
+                    ) : n.link ? (
+                      <Button asChild size="sm" variant="outline">
+                        <a href={n.link} onClick={(e) => e.stopPropagation()}>Open</a>
+                      </Button>
+                    ) : null}
+                    {!n.read && (
+                      <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); markRead(n.id); }}>
+                        Mark read
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {n.link && <Button asChild size="sm" variant="outline"><a href={n.link}>Open</a></Button>}
-                  {!n.read && (
-                    <Button size="sm" variant="ghost" onClick={async () => { await markFn({ data: { email, id: n.id } }); refresh(); }}>
-                      Mark read
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

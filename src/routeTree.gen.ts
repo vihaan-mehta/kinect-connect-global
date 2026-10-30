@@ -23,6 +23,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as PortalNotificationsRouteImport } from './routes/portal.notifications'
 import { Route as TeamsTeamNumberRouteImport } from './routes/teams.$teamNumber'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -98,6 +99,11 @@ const StoriesRoute = StoriesRouteImport.update({
   path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalNotificationsRoute = PortalNotificationsRouteImport.update({
+  id: '/portal/notifications',
+  path: '/portal/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeamsTeamNumberRoute = TeamsTeamNumberRouteImport.update({
   id: '/teams/$teamNumber',
   path: '/teams/$teamNumber',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StoriesRoute: typeof StoriesRoute
+  PortalNotificationsRoute: typeof PortalNotificationsRoute
   TeamsTeamNumberRoute: typeof TeamsTeamNumberRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal/notifications': {
+      id: '/portal/notifications'
+      path: '/portal/notifications'
+      fullPath: '/portal/notifications'
+      preLoaderRoute: typeof PortalNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/teams/$teamNumber': {
       id: '/teams/$teamNumber'
       path: '/teams/$teamNumber'
@@ -411,6 +431,7 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StoriesRoute: StoriesRoute,
+  PortalNotificationsRoute: PortalNotificationsRoute,
   TeamsTeamNumberRoute: TeamsTeamNumberRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
