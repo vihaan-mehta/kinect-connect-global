@@ -224,24 +224,17 @@ function RegisterDialog({ event }: { event: KinectEvent }) {
             </Button>
           </div>
         ) : done ? (
-          <div className="py-4 text-center">
+          <div className="py-4 text-center" role="status" aria-live="polite">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Check className="h-6 w-6" />
             </div>
-            <p className="mt-3 font-medium">You're registered.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              A confirmation with the registration link was sent to your team notifications.
+            <p className="mt-3 text-lg font-semibold">You're registered!</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Please check your notifications in your Team Portal to access your event join link.
             </p>
-            {event.registration_link && (
-              <a
-                href={event.registration_link}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block text-sm text-primary underline"
-              >
-                Open registration link
-              </a>
-            )}
+            <Button asChild className="mt-5 w-full bg-primary text-primary-foreground">
+              <Link to="/portal/notifications">Go to my notifications</Link>
+            </Button>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="space-y-3">
