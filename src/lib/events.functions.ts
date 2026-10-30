@@ -198,24 +198,17 @@ export const registerTeamForEvent = createServerFn({ method: "POST" })
       return { ok: false as const, error: error.message };
     }
 
-    const when = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: event.timezone ?? "UTC",
-      timeZoneName: "short",
-    }).format(new Date(event.event_date));
+    const joinLink = event.registration_link?.trim() || null;
 
-    await supabaseAdmin.from("team_notifications").insert({
+    const { error: notifError } = await supabaseAdmin.from("team_notifications").insert({
       team_id: team.id,
-      kind: "event_registration",
-      title: `Registered for ${event.title}`,
-      body:
-        `Your team is confirmed for "${event.title}" on ${when}` +
-        (event.location ? ` · ${event.location}` : "") +
-        (event.registration_link ? `\n\nRegistration link: ${event.registration_link}` : "") +
-        (data.notes ? `\n\nYour note: ${data.notes}` : ""),
-      link: event.registration_link || "/events",
+      kind: "event_join_link",
+      title: `Event Join Link: ${event.title}`,
+      body: "Your registration is confirmed. Access your join link below.",
+      link: joinLink,
+      read: false,
     });
+    if (notifError) console.error("[registerTeamForEvent] notification insert failed", notifError.message);
 
-    return { ok: true as const, registration_link: event.registration_link ?? null };
+    return { ok: true as const };
   });
