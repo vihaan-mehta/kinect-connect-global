@@ -55,6 +55,9 @@ export function SiteHeader() {
               <Link to="/dashboard" className={s.navLink}>
                 Team portal
               </Link>
+              <Link to="/portal/chat" className={s.navLink}>
+                Chat
+              </Link>
               {team?.team_number && (
                 <Link
                   to="/teams/$teamNumber"
