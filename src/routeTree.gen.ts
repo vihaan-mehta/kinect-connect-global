@@ -23,6 +23,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as PortalChatRouteImport } from './routes/portal.chat'
 import { Route as PortalNotificationsRouteImport } from './routes/portal.notifications'
 import { Route as TeamsTeamNumberRouteImport } from './routes/teams.$teamNumber'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -99,6 +100,11 @@ const StoriesRoute = StoriesRouteImport.update({
   path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalChatRoute = PortalChatRouteImport.update({
+  id: '/portal/chat',
+  path: '/portal/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalNotificationsRoute = PortalNotificationsRouteImport.update({
   id: '/portal/notifications',
   path: '/portal/notifications',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stories': typeof StoriesRoute
+  '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/sitemap.xml'
     | '/stories'
+    | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
     | '/lovable/email/auth/preview'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StoriesRoute: typeof StoriesRoute
+  PortalChatRoute: typeof PortalChatRoute
   PortalNotificationsRoute: typeof PortalNotificationsRoute
   TeamsTeamNumberRoute: typeof TeamsTeamNumberRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -378,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal/chat': {
+      id: '/portal/chat'
+      path: '/portal/chat'
+      fullPath: '/portal/chat'
+      preLoaderRoute: typeof PortalChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal/notifications': {
       id: '/portal/notifications'
       path: '/portal/notifications'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StoriesRoute: StoriesRoute,
+  PortalChatRoute: PortalChatRoute,
   PortalNotificationsRoute: PortalNotificationsRoute,
   TeamsTeamNumberRoute: TeamsTeamNumberRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
