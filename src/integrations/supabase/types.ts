@@ -114,6 +114,81 @@ export type Database = {
           },
         ]
       }
+      email_campaign_contacts: {
+        Row: {
+          created_at: string
+          email: string
+          token: string
+          unsubscribed: boolean
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          token?: string
+          unsubscribed?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          token?: string
+          unsubscribed?: boolean
+        }
+        Relationships: []
+      }
+      email_campaigns: {
+        Row: {
+          body: string
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          filter_type: string
+          filter_values: string[]
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          recipient_count: number
+          recipients: Json
+          sent_by: string
+          sent_count: number
+          status: string
+          subject: string
+        }
+        Insert: {
+          body: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          filter_type: string
+          filter_values?: string[]
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          recipient_count?: number
+          recipients?: Json
+          sent_by: string
+          sent_count?: number
+          status?: string
+          subject: string
+        }
+        Update: {
+          body?: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          filter_type?: string
+          filter_values?: string[]
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          recipient_count?: number
+          recipients?: Json
+          sent_by?: string
+          sent_count?: number
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -807,6 +882,32 @@ export type Database = {
       }
     }
     Functions: {
+      claim_email_campaign: {
+        Args: { p_id: string; p_token: string }
+        Returns: {
+          body: string
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          filter_type: string
+          filter_values: string[]
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          recipient_count: number
+          recipients: Json
+          sent_by: string
+          sent_count: number
+          status: string
+          subject: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_campaigns"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

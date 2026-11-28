@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -41,7 +41,7 @@ import { adminListPendingEvents, adminApproveEvent } from "@/lib/portal.function
 
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Kinect" }] }),
+  head: () => ({ meta: [{ title: "Admin Dashboard — Kinect Global" }, { name: "description", content: "Manage Kinect Global teams, events, mentorship and platform communications." }, { property: "og:title", content: "Admin Dashboard — Kinect Global" }, { property: "og:description", content: "Manage Kinect Global teams, events, mentorship and platform communications." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
@@ -159,6 +159,7 @@ function AdminDashboard() {
         </Button>
       </div>
       <RegeocodeButton />
+      <Button asChild variant="outline" className="mt-4"><Link to="/admin/emails">Email broadcasts</Link></Button>
 
 
       <Tabs defaultValue="apps" className="mt-8">

@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BroadcastUnsubscribeRouteImport } from './routes/broadcast-unsubscribe'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as JoinRouteImport } from './routes/join'
@@ -26,6 +28,8 @@ import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as PortalChatRouteImport } from './routes/portal.chat'
 import { Route as PortalNotificationsRouteImport } from './routes/portal.notifications'
 import { Route as TeamsTeamNumberRouteImport } from './routes/teams.$teamNumber'
+import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
+import { Route as ApiPublicBroadcastUnsubscribeRouteImport } from './routes/api/public/broadcast-unsubscribe'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -33,6 +37,10 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -48,6 +56,11 @@ const AdminRoute = AdminRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BroadcastUnsubscribeRoute = BroadcastUnsubscribeRouteImport.update({
+  id: '/broadcast-unsubscribe',
+  path: '/broadcast-unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -115,6 +128,18 @@ const TeamsTeamNumberRoute = TeamsTeamNumberRouteImport.update({
   path: '/teams/$teamNumber',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminEmailsRoute =
+  AuthenticatedAdminEmailsRouteImport.update({
+    id: '/admin/emails',
+    path: '/admin/emails',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiPublicBroadcastUnsubscribeRoute =
+  ApiPublicBroadcastUnsubscribeRouteImport.update({
+    id: '/api/public/broadcast-unsubscribe',
+    path: '/api/public/broadcast-unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -137,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/broadcast-unsubscribe': typeof BroadcastUnsubscribeRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/join': typeof JoinRoute
@@ -150,6 +176,8 @@ export interface FileRoutesByFullPath {
   '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -159,6 +187,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/broadcast-unsubscribe': typeof BroadcastUnsubscribeRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/join': typeof JoinRoute
@@ -172,6 +201,8 @@ export interface FileRoutesByTo {
   '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -179,9 +210,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/broadcast-unsubscribe': typeof BroadcastUnsubscribeRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/join': typeof JoinRoute
@@ -195,6 +228,8 @@ export interface FileRoutesById {
   '/portal/chat': typeof PortalChatRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
+  '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
+  '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -206,6 +241,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/auth'
+    | '/broadcast-unsubscribe'
     | '/dashboard'
     | '/events'
     | '/join'
@@ -219,6 +255,8 @@ export interface FileRouteTypes {
     | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
+    | '/admin/emails'
+    | '/api/public/broadcast-unsubscribe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -228,6 +266,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/auth'
+    | '/broadcast-unsubscribe'
     | '/dashboard'
     | '/events'
     | '/join'
@@ -241,15 +280,19 @@ export interface FileRouteTypes {
     | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
+    | '/admin/emails'
+    | '/api/public/broadcast-unsubscribe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/about'
     | '/admin'
     | '/auth'
+    | '/broadcast-unsubscribe'
     | '/dashboard'
     | '/events'
     | '/join'
@@ -263,6 +306,8 @@ export interface FileRouteTypes {
     | '/portal/chat'
     | '/portal/notifications'
     | '/teams/$teamNumber'
+    | '/_authenticated/admin/emails'
+    | '/api/public/broadcast-unsubscribe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -270,9 +315,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  BroadcastUnsubscribeRoute: typeof BroadcastUnsubscribeRoute
   DashboardRoute: typeof DashboardRoute
   EventsRoute: typeof EventsRoute
   JoinRoute: typeof JoinRoute
@@ -286,6 +333,7 @@ export interface RootRouteChildren {
   PortalChatRoute: typeof PortalChatRoute
   PortalNotificationsRoute: typeof PortalNotificationsRoute
   TeamsTeamNumberRoute: typeof TeamsTeamNumberRoute
+  ApiPublicBroadcastUnsubscribeRoute: typeof ApiPublicBroadcastUnsubscribeRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -298,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -319,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/broadcast-unsubscribe': {
+      id: '/broadcast-unsubscribe'
+      path: '/broadcast-unsubscribe'
+      fullPath: '/broadcast-unsubscribe'
+      preLoaderRoute: typeof BroadcastUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -412,6 +474,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsTeamNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/emails': {
+      id: '/_authenticated/admin/emails'
+      path: '/admin/emails'
+      fullPath: '/admin/emails'
+      preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/broadcast-unsubscribe': {
+      id: '/api/public/broadcast-unsubscribe'
+      path: '/api/public/broadcast-unsubscribe'
+      fullPath: '/api/public/broadcast-unsubscribe'
+      preLoaderRoute: typeof ApiPublicBroadcastUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -436,11 +512,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  BroadcastUnsubscribeRoute: BroadcastUnsubscribeRoute,
   DashboardRoute: DashboardRoute,
   EventsRoute: EventsRoute,
   JoinRoute: JoinRoute,
@@ -454,6 +543,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalChatRoute: PortalChatRoute,
   PortalNotificationsRoute: PortalNotificationsRoute,
   TeamsTeamNumberRoute: TeamsTeamNumberRoute,
+  ApiPublicBroadcastUnsubscribeRoute: ApiPublicBroadcastUnsubscribeRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

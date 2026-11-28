@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Admin broadcasts use authenticated TanStack server functions and the existing Resend secret, separate from Lovable sign-in emails, because broadcasts are not permitted on the app-email service.
+- Campaign audiences are resolved server-side and snapshotted before dispatch; stable per-batch idempotency keys and database leases prevent duplicate sends on retries.
