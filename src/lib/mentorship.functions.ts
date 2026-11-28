@@ -424,7 +424,7 @@ export const offerMentorship = createServerFn({ method: "POST" })
         kind: "mentorship_offer",
         title: `${mentorLabel} offered to mentor your team`,
         body: `They can help with: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Contact${mentorFull?.contact_name ? ` ${mentorFull.contact_name}` : ""} at ${mentorFull?.email ?? data.email} to get started, or remove the request from your dashboard if you'd rather not.`,
-        link: "/dashboard?tab=mentorship",
+        link: "/portal/notifications",
       },
       {
         team_id: mentor.id,
@@ -434,6 +434,15 @@ export const offerMentorship = createServerFn({ method: "POST" })
         link: "/mentorship",
       },
     ]);
+
+    // Email the mentee team (team contact + any signed-in account on that email); non-blocking.
+    const { sendMentorOfferEmail } = await import("@/lib/mentorship-email.server");
+    await sendMentorOfferEmail(
+      [target.email],
+      mentorLabel,
+      `Team ${target.team_number ?? ""} ${target.team_name ?? ""}`.trim(),
+      data.message || null,
+    );
 
     const { notifyAdminTeam } = await import("@/lib/portal.functions");
     await notifyAdminTeam(
