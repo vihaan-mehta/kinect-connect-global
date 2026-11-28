@@ -32,6 +32,7 @@ export const Route = createFileRoute("/teams/$teamNumber")({
         { property: "og:description", content: description },
         { property: "og:url", content: url },
         { property: "og:type", content: "profile" },
+        { name: "twitter:card", content: "summary" },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: team

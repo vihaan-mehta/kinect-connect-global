@@ -11,6 +11,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Kinect — Connecting FTC Teams Across the Globe" },
+      { property: "og:title", content: "Kinect — Connecting FTC Teams Across the Globe" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

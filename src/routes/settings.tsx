@@ -18,7 +18,7 @@ import { COUNTRIES } from "@/lib/countries";
 const EXPERTISE = ["CAD & Design", "Programming", "Hardware", "Outreach", "Strategy", "Business", "Vision", "Autonomous"];
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "Settings — Kinect" }] }),
+  head: () => ({ meta: [{ title: "Team Settings — Kinect Global" }, { name: "description", content: "Manage your Kinect team profile, contact preferences, and mentorship interests." }, { property: "og:title", content: "Team Settings — Kinect Global" }, { property: "og:description", content: "Manage your Kinect team profile, contact preferences, and mentorship interests." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SettingsPage,
 });
 

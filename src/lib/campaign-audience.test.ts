@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { selectRecipients, personalize, type AudienceEntry } from './campaign-audience';
 const teams: AudienceEntry[] = [
   { email: 'Team@Example.com', recipient_name: 'Alex', team_id: '1', team_name: 'One', team_number: '1', region: 'Maryland', country: 'United States' },
@@ -9,23 +10,23 @@ const teams: AudienceEntry[] = [
 describe('campaign recipient rules', () => {
   test('All Teams includes registered accounts and deduplicates emails case-insensitively', () => {
     const result = selectRecipients(teams, 'all', []);
-    expect(result.length).toBe(3);
-    expect(result.find(r => r.email === 'team@example.com')?.team_ids).toEqual(['1', '2']);
-    expect(result.map(r => r.email)).toContain('account@example.com');
+    assert.equal(result.length, 3);
+    assert.deepEqual(result.find(r => r.email === 'team@example.com')?.team_ids, ['1', '2']);
+    assert.ok(result.some(r => r.email === 'account@example.com'));
   });
   test('Specific Teams targets only selected teams', () => {
-    expect(selectRecipients(teams, 'teams', ['3']).map(r => r.email)).toEqual(['other@example.com']);
+    assert.deepEqual(selectRecipients(teams, 'teams', ['3']).map(r => r.email), ['other@example.com']);
   });
   test('Regions targets the selected registered region', () => {
-    expect(selectRecipients(teams, 'regions', ['Maryland']).map(r => r.email)).toEqual(['team@example.com']);
+    assert.deepEqual(selectRecipients(teams, 'regions', ['Maryland']).map(r => r.email), ['team@example.com']);
   });
   test('Countries targets the selected country', () => {
-    expect(selectRecipients(teams, 'countries', ['South Korea']).map(r => r.email)).toEqual(['other@example.com']);
+    assert.deepEqual(selectRecipients(teams, 'countries', ['South Korea']).map(r => r.email), ['other@example.com']);
   });
   test('No selection in a filtered mode sends to nobody', () => {
-    expect(selectRecipients(teams, 'teams', [])).toEqual([]);
+    assert.deepEqual(selectRecipients(teams, 'teams', []), []);
   });
   test('Both requested personalization variables are replaced per recipient', () => {
-    expect(personalize('Hello {{recipient_name}} at {{team_name}}', { recipient_name: 'Alex', team_name: 'One' })).toBe('Hello Alex at One');
+    assert.equal(personalize('Hello {{recipient_name}} at {{team_name}}', { recipient_name: 'Alex', team_name: 'One' }), 'Hello Alex at One');
   });
 });

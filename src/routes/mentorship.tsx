@@ -48,6 +48,8 @@ export const Route = createFileRoute("/mentorship")({
   head: () => ({
     meta: [
       { title: "Mentorship Network — Kinect" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

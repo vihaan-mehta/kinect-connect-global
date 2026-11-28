@@ -28,6 +28,8 @@ export const Route = createFileRoute("/events")({
     return {
       meta: [
         { title: "Events & Workshops — Kinect" },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
         {
           name: "description",
           content:

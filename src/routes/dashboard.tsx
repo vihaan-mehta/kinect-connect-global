@@ -36,7 +36,7 @@ type Tab = typeof TABS[number];
 const searchSchema = z.object({ tab: z.enum(TABS).catch("dashboard") });
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Team Portal — Kinect" }] }),
+  head: () => ({ meta: [{ title: "Team Portal — Kinect Global" }, { name: "description", content: "Manage your team's outreach, initiatives, events, and notifications on Kinect." }, { property: "og:title", content: "Team Portal — Kinect Global" }, { property: "og:description", content: "Manage your team's outreach, initiatives, events, and notifications on Kinect." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: searchSchema,
   component: PortalPage,
 });

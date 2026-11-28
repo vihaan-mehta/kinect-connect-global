@@ -17,7 +17,7 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/signin")({
-  head: () => ({ meta: [{ title: "Sign in — Kinect" }] }),
+  head: () => ({ meta: [{ title: "Team Sign In — Kinect Global" }, { name: "description", content: "Verify your registered team email to sign in to Kinect Global." }, { property: "og:title", content: "Team Sign In — Kinect Global" }, { property: "og:description", content: "Verify your registered team email to sign in to Kinect Global." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: searchSchema,
   component: SignInPage,
 });

@@ -102,8 +102,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
       { property: "og:description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
       { name: "twitter:description", content: "A student-led global initiative helping FIRST Tech Challenge teams connect through mentorship, collaboration, and shared knowledge." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/866e4760-e877-4004-b0c0-6242c3104da3" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/866e4760-e877-4004-b0c0-6242c3104da3" },
     ],
     links: [
       {

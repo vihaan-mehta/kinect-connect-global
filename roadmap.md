@@ -1,5 +1,6 @@
 # Admin email broadcasts
-- [ ] Inspect Resend credentials, team audiences, and admin permissions.
-- [ ] Add admin-only campaign history, recipient snapshots, and unsubscribe records.
-- [ ] Build audience filters, formatted composer, test sending, confirmation, and resumable batch dispatch at /admin/emails.
-- [ ] Verify permissions, audience rules, rendering, and campaign sending; record any credential or provider blockers.
+- [x] Inspect Resend credentials, team audiences, and admin permissions.
+- [x] Add admin-only campaign history, recipient snapshots, and unsubscribe records.
+- [x] Build audience filters, formatted composer, test sending, confirmation, and resumable batch dispatch at /admin/emails.
+- [x] Verify signed-out redirect, non-admin denial, admin audience selection, confirmation, six audience rules, and desktop/mobile rendering.
+- [ ] Verify real email delivery and completed campaign readback: blocked because Resend rejects the temporary test account's example.com address; needs an admin with a real email. No broadcasts were sent to registered teams.
