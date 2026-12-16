@@ -22,6 +22,7 @@ export type Database = {
           pair_key: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_name?: string | null
           attachment_type?: string | null
@@ -88,6 +90,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           display_name?: string | null
@@ -121,6 +124,7 @@ export type Database = {
           token: string
           unsubscribed: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -147,12 +151,13 @@ export type Database = {
           lease_token: string | null
           lease_until: string | null
           recipient_count: number
-          recipients: Json
+          recipients: NonNullable<Json>
           sent_by: string
           sent_count: number
           status: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           completed_at?: string | null
@@ -164,7 +169,7 @@ export type Database = {
           lease_token?: string | null
           lease_until?: string | null
           recipient_count?: number
-          recipients?: Json
+          recipients?: NonNullable<Json>
           sent_by: string
           sent_count?: number
           status?: string
@@ -181,7 +186,7 @@ export type Database = {
           lease_token?: string | null
           lease_until?: string | null
           recipient_count?: number
-          recipients?: Json
+          recipients?: NonNullable<Json>
           sent_by?: string
           sent_count?: number
           status?: string
@@ -200,6 +205,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -232,6 +238,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -260,6 +267,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -287,6 +295,7 @@ export type Database = {
           team_name: string
           team_number: string
         }
+        ComputedFields: never
         Insert: {
           contact_name: string
           created_at?: string
@@ -339,6 +348,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_feedback?: string | null
           capacity?: number | null
@@ -425,6 +435,7 @@ export type Database = {
           team_size: number | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           available_to_mentor?: boolean
           bio?: string | null
@@ -499,6 +510,7 @@ export type Database = {
           topics: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           created_at?: string
@@ -563,6 +575,7 @@ export type Database = {
           updated_at: string
           workshops_hosted: number
         }
+        ComputedFields: never
         Insert: {
           countries_connected?: number
           id?: number
@@ -589,6 +602,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -616,13 +630,14 @@ export type Database = {
           is_public: boolean
           name: string
           photos: string[]
-          progress_updates: Json
+          progress_updates: NonNullable<Json>
           start_date: string | null
           status: string
           team_id: string
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -633,7 +648,7 @@ export type Database = {
           is_public?: boolean
           name: string
           photos?: string[]
-          progress_updates?: Json
+          progress_updates?: NonNullable<Json>
           start_date?: string | null
           status?: string
           team_id: string
@@ -650,7 +665,7 @@ export type Database = {
           is_public?: boolean
           name?: string
           photos?: string[]
-          progress_updates?: Json
+          progress_updates?: NonNullable<Json>
           start_date?: string | null
           status?: string
           team_id?: string
@@ -685,6 +700,7 @@ export type Database = {
           team_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -740,6 +756,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -798,6 +815,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -836,6 +854,7 @@ export type Database = {
           team_number: string | null
           team_size: number | null
         }
+        ComputedFields: never
         Insert: {
           available_to_mentor?: boolean | null
           bio?: string | null
@@ -895,7 +914,7 @@ export type Database = {
           lease_token: string | null
           lease_until: string | null
           recipient_count: number
-          recipients: Json
+          recipients: NonNullable<Json>
           sent_by: string
           sent_count: number
           status: string
@@ -912,12 +931,18 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
-      ensure_my_chat_channels: { Args: never; Returns: number }
+      ensure_my_chat_channels: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_team_profile_by_email: {
         Args: { p_email: string }
         Returns: {
@@ -978,7 +1003,10 @@ export type Database = {
           read_ct: number
         }[]
       }
-      send_mentorship_stale_reminders: { Args: never; Returns: number }
+      send_mentorship_stale_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "user"
