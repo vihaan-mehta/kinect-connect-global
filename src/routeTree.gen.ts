@@ -30,6 +30,7 @@ import { Route as PortalNotificationsRouteImport } from './routes/portal.notific
 import { Route as TeamsTeamNumberRouteImport } from './routes/teams.$teamNumber'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
 import { Route as ApiPublicBroadcastUnsubscribeRouteImport } from './routes/api/public/broadcast-unsubscribe'
+import { Route as ApiPublicChatReplyRemindersRouteImport } from './routes/api/public/chat-reply-reminders'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -140,6 +141,12 @@ const ApiPublicBroadcastUnsubscribeRoute =
     path: '/api/public/broadcast-unsubscribe',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicChatReplyRemindersRoute =
+  ApiPublicChatReplyRemindersRouteImport.update({
+    id: '/api/public/chat-reply-reminders',
+    path: '/api/public/chat-reply-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -178,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
+  '/api/public/chat-reply-reminders': typeof ApiPublicChatReplyRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -203,6 +211,7 @@ export interface FileRoutesByTo {
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
+  '/api/public/chat-reply-reminders': typeof ApiPublicChatReplyRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -230,6 +239,7 @@ export interface FileRoutesById {
   '/teams/$teamNumber': typeof TeamsTeamNumberRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/api/public/broadcast-unsubscribe': typeof ApiPublicBroadcastUnsubscribeRoute
+  '/api/public/chat-reply-reminders': typeof ApiPublicChatReplyRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/teams/$teamNumber'
     | '/admin/emails'
     | '/api/public/broadcast-unsubscribe'
+    | '/api/public/chat-reply-reminders'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/teams/$teamNumber'
     | '/admin/emails'
     | '/api/public/broadcast-unsubscribe'
+    | '/api/public/chat-reply-reminders'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -308,6 +320,7 @@ export interface FileRouteTypes {
     | '/teams/$teamNumber'
     | '/_authenticated/admin/emails'
     | '/api/public/broadcast-unsubscribe'
+    | '/api/public/chat-reply-reminders'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -334,6 +347,7 @@ export interface RootRouteChildren {
   PortalNotificationsRoute: typeof PortalNotificationsRoute
   TeamsTeamNumberRoute: typeof TeamsTeamNumberRoute
   ApiPublicBroadcastUnsubscribeRoute: typeof ApiPublicBroadcastUnsubscribeRoute
+  ApiPublicChatReplyRemindersRoute: typeof ApiPublicChatReplyRemindersRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -488,6 +502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBroadcastUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat-reply-reminders': {
+      id: '/api/public/chat-reply-reminders'
+      path: '/api/public/chat-reply-reminders'
+      fullPath: '/api/public/chat-reply-reminders'
+      preLoaderRoute: typeof ApiPublicChatReplyRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -544,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalNotificationsRoute: PortalNotificationsRoute,
   TeamsTeamNumberRoute: TeamsTeamNumberRoute,
   ApiPublicBroadcastUnsubscribeRoute: ApiPublicBroadcastUnsubscribeRoute,
+  ApiPublicChatReplyRemindersRoute: ApiPublicChatReplyRemindersRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

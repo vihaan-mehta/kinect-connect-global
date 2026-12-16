@@ -48,6 +48,7 @@ export type Database = {
           content: string | null
           created_at: string
           id: string
+          reminder_sent_at: string | null
           sender_id: string
         }
         ComputedFields: never
@@ -59,6 +60,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          reminder_sent_at?: string | null
           sender_id: string
         }
         Update: {
@@ -69,6 +71,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          reminder_sent_at?: string | null
           sender_id?: string
         }
         Relationships: [
@@ -911,6 +914,32 @@ export type Database = {
       }
     }
     Functions: {
+      chat_reply_reminders_due: {
+        Args: { p_limit?: number }
+        Returns: {
+          channel_id: string
+          message_id: string
+          recipient_email: string
+          recipient_team_name: string
+          recipient_team_number: string
+          sender_team_name: string
+          sender_team_number: string
+          sent_at: string
+        }[]
+      }
+      claim_chat_reply_reminders: {
+        Args: { p_limit?: number }
+        Returns: {
+          channel_id: string
+          message_id: string
+          recipient_email: string
+          recipient_team_name: string
+          recipient_team_number: string
+          sender_team_name: string
+          sender_team_number: string
+          sent_at: string
+        }[]
+      }
       claim_email_campaign: {
         Args: { p_id: string; p_token: string }
         Returns: {
