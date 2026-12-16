@@ -2,9 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FileText, Loader2, Paperclip, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { chatSearchSchema, selectActiveChat } from "@/lib/chat-navigation";
 import s from "./portal.chat.module.css";
 
 export const Route = createFileRoute("/portal/chat")({
+  validateSearch: chatSearchSchema,
   head: () => ({
     meta: [
       { title: "Team Chat — Kinect Team Portal" },
@@ -38,6 +40,7 @@ function fmtTime(iso: string) {
 }
 
 function ChatPage() {
+  const { threadId } = Route.useSearch();
   const [userId, setUserId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -76,11 +79,14 @@ function ChatPage() {
       if (error) setLoadError(error.message);
       const list = (data ?? []) as Channel[];
       setChannels(list);
-      setActive((cur) => cur ?? list[0]?.id ?? null);
+      setActive((cur) => selectActiveChat(list, threadId, cur));
+      if (threadId && !list.some((c) => c.id === threadId)) {
+        setLoadError("This conversation is not available to your team.");
+      }
       setLoadingChannels(false);
       loadUnread(userId, list);
     })();
-  }, [userId, loadUnread]);
+  }, [userId, loadUnread, threadId]);
 
   const markRead = useCallback(async (channelId: string) => {
     if (!userId) return;

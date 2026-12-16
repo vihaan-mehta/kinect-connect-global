@@ -11,3 +11,4 @@
 
 - Admin broadcasts use authenticated TanStack server functions and the existing Resend secret, separate from Lovable sign-in emails, because broadcasts are not permitted on the app-email service.
 - Campaign audiences are resolved server-side and snapshotted before dispatch; stable per-batch idempotency keys and database leases prevent duplicate sends on retries.
+- Mentorship-offer notifications store their request reference; an authenticated atomic database operation verifies the notified team, reuses the canonical team-pair chat, enrolls both teams, and marks the notice read to prevent duplicates and unauthorized access.

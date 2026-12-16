@@ -394,7 +394,7 @@ export const offerMentorship = createServerFn({ method: "POST" })
     }
 
     const nowIso = new Date().toISOString();
-    const { error } = await supabaseAdmin.from("mentorship_requests").insert({
+    const { data: offer, error } = await supabaseAdmin.from("mentorship_requests").insert({
       email: target.email,
       team_number: target.team_number,
       team_name: target.team_name,
@@ -406,8 +406,8 @@ export const offerMentorship = createServerFn({ method: "POST" })
       fulfilled_by_team_number: mentor.team_number,
       fulfilled_by_team_name: mentor.team_name,
       claimed_at: nowIso,
-    });
-    if (error) return { ok: false as const, error: error.message };
+    }).select("id").single();
+    if (error || !offer) return { ok: false as const, error: error?.message ?? "Couldn't save your offer." };
 
     const { data: mentorFull } = await supabaseAdmin
       .from("kinect_applications")
@@ -422,6 +422,7 @@ export const offerMentorship = createServerFn({ method: "POST" })
       {
         team_id: target.id,
         kind: "mentorship_offer",
+        mentorship_request_id: offer.id,
         title: `${mentorLabel} offered to mentor your team`,
         body: `They can help with: ${topicsText}.${data.message ? ` Note: "${data.message}"` : ""} Contact${mentorFull?.contact_name ? ` ${mentorFull.contact_name}` : ""} at ${mentorFull?.email ?? data.email} to get started, or remove the request from your dashboard if you'd rather not.`,
         link: "/portal/notifications",

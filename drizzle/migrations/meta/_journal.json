@@ -15,6 +15,13 @@
       "when": 1795883449786,
       "tag": "0001_admin_email_campaigns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797454747928,
+      "tag": "0002_mentorship_offer_chat",
+      "breakpoints": true
     }
   ]
 }

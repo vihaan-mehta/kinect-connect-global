@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { useCurrentTeam } from "@/hooks/use-team";
 import { countryToFlag } from "@/lib/country-flag";
 import { getTeamEventRegistrations } from "@/lib/team.functions";
+import { openMentorshipOfferChat } from "@/lib/chat.functions";
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from "recharts";
@@ -707,6 +708,10 @@ function isExternalLink(link: string | null): link is string {
 }
 
 function NotificationsTab({ email }: { email: string }) {
+  const navigate = useNavigate();
+  const openChatFn = useServerFn(openMentorshipOfferChat);
+  const openingRef = useRef(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
   const qc = useQueryClient();
   const listFn = useServerFn(listMyNotifications);
   const markFn = useServerFn(markNotificationRead);
@@ -715,6 +720,23 @@ function NotificationsTab({ email }: { email: string }) {
     queryFn: () => listFn({ data: { email } }),
   });
   const [markError, setMarkError] = useState<string | null>(null);
+
+  const openOffer = async (id: string) => {
+    if (openingRef.current) return;
+    openingRef.current = true;
+    setOpeningId(id);
+    setMarkError(null);
+    try {
+      const { channelId } = await openChatFn({ data: { notificationId: id } });
+      await qc.invalidateQueries({ queryKey: ["notifs", email] });
+      await navigate({ to: "/portal/chat", search: { threadId: channelId } });
+    } catch (error) {
+      setMarkError(error instanceof Error ? error.message : "Couldn't open the chat. Please try again.");
+    } finally {
+      openingRef.current = false;
+      setOpeningId(null);
+    }
+  };
 
   const markRead = async (id?: string) => {
     setMarkError(null);
@@ -760,9 +782,9 @@ function NotificationsTab({ email }: { email: string }) {
             return (
               <li
                 key={n.id}
-                onClick={() => { if (!n.read) markRead(n.id); }}
+                onClick={() => { if (n.kind === "mentorship_offer") void openOffer(n.id); else if (!n.read) void markRead(n.id); }}
                 className={`rounded-sm border p-4 transition-colors ${
-                  n.read ? "border-border bg-card" : "cursor-pointer border-primary bg-primary/5"
+                  n.read ? `border-border bg-card ${n.kind === "mentorship_offer" ? "cursor-pointer" : ""}` : "cursor-pointer border-primary bg-primary/5"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -775,7 +797,12 @@ function NotificationsTab({ email }: { email: string }) {
                     <div className="mt-1 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {joinLink ? (
+                    {n.kind === "mentorship_offer" ? (
+                      <Button size="sm" variant="outline" disabled={openingId !== null}
+                        onClick={(e) => { e.stopPropagation(); void openOffer(n.id); }}>
+                        {openingId === n.id ? "Opening…" : "Open chat"}
+                      </Button>
+                    ) : joinLink ? (
                       <Button asChild size="sm" className="bg-primary text-primary-foreground">
                         <a
                           href={joinLink}

@@ -696,6 +696,7 @@ export type Database = {
           id: string
           kind: string
           link: string | null
+          mentorship_request_id: string | null
           read: boolean
           team_id: string
           title: string
@@ -707,6 +708,7 @@ export type Database = {
           id?: string
           kind: string
           link?: string | null
+          mentorship_request_id?: string | null
           read?: boolean
           team_id: string
           title: string
@@ -717,11 +719,19 @@ export type Database = {
           id?: string
           kind?: string
           link?: string | null
+          mentorship_request_id?: string | null
           read?: boolean
           team_id?: string
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "team_notifications_mentorship_request_id_fkey"
+            columns: ["mentorship_request_id"]
+            isOneToOne: false
+            referencedRelation: "mentorship_requests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "team_notifications_team_id_fkey"
             columns: ["team_id"]
@@ -994,6 +1004,10 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      open_mentorship_offer_chat: {
+        Args: { p_notification_id: string }
+        Returns: string
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }

@@ -1,3 +1,7 @@
+# Mentorship offer chat
+- [x] Link offer notifications to requests and securely open or create the shared chat.
+- [x] Verify signed-in notification read state, conversation reuse, active chat destination, and refresh; remove temporary test records.
+
 # Admin email broadcasts
 - [x] Inspect Resend credentials, team audiences, and admin permissions.
 - [x] Add admin-only campaign history, recipient snapshots, and unsubscribe records.
