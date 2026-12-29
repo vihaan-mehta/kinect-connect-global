@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "run_id": "01a2c2c5-12f2-757a-b223-56282f03662d",
+  "refreshed_at": "2026-12-29T17:09:12.323853861Z",
+  "nudged_at": "2026-12-29T16:45:42.893Z",
+  "title": "Next steps to connect FTC teams worldwide",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 50
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "check-signed-in-team-on-every-action",
+      "lane": "polish",
+      "title": "Tie every team action to the signed-in account",
+      "status": "open",
+      "problem": "Teams can't be sure only they can edit their profile and requests",
+      "cause": "Team pages act on the team email the page sends, not on the account that is signed in, so a team's profile, requests and inbox aren't tied to its login.",
+      "kind": "change",
+      "source": "code",
+      "cta": "Tie actions to sign-in",
+      "change": "Make every team action use the signed-in account, so only a team can change its own profile.",
+      "message": "Make every team action (profile edits, mentorship requests, offers and claims, notifications, outreach, initiatives and community events) use the signed-in account instead of a team email sent from the page. Step check-signed-in-team-on-every-action in .lovable/north-star/next-steps.json.",
+      "context": "Found by walking the code, no visit count. Server functions in src/lib/team.functions.ts (getTeamByEmail, updateTeamProfile, getTeamEventRegistrations), src/lib/mentorship.functions.ts (submitMentorshipRequest, listTeamRequests, cancelMentorshipRequest, listTeamsSeekingHelp, listMentorInbox, requestSpecificMentor, offerMentorship, claimMentorshipRequest) and src/lib/portal.functions.ts (uploadTeamFile, outreach, initiatives, notifications, community events) take the team email as input. Build each with requireSupabaseAuth and take the email from the caller's claims, as registerTeamForEvent in src/lib/events.functions.ts already does; the public registerForEvent is not used by the events page and can go. Keep the pages working for signed-in teams."
+    },
+    {
+      "id": "reply-to-ftc-mentor-posts",
+      "lane": "reach",
+      "title": "Reply to r/FTC posts from teams seeking mentors",
+      "status": "open",
+      "why": "47 of this week's 50 visits came with no source, 2 from Instagram and 1 from Google.",
+      "problem": "Few FTC teams looking for a mentor find Kinect",
+      "cause": "Teams ask on r/FTC for mentors and teams to meet, and nothing there points them to Kinect's mentor teams.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Team-to-team connections made each month",
+        "window_days": 30
+      },
+      "cta": "Draft r/FTC replies",
+      "change": "Write short personal replies to recent r/FTC mentor posts, so those teams can join and ask for help.",
+      "message": "Help me write short personal replies to recent r/FTC posts from teams looking for a mentor or other teams to meet, inviting them to Kinect. Almost all of this week's 50 visits came with no source. Check r/FTC's posting rules first. Step reply-to-ftc-mentor-posts in .lovable/north-star/next-steps.json.",
+      "context": "Marketing plan of 2026-11-11 lists this as its first open action; the research lists three recent r/FTC threads (teams wanting online meetings, a mentor looking for teams, a new team seeking mentorship). r/FTC posting rules were not checked. Visits 2026-12-22 to 2026-12-29: 50, of which 47 direct, 2 Instagram, 1 Google; 31 of them came in two hourly bursts each opening one team page and look automated. Use the marketing skill."
+    },
+    {
+      "id": "show-finding-a-mentor-in-a-video",
+      "lane": "reach",
+      "title": "Make a short video of a team finding a mentor",
+      "status": "open",
+      "problem": "Newcomers read about Kinect but never see a match happen",
+      "cause": "The home page describes connecting teams in words, so a visitor doesn't see the map, a mentor request and a team chat at work.",
+      "kind": "feature",
+      "source": "video",
+      "target": {
+        "metric": "Team-to-team connections made each month",
+        "window_days": 30
+      },
+      "cta": "Make the video",
+      "change": "Add a 30-second video to the home page showing a team find a mentor and start a chat.",
+      "message": "Make a short video for the home page that shows a team finding a mentor team on the map, sending a request and chatting. The home page only describes this in words today. Step show-finding-a-mentor-in-a-video in .lovable/north-star/next-steps.json.",
+      "context": "The app has no video. The flow to show: network map, a team page, a mentorship request, the team chat. The video can also be shared on Instagram, which sent 2 of 50 visits this week. Use the video-router skill; it spends credits."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan",
+      "status": "open",
+      "problem": "No one has checked yet who can see each team's details",
+      "cause": "Kinect keeps team contacts, chats and mentorship requests behind sign-in, and no deep scan has looked at it yet.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run the scan",
+      "change": "Run a deep security scan after the sign-in step, so teams' contacts and chats stay their own.",
+      "message": "Run a deep security scan of Kinect: it signs teams in and keeps their contacts, chats and requests, and no deep scan has run yet. Step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. Rank after check-signed-in-team-on-every-action, which changes the same team actions."
+    }
+  ]
+}
